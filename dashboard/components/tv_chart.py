@@ -690,7 +690,10 @@ def render_tv_candlestick_chart(
 </script>
 </body>
 </html>"""
-    components.html(html, height=comp_height, scrolling=False)
+    if hasattr(st, "iframe"):
+        st.iframe(html, width="stretch", height=comp_height)
+    else:
+        components.html(html, height=comp_height, scrolling=False)
 
 
 def render_tv_stock_inspector(
