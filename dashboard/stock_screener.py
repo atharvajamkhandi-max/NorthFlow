@@ -161,3 +161,23 @@ Screening across <b style="color: {t['accent']};">{len(df_stocks):,}</b> active 
             "Vol Ratio": st.column_config.NumberColumn("Vol Ratio", format="%.2fx"),
         }
     )
+
+    st.markdown("<div style='margin-top: 16px;'></div>", unsafe_allow_html=True)
+    with st.expander("🕯️ Visual TradingView Chart Inspector (Candlesticks, EMAs & Volume)", expanded=True):
+        from dashboard.components.tv_chart import render_tv_stock_inspector
+        chart_opts = filtered_df["symbol"].tolist()[:150]
+        sel_chart_sym = st.selectbox(
+            "Select Matching Stock to Inspect Chart",
+            chart_opts,
+            index=0,
+            key="scr_tv_chart_sym",
+        )
+        if sel_chart_sym:
+            render_tv_stock_inspector(
+                db=db,
+                symbol=sel_chart_sym,
+                selected_date=selected_date,
+                key_prefix=f"scr_tv_{sel_chart_sym}",
+                default_timeframe="6M",
+                chart_height=400,
+            )

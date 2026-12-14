@@ -51,7 +51,7 @@ def render_northflow_trust_footer():
 <span style="font-weight: 700; color: {t['text_muted']};">NORTHFLOW TERMINAL</span> · Model Architecture: <b>MODEL_V3.2_FROZEN</b>
 </div>
 <div>
-Coverage: <b>3,363 Equities & SMEs</b> · 100% Deterministic Reproducibility
+Coverage: <b>3,363 Equities & SMEs</b> · Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" style="color: {t['accent']}; text-decoration: none; font-weight: 700;">TradingView Lightweight Charts™</a>
 </div>
 </div>"""
     st.markdown(textwrap.dedent(raw_html).strip(), unsafe_allow_html=True)

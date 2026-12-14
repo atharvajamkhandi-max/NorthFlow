@@ -337,6 +337,30 @@ def render_structural_horizon_view(selected_date: str, horizon: str, t: Dict[str
 
     st.markdown(f"<div style='font-size: 0.85rem; color: {t['text_muted']}; margin-bottom: 12px;'>Displaying <b>{len(picks_df)}</b> high-asymmetry structural setups for session <b>{selected_date}</b>:</div>", unsafe_allow_html=True)
 
+    with st.expander("🕯️ TradingView Setup Chart & Price Levels (Buy Zone · Stop-Loss · Targets)", expanded=True):
+        from dashboard.components.tv_chart import render_tv_stock_inspector
+        pick_opts = [
+            f"#{int(row['rank']):02d} {row['symbol']} — {row['pattern']} (R:R 1:{row['rr_ratio']:.1f})"
+            for _, row in picks_df.iterrows()
+        ]
+        sel_pick_lbl = st.selectbox("Select Setup to Visualize on Chart", pick_opts, index=0, key=f"tv_pick_sel_{horizon}")
+        pick_row = picks_df.iloc[pick_opts.index(sel_pick_lbl)]
+        render_tv_stock_inspector(
+            db=Database(),
+            symbol=str(pick_row["symbol"]),
+            selected_date=selected_date,
+            trade_levels={
+                "buy_zone_min": float(pick_row["buy_zone_min"]),
+                "buy_zone_max": float(pick_row["buy_zone_max"]),
+                "stop_loss_price": float(pick_row["stop_loss_price"]),
+                "target_1_price": float(pick_row["target_1_price"]),
+                "target_2_price": float(pick_row["target_2_price"]),
+            },
+            key_prefix=f"tv_pick_{horizon}_{pick_row['symbol']}",
+            default_timeframe="6M",
+            chart_height=410,
+        )
+
     for idx, r in picks_df.iterrows():
         rr_badge_col = t["positive"] if r['rr_ratio'] >= 3.0 else t["accent"]
         
@@ -455,3 +479,27 @@ def render_structural_trade_ledger_view(selected_date: str, t: Dict[str, str]):
         use_container_width=True,
         height=380
     )
+
+    with st.expander("🕯️ Track Trade Entry & Target/SL Path on TradingView Chart", expanded=True):
+        from dashboard.components.tv_chart import render_tv_stock_inspector
+        ledger_opts = [
+            f"{r['entry_date']} | {r['symbol']} ({r['current_pnl_pct']:+.2f}%) — {r['status']}"
+            for _, r in df_ledger.iterrows()
+        ]
+        sel_tr_lbl = st.selectbox("Select Tracked Trade to Inspect", ledger_opts, index=0, key="tv_ledger_trade_sel")
+        tr_row = df_ledger.iloc[ledger_opts.index(sel_tr_lbl)]
+        render_tv_stock_inspector(
+            db=Database(),
+            symbol=str(tr_row["symbol"]),
+            selected_date=selected_date,
+            trade_levels={
+                "entry_date": str(tr_row["entry_date"]),
+                "entry_price": float(tr_row["entry_price"]),
+                "stop_loss_price": float(tr_row["stop_loss_price"]),
+                "target_1_price": float(tr_row["target_1_price"]),
+                "target_2_price": float(tr_row["target_2_price"]),
+            },
+            key_prefix=f"tv_ledger_{tr_row['symbol']}_{tr_row['entry_date']}",
+            default_timeframe="6M",
+            chart_height=410,
+        )

@@ -311,3 +311,23 @@ def render_industry_detail(db: Database, selected_date: str):
     }
 
     st.dataframe(pd.DataFrame(disp_df), use_container_width=True, hide_index=True, height=360)
+
+    st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
+    with st.expander(f"🕯️ Inspect {selected_ind} Constituent Candlestick Chart (TradingView)", expanded=False):
+        from dashboard.components.tv_chart import render_tv_stock_inspector
+        const_syms = df_constituents["symbol"].tolist()
+        sel_const_sym = st.selectbox(
+            "Select Constituent Stock",
+            const_syms,
+            index=0,
+            key=f"ind_tv_sym_{selected_ind}",
+        )
+        if sel_const_sym:
+            render_tv_stock_inspector(
+                db=db,
+                symbol=sel_const_sym,
+                selected_date=selected_date,
+                key_prefix=f"ind_tv_{selected_ind}_{sel_const_sym}",
+                default_timeframe="6M",
+                chart_height=390,
+            )
