@@ -14,3 +14,9 @@ data/decision_ledger.db -filter -diff -merge binary
 # Treat compiled files as binary
 *.pyc binary
 *.pyo binary
+
+# Preserve the original byte representation used by the frozen SHA-256 manifests.
+research/final_v3/results/final_predictions.csv text eol=crlf
+research/live_forward/ledger/live_predictions.csv text eol=crlf
+research/live_forward/ledger/live_hashes.csv text eol=crlf
+research/live_forward/promotion_gate/promotion_status.json text eol=crlf
