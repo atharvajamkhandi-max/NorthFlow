@@ -1,0 +1,43 @@
+name: Browser checks
+on:
+  push:
+    branches: [codex/verify-terminal-ui]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install -r requirements.txt playwright
+      - run: |
+          python -m streamlit run app.py --server.headless=true > /tmp/northflow.log 2>&1 &
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://localhost:8501/_stcore/health
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re, shutil
+          pages = ["Market Overview","Chart Terminal","Quality Picks & Trade Tracker","Industry Intelligence","Industry Flow","Rotation Map","Early Sector Radar (Shadow)","Emerging Rotations","Industries Explorer","Stock Screener","Live Forward Validation (Shadow)","Historical Decision Memory","Data Health","Settings & Methodology"]
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"), args=["--no-sandbox"])
+              failures = []
+              for width, height, names in [(1440,900,pages),(390,844,["Market Overview","Stock Screener"])]:
+                  page = browser.new_page(viewport=dict(width=width,height=height))
+                  page.goto("http://localhost:8501")
+                  sidebar = page.get_by_test_id("stSidebar")
+                  for name in names:
+                      if width == 390 and sidebar.get_attribute("aria-expanded") != "true":
+                          page.get_by_test_id("stExpandSidebarButton").click(timeout=12000)
+                      button = sidebar.get_by_role("button",name=re.compile(re.escape(name)+"$"))
+                      button.click(timeout=30000)
+                      page.wait_for_timeout(1000)
+                      page.locator('[data-testid="stStatusWidget"]').wait_for(state="hidden",timeout=60000)
+                      errors = page.get_by_test_id("stException").all_inner_texts()
+                      print(width, name, errors, flush=True)
+                      failures.extend((width,name,e) for e in errors)
+                  page.close()
+              assert not failures, failures
+          PY
