@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 5cb0b564941d4e81b1d300c617eb93cf679260b0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
@@ -37,6 +39,24 @@ jobs:
                       page.locator('[data-testid="stStatusWidget"]').wait_for(state="hidden",timeout=60000)
                       errors = page.get_by_test_id("stException").all_inner_texts()
                       print(width, name, errors, flush=True)
+                      if name == "Stock Screener" and width == 1440:
+                          search = page.get_by_role("textbox",name=re.compile("Search Symbol"))
+                          search.fill("[")
+                          search.press("Enter")
+                          page.get_by_text("No equities match the selected criteria.").wait_for()
+                          search.fill("")
+                          search.press("Enter")
+                          grid = page.get_by_test_id("stDataFrame").first
+                          grid.wait_for()
+                          grid.scroll_into_view_if_needed()
+                          canvas = grid.locator("canvas").first
+                          canvas.click(position={"x": 95, "y": 56})
+                          dialog = page.get_by_role("dialog")
+                          dialog.wait_for(timeout=10000)
+                          dialog.get_by_text("EMA 200",exact=True).wait_for()
+                          page.keyboard.press("Escape")
+                          dialog.wait_for(state="hidden")
+                          print("Screener search, chart opening and dismissal passed",flush=True)
                       failures.extend((width,name,e) for e in errors)
                   page.close()
               assert not failures, failures
