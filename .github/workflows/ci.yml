@@ -103,7 +103,7 @@ jobs:
 
       - name: Gate 3 — Full Pytest Regression Suite
         run: |
-          python -m pytest tests/ research/v73_filter_consistency/ research/classification_audit/tests/ -q --maxfail=1
+          python -m pytest tests/ research/v73_filter_consistency/ research/classification_audit/tests/ -q --tb=short
 
       - name: Gate 4 — Application Smoke & Health Test
         run: |
