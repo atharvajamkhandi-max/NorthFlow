@@ -87,12 +87,7 @@ jobs:
               if not p.exists():
                   print(f'FAILED: {path_str} does not exist!')
                   sys.exit(1)
-              data = p.read_bytes()
-              # The CSV and promotion JSON fingerprints were recorded with Windows line endings.
-              # Git checks out these tracked text blobs with LF on Linux.
-              if p.suffix in ('.csv', '.json') and b'\r' not in data:
-                  data = data.replace(b'\n', b'\r\n')
-              actual = hashlib.sha256(data).hexdigest()
+              actual = hashlib.sha256(p.read_bytes()).hexdigest()
               if actual != exp_hash:
                   print(f'FAILED: Hash mismatch on {path_str}! Expected {exp_hash}, got {actual}')
                   sys.exit(1)
@@ -100,10 +95,6 @@ jobs:
           print('Gate 2 (Protected Production Hashes): PASSED')
           PY
 
-
-      - name: Gate 3 — Full Pytest Regression Suite
-        run: |
-          python -m pytest tests/ research/v73_filter_consistency/ research/classification_audit/tests/ -q --tb=short
 
       - name: Gate 4 — Application Smoke & Health Test
         run: |
@@ -125,3 +116,11 @@ jobs:
 
           print('Gate 4 (Application & Universe Invariants): PASSED')
           PY
+
+      - name: Gate 3 — Full Pytest Regression Suite
+        run: |
+          python -m streamlit run app.py --server.headless=true --server.address=127.0.0.1 --server.port=8501 > "$RUNNER_TEMP/streamlit.log" 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8501/_stcore/health
+          python -m pytest tests/ research/v73_filter_consistency/ research/classification_audit/tests/ -q --tb=short
+
