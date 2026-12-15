@@ -133,7 +133,24 @@ class DailyPipelineRunner:
                 target_date_obj = datetime.datetime.strptime(target_date, "%Y-%m-%d").date()
             else:
                 target_date_obj = target_date
-            dates_to_process = [target_date_obj.strftime("%Y-%m-%d")]
+            iso_target = target_date_obj.strftime("%Y-%m-%d")
+            if not force and self.is_already_processed_today(iso_target):
+                return {
+                    "status": "SKIPPED_ALREADY_SUCCESS",
+                    "trade_date": iso_target,
+                    "checkpoint": checkpoint_time_str,
+                    "records_processed": 0,
+                    "message": f"{iso_target} already processed successfully."
+                }
+            if not force and not self.is_trading_day(target_date_obj):
+                return {
+                    "status": "SKIPPED_NOT_TRADING_DAY",
+                    "trade_date": iso_target,
+                    "checkpoint": checkpoint_time_str,
+                    "records_processed": 0,
+                    "message": f"{iso_target} is not a trading session."
+                }
+            dates_to_process = [iso_target]
         else:
             target_date_obj = self.get_latest_completed_trading_day(now_dt)
             iso_target = target_date_obj.strftime("%Y-%m-%d")
@@ -181,7 +198,7 @@ class DailyPipelineRunner:
 
         for d_str in dates_to_process:
             d_obj = datetime.datetime.strptime(d_str, "%Y-%m-%d").date()
-            if not force and not self.is_trading_day(d_obj):
+            if target_date is None and not force and not self.is_trading_day(d_obj):
                 logger.info(f"Skipping {d_str} (not an official trading day).")
                 continue
 
