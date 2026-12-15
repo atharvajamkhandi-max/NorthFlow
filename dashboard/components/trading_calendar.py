@@ -50,6 +50,10 @@ def _set_trading_session(target_date_str: str):
     """Callback for quick navigation buttons."""
     st.session_state["selected_trading_date"] = target_date_str
 
+def _sync_session_dropdown():
+    _set_trading_session(st.session_state["sb_session_select"])
+
+
 def render_trading_session_calendar(db: Optional[Database] = None) -> str:
     t = get_theme_tokens()
     if db is None:
