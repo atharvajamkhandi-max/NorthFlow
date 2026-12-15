@@ -16,7 +16,7 @@ st.set_page_config(
     page_title="NORTHFLOW | Indian Market Intelligence",
     page_icon="🧭",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 # Add project root to path

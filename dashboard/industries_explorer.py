@@ -189,10 +189,10 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     df_filtered = sector_summary.copy()
     if search_query:
         matching_sectors_from_stocks = df_raw[
-            df_raw['sector'].str.upper().str.contains(search_query, na=False) |
-            df_raw['industry'].str.upper().str.contains(search_query, na=False) |
-            df_raw['company_name'].str.upper().str.contains(search_query, na=False) |
-            df_raw['symbol'].str.upper().str.contains(search_query, na=False)
+            df_raw['sector'].str.upper().str.contains(search_query, regex=False, na=False) |
+            df_raw['industry'].str.upper().str.contains(search_query, regex=False, na=False) |
+            df_raw['company_name'].str.upper().str.contains(search_query, regex=False, na=False) |
+            df_raw['symbol'].str.upper().str.contains(search_query, regex=False, na=False)
         ]['sector'].unique()
         df_filtered = df_filtered[df_filtered['sector'].isin(matching_sectors_from_stocks)]
 

@@ -34,7 +34,6 @@ def render_topbar(latest_date: str, page_title: str = "Market Overview"):
 </div>
 <div style="display: flex; align-items: center; gap: 8px; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace; flex-wrap: wrap;">
 <div style="color: {t['text_muted']};">SESSION: <span style="font-weight: 700; color: {t['text_primary']};">{formatted_date}</span></div>
-<div style="background-color: {t['positive_bg']}; color: {t['positive']}; border: 1px solid {t['positive_border']}; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.62rem;">● CURRENT</div>
 </div>
 </div>"""
         st.markdown(textwrap.dedent(html_top).strip(), unsafe_allow_html=True)

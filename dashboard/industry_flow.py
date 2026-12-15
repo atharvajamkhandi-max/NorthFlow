@@ -81,8 +81,8 @@ def render_industry_flow(db: Database, selected_date: str):
     if search_query.strip():
         q_clean = search_query.strip().lower()
         filtered = filtered[
-            filtered['entity_name'].str.lower().str.contains(q_clean) |
-            filtered['macro_sector'].str.lower().str.contains(q_clean)
+            filtered['entity_name'].str.lower().str.contains(q_clean, regex=False, na=False) |
+            filtered['macro_sector'].str.lower().str.contains(q_clean, regex=False, na=False)
         ]
 
     filtered = filtered.sort_values('current_strength', ascending=False).reset_index(drop=True)
