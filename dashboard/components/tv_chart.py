@@ -96,6 +96,21 @@ def _fetch_yahoo_ohlcv(symbol: str, yf_range: str = "1y") -> pd.DataFrame:
     return pd.DataFrame()
 
 
+def _wilder_rsi(close: pd.Series, period: int = 14) -> pd.Series:
+    delta = close.diff()
+    gains = delta.clip(lower=0).iloc[period:].copy()
+    losses = (-delta).clip(lower=0).iloc[period:].copy()
+    if gains.empty:
+        return pd.Series(np.nan, index=close.index)
+    seed = delta.iloc[1:period + 1]
+    gains.iloc[0] = seed.clip(lower=0).mean()
+    losses.iloc[0] = (-seed).clip(lower=0).mean()
+    gain = gains.ewm(alpha=1 / period, adjust=False).mean()
+    loss = losses.ewm(alpha=1 / period, adjust=False).mean()
+    total = gain + loss
+    return (100 * gain / total).where(total != 0, 50).reindex(close.index)
+
+
 @st.cache_data(ttl=60, show_spinner=False)
 def load_stock_chart_data(
     symbol: str,
@@ -182,6 +197,8 @@ def load_stock_chart_data(
                     df_combined.at[idx, "ema50"] = float(m_row["db_ema50"])
                 if pd.notnull(m_row.get("db_ema200")):
                     df_combined.at[idx, "ema200"] = float(m_row["db_ema200"])
+
+    df_combined["rsi14"] = _wilder_rsi(df_combined["close"])
 
     # Slice to requested display window after computing EMAs
     lookback_days = _TIMEFRAME_DAYS.get(timeframe, 190)
@@ -283,6 +300,7 @@ def render_tv_candlestick_chart(
     price_lines: Optional[List[Dict[str, Any]]] = None,
     markers: Optional[List[Dict[str, Any]]] = None,
     benchmark_df: Optional[pd.DataFrame] = None,
+    show_rsi: bool = False,
 ) -> None:
     """
     Renders a TradingView Lightweight Charts™ v5 candlestick chart inside Streamlit.
@@ -313,6 +331,14 @@ def render_tv_candlestick_chart(
     down_color = "#EF4444" if is_dark else "#DC2626"
 
     payload = _df_to_series_payloads(df)
+    payload["rsi"] = []
+    if show_rsi and "rsi14" in df:
+        payload["rsi"] = [
+            {"time": str(row.date), "value": round(row.rsi14, 2)}
+            for row in df.dropna(subset=["rsi14"]).itertuples()
+        ]
+        if not payload["rsi"]:
+            st.caption("RSI (14) requires 15 closing prices.")
     has_benchmark = benchmark_df is not None and not benchmark_df.empty
     bench_payload: Dict[str, Any] = {"stock": [], "bench": []}
     if has_benchmark:
@@ -523,6 +549,16 @@ def render_tv_candlestick_chart(
     volSeries.setData(cfg.payload.volumes);
   }}
 
+  if (cfg.payload.rsi.length) {{
+    const rsi = chart.addSeries(LWC.LineSeries, {{
+      title: 'RSI (14)', color: '#A78BFA', lineWidth: 2, priceLineVisible: false,
+    }}, 1);
+    rsi.setData(cfg.payload.rsi);
+    chart.panes()[1].setHeight(115);
+    for (const price of [30, 70]) {{
+      rsi.createPriceLine({{price, color: '#64748B', lineWidth: 1, lineStyle: 2}});
+    }}
+  }}
   if (cfg.showEma20 && cfg.payload.ema20.length > 0) {{
     const s20 = chart.addSeries(LWC.LineSeries, {{
       color: '#38BDF8',
@@ -602,7 +638,17 @@ def render_tv_candlestick_chart(
     if (m.deliv !== null && m.deliv !== undefined) {{
       html += `<span>Deliv <b>${{m.deliv.toFixed(1)}}%</b></span>`;
     }}
-    if (cfg.showEma20 && m.ema20) html += `<span style="color:#38BDF8">E20 <b>${{m.ema20.toFixed(1)}}</b></span>`;
+    if (cfg.payload.rsi.length) {{
+    const rsi = chart.addSeries(LWC.LineSeries, {{
+      title: 'RSI (14)', color: '#A78BFA', lineWidth: 2, priceLineVisible: false,
+    }}, 1);
+    rsi.setData(cfg.payload.rsi);
+    chart.panes()[1].setHeight(115);
+    for (const price of [30, 70]) {{
+      rsi.createPriceLine({{price, color: '#64748B', lineWidth: 1, lineStyle: 2}});
+    }}
+  }}
+  if (cfg.showEma20 && m.ema20) html += `<span style="color:#38BDF8">E20 <b>${{m.ema20.toFixed(1)}}</b></span>`;
     if (cfg.showEma50 && m.ema50) html += `<span style="color:#F59E0B">E50 <b>${{m.ema50.toFixed(1)}}</b></span>`;
     if (cfg.showEma200 && m.ema200) html += `<span style="color:#A855F7">E200 <b>${{m.ema200.toFixed(1)}}</b></span>`;
     hudEl.innerHTML = html;
@@ -704,6 +750,8 @@ def render_tv_stock_inspector(
     key_prefix: str = "tv",
     default_timeframe: str = "6M",
     chart_height: int = 430,
+    show_rsi: bool = False,
+    default_ema200: bool = False,
 ) -> None:
     """
     Drop-in interactive TradingView stock chart inspector with metadata header,
@@ -788,7 +836,7 @@ def render_tv_stock_inspector(
     with c3:
         ema50_on = st.checkbox("EMA 50", value=True, key=f"{key_prefix}_e50")
     with c4:
-        ema200_on = st.checkbox("EMA 200", value=False, key=f"{key_prefix}_e200")
+        ema200_on = st.checkbox("EMA 200", value=default_ema200, key=f"{key_prefix}_e200")
     with c5:
         vol_on = st.checkbox("Volume", value=True, key=f"{key_prefix}_vol")
     with c6:
@@ -870,6 +918,7 @@ def render_tv_stock_inspector(
         show_ema20=ema20_on,
         show_ema50=ema50_on,
         show_ema200=ema200_on,
+        show_rsi=show_rsi,
         price_lines=price_lines,
         markers=markers,
         benchmark_df=df_bm,
