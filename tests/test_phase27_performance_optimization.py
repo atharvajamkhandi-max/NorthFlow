@@ -10,11 +10,11 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-def test_phase27_radar_single_execution_caching():
+def test_phase27_radar_single_execution_caching(historical_session):
     """Verify get_cached_early_radar_scores is memoized and warm execution is sub-millisecond."""
     from dashboard.components.early_radar_shadow_service import get_cached_early_radar_scores
     
-    test_date = "2026-08-21"
+    test_date = historical_session
     # First call (populates cache)
     res1 = get_cached_early_radar_scores(test_date)
     assert not res1.empty
@@ -29,14 +29,14 @@ def test_phase27_radar_single_execution_caching():
     assert warm_duration < 0.05  # Must return in under 50ms
     pd.testing.assert_frame_equal(res1, res2)
 
-def test_phase27_reconciliation_zero_divergence():
+def test_phase27_reconciliation_zero_divergence(historical_session):
     """Verify zero numerical divergence between raw calculation and cached service."""
     from dashboard.components.early_radar_shadow_service import (
         load_point_in_time_industry_history,
         compute_early_radar_scores_point_in_time,
         get_cached_early_radar_scores
     )
-    test_date = "2026-08-21"
+    test_date = historical_session
     
     # Raw calculation
     hist = load_point_in_time_industry_history(test_date)
