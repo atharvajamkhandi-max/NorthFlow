@@ -25,13 +25,13 @@ def test_phase25_shadow_service_importable():
     assert callable(load_point_in_time_industry_history)
     assert callable(render_early_sector_radar_ui)
 
-def test_phase25_point_in_time_calculation_sample():
+def test_phase25_point_in_time_calculation_sample(historical_session):
     """Verify point-in-time calculation outputs valid scores without lookahead."""
     from dashboard.components.early_radar_shadow_service import (
         compute_early_radar_scores_point_in_time,
         load_point_in_time_industry_history
     )
-    df_hist = load_point_in_time_industry_history("2026-08-21")
+    df_hist = load_point_in_time_industry_history(historical_session)
     assert not df_hist.empty
     assert "industry" in df_hist.columns
     
