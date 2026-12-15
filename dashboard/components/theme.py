@@ -117,7 +117,7 @@ def apply_terminal_theme():
     }}
 
     /* Sidebar Navigation Rail (280-320px Width) */
-    section[data-testid="stSidebar"] {{
+    section[data-testid="stSidebar"][aria-expanded="true"] {{
         width: 300px !important;
         min-width: 280px !important;
         max-width: 320px !important;
@@ -369,14 +369,14 @@ def apply_terminal_theme():
     
     /* 2. Mobile Phones (Android, iPhone, iOS Safari: <= 600px) */
     @media (max-width: 600px) {{
-        section[data-testid="stSidebar"] {{
-            width: 100% !important;
-            min-width: 100% !important;
+        section[data-testid="stSidebar"][aria-expanded="true"] {{
+            width: min(300px, 88vw) !important;
+            min-width: min(280px, 88vw) !important;
         }}
         .block-container {{
             padding-left: 0.5rem !important;
             padding-right: 0.5rem !important;
-            padding-top: max(env(safe-area-inset-top), 0.5rem) !important;
+            padding-top: calc(3.8rem + env(safe-area-inset-top)) !important;
             padding-bottom: max(env(safe-area-inset-bottom), 1.5rem) !important;
             overflow-x: auto !important;
         }}
@@ -435,9 +435,9 @@ def apply_terminal_theme():
 
     /* 3. Tablets & Phablets (601px - 860px) */
     @media (min-width: 601px) and (max-width: 860px) {{
-        section[data-testid="stSidebar"] {{
-            width: 85% !important;
-            min-width: 280px !important;
+        section[data-testid="stSidebar"][aria-expanded="true"] {{
+            width: min(300px, 88vw) !important;
+            min-width: min(280px, 88vw) !important;
         }}
         .block-container {{
             padding-left: 1rem !important;
@@ -453,7 +453,7 @@ def apply_terminal_theme():
     }}
 
     /* 4. Laptops & Standard Desktops (769px - 1440px) */
-    @media (min-width: 769px) and (max-width: 1440px) {{
+    @media (min-width: 861px) and (max-width: 1440px) {{
         .block-container {{
             max-width: 96% !important;
             padding-left: 1.5rem !important;
