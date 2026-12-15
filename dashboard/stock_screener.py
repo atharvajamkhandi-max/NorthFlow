@@ -89,8 +89,8 @@ Screening across <b style="color: {t['accent']};">{len(df_stocks):,}</b> active 
     if search_sym.strip():
         q = search_sym.strip().lower()
         filtered_df = filtered_df[
-            filtered_df['symbol'].str.lower().str.contains(q) |
-            filtered_df['company_name'].str.lower().str.contains(q)
+            filtered_df['symbol'].str.lower().str.contains(q, regex=False, na=False) |
+            filtered_df['company_name'].str.lower().str.contains(q, regex=False, na=False)
         ]
 
     filtered_df = filtered_df.sort_values('stock_strength_score', ascending=False).reset_index(drop=True)
