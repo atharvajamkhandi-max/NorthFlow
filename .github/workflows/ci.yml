@@ -31,11 +31,11 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt scikit-learn
 
       - name: Gate 1 — Secret & Security Scan
         run: |
-          python -c "
+          python - <<'PY'
           import re, os, sys
           from pathlib import Path
 
@@ -58,16 +58,16 @@ jobs:
                           for m in matches:
                               val = m[1] if isinstance(m, tuple) and len(m) > 1 else str(m)
                               if val.lower() not in ['none', 'true', 'false', '', 'dummy', 'placeholder', 'x']:
-                                  print(f'SECURITY ALERT: Found potential secret in {fp}: {m}')
+                                  print(f'SECURITY ALERT: Found potential secret in {fp}')
                                   clean = False
           if not clean:
               sys.exit(1)
           print('Gate 1 (Security & Secret Scan): PASSED')
-          "
+          PY
 
       - name: Gate 2 — Protected Production Hashes Verification
         run: |
-          python -c "
+          python - <<'PY'
           import hashlib, sys
           from pathlib import Path
 
@@ -93,19 +93,14 @@ jobs:
                   sys.exit(1)
               print(f'[MATCH] {path_str} -> {actual[:16]}...')
           print('Gate 2 (Protected Production Hashes): PASSED')
-          "
+          PY
 
-
-      - name: Gate 3 — Full Pytest Regression Suite
-        run: |
-          python -m pytest tests/ research/v73_filter_consistency/ research/classification_audit/tests/ -q --maxfail=1
 
       - name: Gate 4 — Application Smoke & Health Test
         run: |
-          python -c "
+          python - <<'PY'
           from database.db import Database
-          from dashboard.components.universe_service import resolve_active_market_universe, get_current_universe_context
-          from analytics.canonical_v3_2_service import get_canonical_industry_intelligence_table
+          from dashboard.components.universe_service import resolve_user_universe
 
           db = Database()
           dates = db.get_existing_price_dates()
@@ -113,11 +108,19 @@ jobs:
           latest = dates[-1]
 
           # Test universal & mega-cap bounding
-          u_all = resolve_active_market_universe(latest, 'all', 0.0, False)
-          assert u_all['count'] == 3028, f'Universal count expected 3028, got {u_all["count"]}'
+          u_all = resolve_user_universe(latest, True, 0.0, 0.0)
+          assert u_all['eligible_count'] == 3028, f'Universal count expected 3028, got {u_all["eligible_count"]}'
 
-          u_50k = resolve_active_market_universe(latest, 'mega', 50000.0, False)
-          assert u_50k['count'] == 440, f'Mega-cap count expected 440, got {u_50k["count"]}'
+          u_50k = resolve_user_universe(latest, False, 50000.0, 0.0)
+          assert u_50k['eligible_count'] == 440, f'Mega-cap count expected 440, got {u_50k["eligible_count"]}'
 
           print('Gate 4 (Application & Universe Invariants): PASSED')
-          "
+          PY
+
+      - name: Gate 3 — Full Pytest Regression Suite
+        run: |
+          python -m streamlit run app.py --server.headless=true --server.address=127.0.0.1 --server.port=8501 > "$RUNNER_TEMP/streamlit.log" 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8501/_stcore/health
+          python -m pytest tests/ research/v73_filter_consistency/ research/classification_audit/tests/ -q --tb=short
+

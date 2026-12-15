@@ -328,15 +328,12 @@ class TestDatabaseQuality:
         null_count = active_stocks["industry"].isna().sum()
         assert null_count == 0, f"{null_count} active stocks have NULL industry"
 
-    def test_stocks_and_v3_row_count_match(self, active_stocks, conn):
-        v3_count = pd.read_sql(
-            "SELECT COUNT(DISTINCT symbol) as n FROM stock_classification_master_v3", conn
-        ).iloc[0]["n"]
-        # v3 should cover all active stocks (may have ≤ ε difference from inactive)
-        active_count = len(active_stocks)
-        assert abs(v3_count - active_count) <= 10, (
-            f"v3 master has {v3_count} unique symbols vs {active_count} active stocks"
+    def test_stocks_and_v3_row_count_match(self, stocks_df, conn):
+        classified = pd.read_sql(
+            "SELECT symbol FROM stock_classification_master_v3", conn
         )
+        assert set(classified["symbol"]) == set(stocks_df["symbol"])
+
 
     def test_exposure_v3_covers_all_active(self, active_stocks, conn):
         exp_count = pd.read_sql(

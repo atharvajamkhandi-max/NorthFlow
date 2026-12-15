@@ -42,10 +42,12 @@ def test_phase26_cryptographic_audit_log_valid():
     for _, row in df_audit.iterrows():
         assert len(str(row['sha256_hash'])) == 64  # Valid SHA-256 length
 
-def test_phase26_anti_lookahead_safeguard():
+def test_phase26_anti_lookahead_safeguard(historical_session, tmp_path, monkeypatch):
     """Verify signal generator accepts only point-in-time data through market close T."""
     from pipeline.prospective_radar_runner import generate_daily_prospective_snapshot
-    snap_path = generate_daily_prospective_snapshot("2026-08-21")
+    monkeypatch.setattr("pipeline.prospective_radar_runner.PROSPECTIVE_DIR", tmp_path)
+    monkeypatch.setattr("pipeline.prospective_radar_runner.AUDIT_LOG_FILE", tmp_path / "audit_log.csv")
+    snap_path = generate_daily_prospective_snapshot(historical_session)
     assert snap_path.exists()
     df = pd.read_csv(snap_path)
     # Forward outcome columns must not exist in snapshot

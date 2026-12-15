@@ -44,16 +44,16 @@ def test_emerging_page_contains_radar_block():
     content = emg_file.read_text(encoding="utf-8")
     assert "render_early_sector_radar_ui" in content
 
-def test_radar_service_produces_non_empty_top10_for_latest_date():
-    """Verify Early Radar service produces valid non-empty Top 10 for 2026-08-21."""
+def test_radar_service_produces_non_empty_top10_for_latest_date(historical_session):
+    """Verify Early Radar service produces valid non-empty Top 10 for a retained historical session."""
     from dashboard.components.early_radar_shadow_service import (
         load_point_in_time_industry_history,
         compute_early_radar_scores_point_in_time
     )
-    df_hist = load_point_in_time_industry_history("2026-08-21")
+    df_hist = load_point_in_time_industry_history(historical_session)
     assert not df_hist.empty
     df_scored = compute_early_radar_scores_point_in_time(df_hist)
-    df_today = df_scored[df_scored['date'] == pd.to_datetime("2026-08-21")]
+    df_today = df_scored[df_scored['date'] == pd.to_datetime(historical_session)]
     assert len(df_today) >= 10
     assert "early_radar_score" in df_today.columns
     assert "alert_level" in df_today.columns

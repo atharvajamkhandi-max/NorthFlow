@@ -147,8 +147,24 @@ Screening across <b style="color: {t['accent']};">{len(df_stocks):,}</b> active 
 
     df_disp = filtered_df[[c for c in disp_cols if c in filtered_df.columns]].rename(columns=rename_map)
 
+    table_key = "scr_equities"
+
+    def select_stock():
+        cells = st.session_state[table_key]["selection"]["cells"]
+        if cells:
+            row, column = cells[0]
+            if column in ("Symbol", "Company Name") and 0 <= row < len(df_disp):
+                st.session_state["scr_open_chart"] = df_disp.iloc[row]["Symbol"]
+
+    def clear_selection():
+        st.session_state[table_key] = {"selection": {"cells": []}}
+
+    st.caption("Click a symbol or company name to open its chart.")
     st.dataframe(
-        df_disp,
+        key=table_key,
+        on_select=select_stock,
+        selection_mode="single-cell",
+        data=df_disp,
         use_container_width=True,
         hide_index=True,
         column_config={
@@ -162,22 +178,20 @@ Screening across <b style="color: {t['accent']};">{len(df_stocks):,}</b> active 
         }
     )
 
-    st.markdown("<div style='margin-top: 16px;'></div>", unsafe_allow_html=True)
-    with st.expander("🕯️ Visual TradingView Chart Inspector (Candlesticks, EMAs & Volume)", expanded=True):
+    symbol = st.session_state.pop("scr_open_chart", None)
+    if symbol in set(df_disp["Symbol"]):
         from dashboard.components.tv_chart import render_tv_stock_inspector
-        chart_opts = filtered_df["symbol"].tolist()[:150]
-        sel_chart_sym = st.selectbox(
-            "Select Matching Stock to Inspect Chart",
-            chart_opts,
-            index=0,
-            key="scr_tv_chart_sym",
-        )
-        if sel_chart_sym:
+
+        @st.dialog(f"{symbol} chart", width="large", on_dismiss=clear_selection)
+        def show_chart():
             render_tv_stock_inspector(
                 db=db,
-                symbol=sel_chart_sym,
+                symbol=symbol,
                 selected_date=selected_date,
-                key_prefix=f"scr_tv_{sel_chart_sym}",
-                default_timeframe="6M",
-                chart_height=400,
+                key_prefix=f"scr_tv_{symbol}",
+                chart_height=480,
+                show_rsi=True,
+                default_ema200=True,
             )
+
+        show_chart()

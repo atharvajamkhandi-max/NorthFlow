@@ -172,7 +172,9 @@ def test_9_dynamic_rolling_retention_resolution():
     retention_svc = DynamicRetentionService()
     res = retention_svc.resolve_hot_operational_window(target_sessions=60)
     assert res["is_dynamic"] is True
-    assert res["actual_hot_sessions"] == 60
+    sessions = retention_svc.get_valid_trading_sessions()
+    assert res["actual_hot_sessions"] == min(60, len(sessions))
+    assert res["hot_cutoff_session"] == sessions[min(60, len(sessions)) - 1]
     assert res["latest_trading_session"] > res["hot_cutoff_session"]
 
 def test_10_dynamic_calendar_progression(tmp_path):
