@@ -74,29 +74,23 @@ def render_trading_session_calendar(db: Optional[Database] = None) -> str:
 
     curr_selected_str = st.session_state["selected_trading_date"]
     curr_idx = all_sessions.index(curr_selected_str)
-    curr_dt = datetime.datetime.strptime(curr_selected_str, "%Y-%m-%d").date()
-
     st.sidebar.markdown(f"""
     <div style="font-size: 0.60rem; font-weight: 800; color: {t['text_dim']}; text-transform: uppercase; letter-spacing: 0.10em; margin-bottom: 2px;">
         SESSION DATE
     </div>
     """, unsafe_allow_html=True)
 
-    reversed_sessions = list(reversed(all_sessions))
-    formatted_options = [f"{datetime.datetime.strptime(s, '%Y-%m-%d').strftime('%d %b %Y')} ({datetime.datetime.strptime(s, '%Y-%m-%d').strftime('%A')})" for s in reversed_sessions]
-    session_map = dict(zip(formatted_options, reversed_sessions))
-    curr_formatted = f"{curr_dt.strftime('%d %b %Y')} ({curr_dt.strftime('%A')})"
-
-    curr_fmt_idx = formatted_options.index(curr_formatted) if curr_formatted in formatted_options else 0
-    selected_fmt = st.sidebar.selectbox(
+    # Synchronize before instantiating the widget, including after a quick jump.
+    st.session_state["sb_session_select"] = curr_selected_str
+    st.sidebar.selectbox(
         "Select Session",
-        options=formatted_options,
-        index=curr_fmt_idx,
+        options=list(reversed(all_sessions)),
+        format_func=lambda value: datetime.date.fromisoformat(value).strftime("%d %b %Y (%A)"),
         key="sb_session_select",
-        label_visibility="collapsed"
+        on_change=_sync_session_dropdown,
+        label_visibility="collapsed",
     )
-    chosen_date = session_map[selected_fmt]
-    st.session_state["selected_trading_date"] = chosen_date
+    chosen_date = curr_selected_str
 
     # Quick Navigation Buttons
     q1, q2, q3, q4 = st.sidebar.columns(4)
