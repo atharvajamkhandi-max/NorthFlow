@@ -50,7 +50,8 @@ jobs:
                           grid.wait_for()
                           grid.scroll_into_view_if_needed()
                           canvas = grid.locator("canvas").first
-                          canvas.click(position={"x": 95, "y": 56})
+                          box = canvas.bounding_box()
+                          page.mouse.click(box["x"] + 120, box["y"] + 55)
                           dialog = page.get_by_role("dialog")
                           dialog.wait_for(timeout=10000)
                           dialog.get_by_text("EMA 200",exact=True).wait_for()
