@@ -88,9 +88,9 @@ jobs:
                   print(f'FAILED: {path_str} does not exist!')
                   sys.exit(1)
               data = p.read_bytes()
-              # The three CSV fingerprints were recorded with Windows line endings.
+              # The CSV and promotion JSON fingerprints were recorded with Windows line endings.
               # Git checks out these tracked text blobs with LF on Linux.
-              if p.suffix == '.csv' and b'\r' not in data:
+              if p.suffix in ('.csv', '.json') and b'\r' not in data:
                   data = data.replace(b'\n', b'\r\n')
               actual = hashlib.sha256(data).hexdigest()
               if actual != exp_hash:
