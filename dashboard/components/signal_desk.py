@@ -59,7 +59,8 @@ def draw_desk(rows, lists, end, title):
     payload = {"names": records, "lists": lists, "bars": history, "date": end,
                "title": title, "mode": get_theme_mode()}
     content = template().replace("/* DESK_DATA */", json.dumps(payload, allow_nan=False).replace("<", "\\u003c"))
-    st.iframe(content, height=808)
+    with st.container(key="stock_workspace"):
+        st.iframe(content, height=808)
 
 
 def inline_results(rows, end, key):
@@ -86,7 +87,7 @@ def render_signal_desk(end):
         return
     ranked = ranked.sort_values(["stock_strength_score","rs_20d","symbol"], ascending=[False,False,True])
     from dashboard.components.picks_tracker_service import compute_structural_quality_picks
-    setups = compute_structural_quality_picks(end)
+    setups = compute_structural_quality_picks(end, eligible_symbols=ranked.symbol)
     qualifying = []
     if not setups.empty:
         setups = setups[setups.symbol.isin(ranked.symbol)].drop_duplicates("symbol")

@@ -14,7 +14,7 @@ from database.db import Database
 from dashboard.components.theme import get_theme_tokens
 
 @st.cache_data(ttl=300)
-def compute_structural_quality_picks(selected_date: str, horizon: str = "DAILY") -> pd.DataFrame:
+def structural_candidates(selected_date: str, horizon: str) -> pd.DataFrame:
     """
     Computes high-conviction pre-breakout setups with dynamic Support/Resistance geometry.
     Fast vectorized implementation with up-front candidate filtering and caching.
@@ -63,6 +63,13 @@ def compute_structural_quality_picks(selected_date: str, horizon: str = "DAILY")
 
     metrics_map = df_metrics.set_index('symbol').to_dict('index')
     setups = []
+    if horizon == "MONTHLY":
+        from dashboard.components.technical_history import prices, continuous_window
+        history = continuous_window(prices(), selected_date).tail(64)
+        if len(history) < 64 or history.index[-1] != pd.Timestamp(selected_date):
+            return pd.DataFrame()
+        position_history = history.dropna(axis=1)
+        quarter_return = position_history.iloc[-1].div(position_history.iloc[0]).sub(1)
 
     for sym, group in df_prices.groupby('symbol'):
         if len(group) < 20:
@@ -84,6 +91,18 @@ def compute_structural_quality_picks(selected_date: str, horizon: str = "DAILY")
         
         ema_20 = float(pd.Series(closes).ewm(span=20, adjust=False).mean().iloc[-1])
         ema_50 = float(pd.Series(closes).ewm(span=50, adjust=False).mean().iloc[-1])
+        if horizon == "DAILY":
+            res_1 = float(np.max(highs[-11:-1]))
+            supp_10d = float(np.min(lows[-5:]))
+        elif horizon == "MONTHLY":
+            if sym not in quarter_return or quarter_return[sym] <= 0:
+                continue
+            position_closes = position_history[sym]
+            if position_closes.iloc[-1] <= position_closes.tail(50).mean():
+                continue
+            res_1 = max(res_1, float(position_closes.iloc[:-1].max()))
+            res_2 = max(res_2, res_1)
+            supp_10d = float(np.min(lows[-20:]))
         
         structural_stop = min(supp_10d * 0.992, ema_20 * 0.99)
         risk_pct = ((curr_close - structural_stop) / curr_close) * 100.0
@@ -92,7 +111,8 @@ def compute_structural_quality_picks(selected_date: str, horizon: str = "DAILY")
         target_2 = max(res_2, res_1 * 1.08)
         reward_t2_pct = ((target_2 - curr_close) / curr_close) * 100.0
         
-        if risk_pct < 0.6 or risk_pct > 5.5 or reward_t1_pct < 2.0:
+        max_risk = {"DAILY": 4.0, "MONTHLY": 10.0}.get(horizon, 5.5)
+        if risk_pct < 0.6 or risk_pct > max_risk or reward_t1_pct < 2.0:
             continue
             
         rr_ratio = reward_t1_pct / risk_pct
@@ -112,7 +132,7 @@ def compute_structural_quality_picks(selected_date: str, horizon: str = "DAILY")
             if m_data['volume_ratio'] < 1.4 and not is_vcp:
                 continue
             horizon_title = "⚡ Daily Momentum (1-3 Days)"
-            strategy_rule = "Enter inside base consolidation before 20D resistance breakout. Book 50% at Target 1, trail stop to breakeven."
+            strategy_rule = "Ranked by relative volume and five-session relative strength. The first target is the prior ten-session high."
             
         elif horizon == "WEEKLY":
             if m_data['rs_20d'] < 1.0 or not m_data['above_20ema']:
@@ -124,7 +144,7 @@ def compute_structural_quality_picks(selected_date: str, horizon: str = "DAILY")
             if m_data['rs_20d'] < 4.0:
                 continue
             horizon_title = "🗓️ Monthly Position (1-3 Months)"
-            strategy_rule = "Multi-week accumulation base. Scale in at support, hold through breakout test towards 60D major expansion resistance."
+            strategy_rule = "Requires a positive 63-session return and a close above the 50-session average. The first target uses prior quarterly closing resistance or the prior 20-session high, whichever is higher."
             
         else:  # LONG_TERM
             if m_data['rs_20d'] < 6.0:
@@ -154,13 +174,34 @@ def compute_structural_quality_picks(selected_date: str, horizon: str = "DAILY")
             "rs_20d": m_data['rs_20d'],
             "horizon_label": horizon_title,
             "strategy_rule": strategy_rule,
+            "short_strength": m_data["rs_5d"],
+            "pullback_fit": -abs(curr_close / ema_20 - 1),
+            "quarter_return": quarter_return[sym] if horizon == "MONTHLY" else None,
             "rank_score": (rr_ratio * 10.0) + (m_data['rs_20d'] * 0.5) + (m_data['volume_ratio'] * 5.0)
         })
 
     if not setups:
         return pd.DataFrame()
         
-    df_res = pd.DataFrame(setups).sort_values(by='rank_score', ascending=False).head(6).reset_index(drop=True)
+    df_res = pd.DataFrame(setups)
+    weights = {
+        "DAILY": {"volume_ratio": .45, "short_strength": .40, "rr_ratio": .15},
+        "WEEKLY": {"rs_20d": .40, "pullback_fit": .35, "rr_ratio": .25},
+        "MONTHLY": {"quarter_return": .65, "rs_20d": .20, "rr_ratio": .15},
+    }
+    if horizon in weights:
+        df_res["rank_score"] = 100 * sum(df_res[col].rank(pct=True).fillna(0) * weight
+                                         for col, weight in weights[horizon].items())
+    return df_res.sort_values(["rank_score", "symbol"], ascending=[False, True])
+
+
+def compute_structural_quality_picks(selected_date, horizon="DAILY", eligible_symbols=None):
+    ranked = structural_candidates(selected_date, horizon)
+    if ranked.empty:
+        return ranked
+    if eligible_symbols is not None:
+        ranked = ranked[ranked.symbol.isin(eligible_symbols)]
+    df_res = ranked.head(6).reset_index(drop=True)
     df_res['rank'] = np.arange(1, len(df_res) + 1)
     return df_res
 
@@ -320,8 +361,15 @@ def render_quality_picks_dashboard(db: Database, selected_date: str):
 
 
 def render_structural_horizon_view(selected_date: str, horizon: str, t: Dict[str, str]):
-    picks_df = compute_structural_quality_picks(selected_date, horizon=horizon)
-    picks_df = filter_trade_view(picks_df, selected_date)
+    from dashboard.components.universe_service import get_current_universe_context
+    universe = get_current_universe_context(selected_date)
+    picks_df = compute_structural_quality_picks(selected_date, horizon,
+                 universe["eligible_symbols"] if universe["is_filtered"] else None)
+    descriptions = {"DAILY": "1–3 days · Relative volume and five-session strength · Prior ten-session high",
+                    "WEEKLY": "1–2 weeks · Twenty-session relative strength and proximity to EMA 20",
+                    "MONTHLY": "1–3 months · Quarterly trend and overhead resistance"}
+    if horizon in descriptions:
+        st.caption(descriptions[horizon])
     
     if picks_df.empty:
         st.info(f"🛡️ **No High-Conviction Pre-Breakout {horizon} Setups Today.** (Quality Filter is Active — Zero Compulsion. Market geometry does not offer asymmetric R:R today, preserving capital).")

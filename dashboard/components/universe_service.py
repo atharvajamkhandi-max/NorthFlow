@@ -19,6 +19,27 @@ CAP_BANDS = {
     "₹50,000 Cr and above": (50000, None),
 }
 
+CLASSIFICATIONS = {"macro_sector": "Macro sector", "industry": "Major industry", "basic_industry": "Subindustry"}
+
+@st.cache_data(ttl=300, show_spinner=False)
+def classification_paths():
+    with Database().get_connection() as conn:
+        return pd.read_sql("SELECT DISTINCT macro_sector, industry, basic_industry FROM stocks WHERE active=1", conn)
+
+def render_classification_filters():
+    paths = classification_paths()
+    with st.sidebar.expander("Classification"):
+        for column, label in CLASSIFICATIONS.items():
+            options = sorted(value for value in paths[column].dropna().unique() if value.strip())
+            key = f"class_filter_{column}"
+            previous = st.session_state.get(key, [])
+            valid = [value for value in previous if value in options]
+            if previous != valid:
+                st.session_state[key] = valid
+            selected = st.multiselect(label, options, key=key, placeholder=f"All {label.lower()} groups")
+            if selected:
+                paths = paths[paths[column].isin(selected)]
+
 # Standard Universe Presets
 UNIVERSE_PRESETS = {
     "all": {
@@ -158,6 +179,7 @@ def resolve_user_universe(
     min_mcap_cr: float,
     min_turnover_lakhs: float,
     cap_band: str = "All market caps",
+    classifications: tuple = (),
 ) -> Dict[str, Any]:
     """
     Queries and resolves eligible stock symbols based on point-in-time constraints.
@@ -209,6 +231,8 @@ def resolve_user_universe(
     sme_count = int(sme_mask.sum())
 
     filtered_df = df.copy()
+    for column, values in classifications:
+        filtered_df = filtered_df[filtered_df[column].isin(values)]
     if not include_sme:
         filtered_df = filtered_df[~sme_mask]
 
@@ -259,10 +283,14 @@ def get_current_universe_context(selected_date: str) -> Dict[str, Any]:
         min_turnover_lakhs = preset_meta["min_turnover_lakhs"]
 
     cap_band = st.session_state.get("global_market_cap", "All market caps")
-    res = resolve_user_universe(selected_date, include_sme, min_mcap_cr, min_turnover_lakhs, cap_band)
+    classifications = tuple((col, tuple(sorted(st.session_state[f"class_filter_{col}"])))
+                            for col in CLASSIFICATIONS if st.session_state.get(f"class_filter_{col}"))
+    res = resolve_user_universe(selected_date, include_sme, min_mcap_cr, min_turnover_lakhs, cap_band, classifications)
 
     # Build descriptive chip label
-    chips = []
+    chips = [", ".join(values) for _, values in classifications]
+    if chips:
+        res["is_filtered"] = True
     if cap_band != "All market caps":
         chips.append(cap_band)
         res["is_filtered"] = True
@@ -287,7 +315,7 @@ def get_current_universe_context(selected_date: str) -> Dict[str, Any]:
     res["include_sme"] = include_sme
     res["min_mcap_cr"] = min_mcap_cr
     res["min_turnover_lakhs"] = min_turnover_lakhs
-    res["universe_id"] = f"{selected_date}_{preset_key}_{min_mcap_cr}_{min_turnover_lakhs}_{include_sme}_{cap_band}"
+    res["universe_id"] = f"{selected_date}_{preset_key}_{min_mcap_cr}_{min_turnover_lakhs}_{include_sme}_{cap_band}_{classifications}"
 
     return res
 

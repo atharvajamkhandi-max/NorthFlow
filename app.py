@@ -65,6 +65,8 @@ def main():
     from dashboard.components.universe_service import CAP_BANDS
     st.sidebar.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
                          help="Filter stocks across the terminal using the classification master’s baseline valuation in ₹ crore. Other universe filters apply alongside this range.")
+    from dashboard.components.universe_service import render_classification_filters
+    render_classification_filters()
     page = render_grouped_navigation()
     with st.sidebar.expander("Session & universe"):
         selected_date = render_trading_session_calendar(db)
@@ -74,6 +76,19 @@ def main():
     # Route page
     if page == "Stock desk":
         from dashboard.components.signal_desk import render_signal_desk
+        full_screen = st.toggle("Full screen", key="desk_full_screen",
+                                help="Expand the stock desk across the window. Switch off to return to navigation and filters.")
+        focus_style = """
+            [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
+            [data-testid="stHeader"] {display:none!important}
+            [data-testid="stMain"] {width:100%!important;margin:0!important}
+            .stMainBlockContainer.block-container {padding-top:.5rem!important}
+            .st-key-stock_workspace iframe {height:max(580px,calc(100dvh - 65px))!important}
+        """ if full_screen else ""
+        st.html("""<style>
+            .stMainBlockContainer.block-container {max-width:none!important;padding-inline:clamp(8px,1vw,18px)!important}
+            .st-key-stock_workspace iframe {width:100%;height:max(580px,calc(100dvh - 150px))}
+        """ + focus_style + "</style>")
         render_signal_desk(selected_date)
     elif page == "🕯️ Chart Terminal":
         from dashboard.chart_terminal import render_chart_terminal
