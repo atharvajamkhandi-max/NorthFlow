@@ -35,6 +35,7 @@ def render_industry_flow(db: Database, selected_date: str):
         st.warning(f"No metric data found for active market universe on session {selected_date}.")
         return
 
+    section = st.segmented_control("Industry flow view", ["Leaders", "Rankings", "Constituent stocks"], default="Leaders") or "Leaders"
     # Filter Controls Bar
     with st.expander("Filter groups and change results view"):
         f_c1, f_c2, f_c3, f_c4, f_c5 = st.columns([1.4, 1.5, 1.2, 1.5, 1.0])
@@ -121,7 +122,7 @@ N ≥ {min_constituents}
         st.markdown(textwrap.dedent(bar_html).strip(), unsafe_allow_html=True)
         
     page_size_opt = "Show All"
-    if "Cards" in flow_view_mode:
+    if section == "Rankings" and "Cards" in flow_view_mode:
         page_size_opt = p_c2.selectbox(
             "Cards per page",
             options=["16 per page", "32 per page", "64 per page", "Show All"],
@@ -134,105 +135,101 @@ N ≥ {min_constituents}
         st.info(f"No {level_plural.lower()} match the selected criteria (Min Constituents = {min_constituents}). Try lowering the slider.")
         return
 
-    units = {"Model strength":"Model strength / 100", "Participation":"Stocks above EMA 50 (%)", "Trading activity":"Mean relative volume (×)"}
-    import plotly.graph_objects as go
-    leaders = filtered.head(8).iloc[::-1]
-    fig = go.Figure(go.Bar(x=leaders[measure], y=leaders.entity_name, orientation="h",
-                           marker_color=t["accent"], hovertemplate="%{y}<br>%{x:.2f}<extra></extra>"))
-    fig.update_layout(height=70+26*len(leaders), margin=dict(t=5,b=10,l=0,r=12),
-                      xaxis_title=units[focus], yaxis=dict(automargin=True), showlegend=False,
-                      paper_bgcolor=t["card_bg"],plot_bgcolor=t["card_bg"],font_color=t["text_primary"])
-    st.plotly_chart(fig,config={"displayModeBar":False})
+    if section == "Leaders":
+        units = {"Model strength":"Model strength / 100", "Participation":"Stocks above EMA 50 (%)", "Trading activity":"Mean relative volume (×)"}
+        import plotly.graph_objects as go
+        leaders = filtered.head(8).iloc[::-1]
+        fig = go.Figure(go.Bar(x=leaders[measure], y=leaders.entity_name, orientation="h",
+                               marker_color=t["accent"], hovertemplate="%{y}<br>%{x:.2f}<extra></extra>"))
+        fig.update_layout(height=70+26*len(leaders), margin=dict(t=5,b=10,l=0,r=12),
+                          xaxis_title=units[focus], yaxis=dict(automargin=True), showlegend=False,
+                          paper_bgcolor=t["card_bg"],plot_bgcolor=t["card_bg"],font_color=t["text_primary"])
+        st.plotly_chart(fig,config={"displayModeBar":False})
 
-    # Determine pagination slice
-    if page_size_opt == "16 per page":
-        page_limit = 16
-    elif page_size_opt == "32 per page":
-        page_limit = 32
-    elif page_size_opt == "64 per page":
-        page_limit = 64
-    else:
-        page_limit = total_filtered
+        return
 
-    total_pages = max(1, int(np.ceil(total_filtered / page_limit)))
-    if "flow_page_num" not in st.session_state:
-        st.session_state["flow_page_num"] = 1
-    if st.session_state["flow_page_num"] > total_pages:
-        st.session_state["flow_page_num"] = 1
+    if section == "Rankings":
+        # Determine pagination slice
+        if page_size_opt == "16 per page":
+            page_limit = 16
+        elif page_size_opt == "32 per page":
+            page_limit = 32
+        elif page_size_opt == "64 per page":
+            page_limit = 64
+        else:
+            page_limit = total_filtered
 
-    curr_page = st.session_state["flow_page_num"]
-    start_idx = (curr_page - 1) * page_limit
-    end_idx = min(start_idx + page_limit, total_filtered)
-    df_page = filtered.iloc[start_idx:end_idx].copy()
+        total_pages = max(1, int(np.ceil(total_filtered / page_limit)))
+        if "flow_page_num" not in st.session_state:
+            st.session_state["flow_page_num"] = 1
+        if st.session_state["flow_page_num"] > total_pages:
+            st.session_state["flow_page_num"] = 1
 
-    # Render Cards or Table
-    if "Cards" in flow_view_mode:
-        st.caption(f"Displaying **{start_idx + 1}–{end_idx}** of **{total_filtered}** ranked {level_plural.lower()} (Click any card to inspect constituent equities)")
-        render_analytical_card_grid(
-            df_page,
-            columns=2,
-            key_prefix=f"flow_p{curr_page}",
-            enable_selection=True,
-            selected_entity=active_selected_entity
-        )
+        curr_page = st.session_state["flow_page_num"]
+        start_idx = (curr_page - 1) * page_limit
+        end_idx = min(start_idx + page_limit, total_filtered)
+        df_page = filtered.iloc[start_idx:end_idx].copy()
+
+        # Render Cards or Table
+        if section == "Rankings" and "Cards" in flow_view_mode:
+            st.caption(f"Displaying **{start_idx + 1}–{end_idx}** of **{total_filtered}** ranked {level_plural.lower()} (Click any card to inspect constituent equities)")
+            render_analytical_card_grid(
+                df_page,
+                columns=2,
+                key_prefix=f"flow_p{curr_page}",
+                enable_selection=True,
+                selected_entity=active_selected_entity
+            )
         
-        # Pagination Controls
-        if total_pages > 1:
-            pg_prev, pg_info, pg_next = st.columns([1, 2, 1])
-            with pg_prev:
-                if st.button("⬅ Previous Page", disabled=(curr_page == 1), key="btn_pg_prev", use_container_width=True):
-                    st.session_state["flow_page_num"] = max(1, curr_page - 1)
-                    st.rerun()
-            with pg_info:
-                st.markdown(f"<div style='text-align: center; font-size: 0.82rem; color: {t['text_muted']}; padding-top: 6px;'>Page <b>{curr_page}</b> of <b>{total_pages}</b> ({total_filtered} total {level_plural.lower()})</div>", unsafe_allow_html=True)
-            with pg_next:
-                if st.button("Next Page ➡", disabled=(curr_page == total_pages), key="btn_pg_next", use_container_width=True):
-                    st.session_state["flow_page_num"] = min(total_pages, curr_page + 1)
-                    st.rerun()
-    else:
-        disp_cols = [
-            'Rank', 'entity_name', 'macro_sector', 'constituent_count',
-            'current_strength', 'exp_return_20d', 'confidence_score', 'risk_score',
-            'flow_state', 'trend_rating', 'final_action', 'breadth_qualification'
-        ]
-        if level_col == "macro_sector" and 'macro_sector' in disp_cols:
-            disp_cols.remove('macro_sector')
+            # Pagination Controls
+            if total_pages > 1:
+                pg_prev, pg_info, pg_next = st.columns([1, 2, 1])
+                with pg_prev:
+                    if st.button("⬅ Previous Page", disabled=(curr_page == 1), key="btn_pg_prev", use_container_width=True):
+                        st.session_state["flow_page_num"] = max(1, curr_page - 1)
+                        st.rerun()
+                with pg_info:
+                    st.markdown(f"<div style='text-align: center; font-size: 0.82rem; color: {t['text_muted']}; padding-top: 6px;'>Page <b>{curr_page}</b> of <b>{total_pages}</b> ({total_filtered} total {level_plural.lower()})</div>", unsafe_allow_html=True)
+                with pg_next:
+                    if st.button("Next Page ➡", disabled=(curr_page == total_pages), key="btn_pg_next", use_container_width=True):
+                        st.session_state["flow_page_num"] = min(total_pages, curr_page + 1)
+                        st.rerun()
+        else:
+            disp_cols = [
+                'Rank', 'entity_name', 'macro_sector', 'constituent_count',
+                'current_strength', 'exp_return_20d', 'confidence_score', 'risk_score',
+                'flow_state', 'trend_rating', 'final_action', 'breadth_qualification'
+            ]
+            if level_col == "macro_sector" and 'macro_sector' in disp_cols:
+                disp_cols.remove('macro_sector')
 
-        rename_map = {
-            'entity_name': level_label,
-            'macro_sector': 'Parent Sector',
-            'constituent_count': 'Stocks (N)',
-            'current_strength': 'Strength (Q1)',
-            'exp_return_20d': '20D Exp Ret (%)',
-            'confidence_score': 'Confidence (Q3)',
-            'risk_score': 'Risk (Q4)',
-            'flow_state': 'Flow State',
-            'trend_rating': 'Trend Rating',
-            'final_action': 'Action Recommendation',
-            'breadth_qualification': 'Breadth Status'
-        }
-        df_disp = filtered[[c for c in disp_cols if c in filtered.columns]].rename(columns=rename_map)
-        st.dataframe(
-            df_disp,
-            use_container_width=True,
-            hide_index=True,
-            column_config={
-                "Strength (Q1)": st.column_config.ProgressColumn("Strength (Q1)", format="%d", min_value=0, max_value=100),
-                "Confidence (Q3)": st.column_config.ProgressColumn("Confidence (Q3)", format="%d", min_value=0, max_value=100),
-                "Risk (Q4)": st.column_config.ProgressColumn("Risk (Q4)", format="%d", min_value=0, max_value=100),
-                "20D Exp Ret (%)": st.column_config.NumberColumn("20D Exp Ret (%)", format="%.2f%%"),
+            rename_map = {
+                'entity_name': level_label,
+                'macro_sector': 'Parent Sector',
+                'constituent_count': 'Stocks (N)',
+                'current_strength': 'Strength (Q1)',
+                'exp_return_20d': '20D Exp Ret (%)',
+                'confidence_score': 'Confidence (Q3)',
+                'risk_score': 'Risk (Q4)',
+                'flow_state': 'Flow State',
+                'trend_rating': 'Trend Rating',
+                'final_action': 'Action Recommendation',
+                'breadth_qualification': 'Breadth Status'
             }
-        )
+            df_disp = filtered[[c for c in disp_cols if c in filtered.columns]].rename(columns=rename_map)
+            st.dataframe(
+                df_disp,
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "Strength (Q1)": st.column_config.ProgressColumn("Strength (Q1)", format="%d", min_value=0, max_value=100),
+                    "Confidence (Q3)": st.column_config.ProgressColumn("Confidence (Q3)", format="%d", min_value=0, max_value=100),
+                    "Risk (Q4)": st.column_config.ProgressColumn("Risk (Q4)", format="%d", min_value=0, max_value=100),
+                    "20D Exp Ret (%)": st.column_config.NumberColumn("20D Exp Ret (%)", format="%.2f%%"),
+                }
+            )
 
-    # 1-Click Drilldown Section
-    st.markdown("<div style='margin-top: 24px;'></div>", unsafe_allow_html=True)
-    st.divider()
-
-    drill_hdr_html = f"""<div style="margin-bottom: 8px;">
-<h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: {t['text_primary']};">🔎 1-CLICK CONSTITUENT STOCKS DRILLDOWN</h4>
-<span style="font-size: 0.78rem; color: {t['text_muted']};">Select any {level_label.lower()} via the cards above or the dropdown below to inspect all universe-eligible equities</span>
-</div>"""
-    st.markdown(textwrap.dedent(drill_hdr_html).strip(), unsafe_allow_html=True)
+        return
 
     # Synchronized Dropdown
     selected_idx = drill_options.index(active_selected_entity) if active_selected_entity in drill_options else 0

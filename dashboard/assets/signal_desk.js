@@ -16,6 +16,17 @@
   let list = Object.keys(data.lists)[0], symbol = "", interval = "Daily", range = "3M";
   let chart, observer;
   const enabled = new Set(["EMA 20","Volume"]);
+  const railButton = el("railSwitch");
+  function toggleRail(open) {
+    document.querySelector(".workspace").classList.toggle("rail-open", open);
+    railButton.setAttribute("aria-expanded", String(open));
+    railButton.textContent = open ? "Close stocks ×" : "Stocks ☰";
+    if (!open && railButton.offsetWidth) railButton.focus();
+  }
+  railButton.onclick = () => toggleRail(railButton.getAttribute("aria-expanded") !== "true");
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && railButton.getAttribute("aria-expanded")==="true") toggleRail(false);
+  });
   function controls(id, options, current, update) {
     const container = el(id);
     container.replaceChildren();
@@ -99,6 +110,7 @@
       spark(canvas,bars,css(change<0?"down":"up"));
       button.onclick=()=>{
         symbol=ticker;
+        if (railButton.getAttribute("aria-expanded")==="true") toggleRail(false);
         target.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
         renderStock();
       };

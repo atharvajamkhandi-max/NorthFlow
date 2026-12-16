@@ -68,153 +68,52 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
     else:
         radar_today = pd.DataFrame()
 
-    # --- SIDEBAR: CASCADING FILTERS (Filtered by Active Market Universe) ---
-    with st.sidebar:
-        st.markdown("---")
-        st.markdown("### 🏛️ Cascading Filters")
-        
-        if u_ctx["is_filtered"]:
-            if u_ctx["eligible_symbols"]:
-                sym_list = list(u_ctx["eligible_symbols"])
-                ph = ",".join(["?"] * len(sym_list))
-                sec_sql = f"SELECT DISTINCT macro_sector FROM stocks WHERE active = 1 AND macro_sector IS NOT NULL AND symbol IN ({ph}) ORDER BY macro_sector"
-                all_sectors = sorted(pd.read_sql(sec_sql, conn, params=sym_list)['macro_sector'].tolist())
+    from dashboard.components.topbar import render_topbar
+    render_topbar(selected_date, page_title="Industry intelligence")
+    render_universe_status_chip(u_ctx)
+    if df_agg.empty:
+        st.info("No groups match the active universe.")
+        return
+    pages = {"🏛️ Dashboard (Command Center)":"Signals", "📊 7-Dimension Forensic Profile":"Group profile",
+             "⚖️ Sector Comparison Radar":"Compare groups", "📚 Methodology & Model Validation":"Methodology"}
+    active = st.segmented_control("Industry intelligence view", list(pages.values()),default="Signals") or "Signals"
+    if active == "Signals":
+        view = st.selectbox("Explore signals", ["Market pulse","Radar spotlight","Momentum wheel","Industry landscape","Score distribution","Constituent stocks"])
+    else:
+        view = None
+    if view == "Market pulse":
+        st.caption("WHAT IS HAPPENING IN THE MARKET?")
+        cards = st.columns(3)
+        cards[0].metric("Market regime",str(market_meta.get("market_regime","Unavailable")).replace("_"," ").title(),border=True)
+        cards[1].metric("Groups tracked",len(df_agg),border=True)
+        cards[2].metric("Groups with ≥5 stocks",int(df_agg.constituent_count.ge(5).sum()),border=True)
+        filters = {"🚀 STRONG NOW":"Leaders","🔥 HEATING UP":"Improving","🔴 LOSING STRENGTH":"Weak groups","🟢 EARLY ACCUMULATION":"Early accumulation"}
+        signal = st.segmented_control("Signal list",list(filters.values()), default="Leaders") or "Leaders"
+        if signal == "Early accumulation":
+            st.caption("Research radar · major industries across the radar universe")
+            if radar_today.empty:
+                st.info("No radar observations.")
             else:
-                all_sectors = []
+                st.dataframe(radar_today.nlargest(10,"early_radar_score")[["industry","early_radar_score","expected_lead_days"]],
+                             column_config={"industry":"Industry","early_radar_score":"Radar score","expected_lead_days":"Estimated lead (sessions)"},hide_index=True)
         else:
-            all_sectors = sorted(pd.read_sql("SELECT DISTINCT macro_sector FROM stocks WHERE active = 1 AND macro_sector IS NOT NULL ORDER BY macro_sector", conn)['macro_sector'].tolist())
-            
-        selected_sector = st.selectbox("1. Direct Sector", ["ALL SECTORS (Universal)"] + all_sectors, index=0)
-
-        # Industry Filter
-        if u_ctx["is_filtered"]:
-            if u_ctx["eligible_symbols"]:
-                sym_list = list(u_ctx["eligible_symbols"])
-                ph = ",".join(["?"] * len(sym_list))
-                if selected_sector != "ALL SECTORS (Universal)":
-                    ind_sql = f"SELECT DISTINCT industry FROM stocks WHERE macro_sector = ? AND active = 1 AND symbol IN ({ph}) ORDER BY industry"
-                    all_industries = sorted(pd.read_sql(ind_sql, conn, params=[selected_sector] + sym_list)['industry'].tolist())
-                else:
-                    ind_sql = f"SELECT DISTINCT industry FROM stocks WHERE active = 1 AND symbol IN ({ph}) ORDER BY industry"
-                    all_industries = sorted(pd.read_sql(ind_sql, conn, params=sym_list)['industry'].tolist())
+            pool = df_agg
+            if signal=="Leaders":
+                pool=pool[pool.current_strength.ge(65)].sort_values("current_strength",ascending=False)
+            elif signal=="Improving":
+                pool=pool[pool.avg_return_5d.gt(0)&pool.breadth_50.ge(50)&pool.current_strength.lt(65)].sort_values("avg_return_5d",ascending=False)
             else:
-                all_industries = []
-        else:
-            if selected_sector != "ALL SECTORS (Universal)":
-                ind_sql = "SELECT DISTINCT industry FROM stocks WHERE macro_sector = ? AND active = 1 ORDER BY industry"
-                all_industries = sorted(pd.read_sql(ind_sql, conn, params=[selected_sector])['industry'].tolist())
+                pool=pool[pool.current_strength.lt(45)].sort_values("current_strength")
+            if pool.empty:
+                st.info("No groups meet this signal in the active universe.")
             else:
-                ind_sql = "SELECT DISTINCT industry FROM stocks WHERE active = 1 ORDER BY industry"
-                all_industries = sorted(pd.read_sql(ind_sql, conn)['industry'].tolist())
-                
-        selected_industry = st.selectbox("2. Major Industry", ["ALL INDUSTRIES (Universal)"] + all_industries, index=0)
-
-        # Subsector Filter
-        if u_ctx["is_filtered"]:
-            if u_ctx["eligible_symbols"]:
-                sym_list = list(u_ctx["eligible_symbols"])
-                ph = ",".join(["?"] * len(sym_list))
-                if selected_industry != "ALL INDUSTRIES (Universal)":
-                    sub_sql = f"SELECT DISTINCT basic_industry FROM stocks WHERE industry = ? AND active = 1 AND symbol IN ({ph}) ORDER BY basic_industry"
-                    all_subsectors = sorted(pd.read_sql(sub_sql, conn, params=[selected_industry] + sym_list)['basic_industry'].tolist())
-                elif selected_sector != "ALL SECTORS (Universal)":
-                    sub_sql = f"SELECT DISTINCT basic_industry FROM stocks WHERE macro_sector = ? AND active = 1 AND symbol IN ({ph}) ORDER BY basic_industry"
-                    all_subsectors = sorted(pd.read_sql(sub_sql, conn, params=[selected_sector] + sym_list)['basic_industry'].tolist())
-                else:
-                    sub_sql = f"SELECT DISTINCT basic_industry FROM stocks WHERE active = 1 AND symbol IN ({ph}) ORDER BY basic_industry"
-                    all_subsectors = sorted(pd.read_sql(sub_sql, conn, params=sym_list)['basic_industry'].tolist())
-            else:
-                all_subsectors = []
-        else:
-            if selected_industry != "ALL INDUSTRIES (Universal)":
-                sub_sql = "SELECT DISTINCT basic_industry FROM stocks WHERE industry = ? AND active = 1 ORDER BY basic_industry"
-                all_subsectors = sorted(pd.read_sql(sub_sql, conn, params=[selected_industry])['basic_industry'].tolist())
-            elif selected_sector != "ALL SECTORS (Universal)":
-                sub_sql = "SELECT DISTINCT basic_industry FROM stocks WHERE macro_sector = ? AND active = 1 ORDER BY basic_industry"
-                all_subsectors = sorted(pd.read_sql(sub_sql, conn, params=[selected_sector])['basic_industry'].tolist())
-            else:
-                sub_sql = "SELECT DISTINCT basic_industry FROM stocks WHERE active = 1 ORDER BY basic_industry"
-                all_subsectors = sorted(pd.read_sql(sub_sql, conn)['basic_industry'].tolist())
-                
-        selected_subsector = st.selectbox("3. Specialization Subsector", ["ALL SUBSECTORS (Universal)"] + all_subsectors, index=0)
-
-    # 1. Global Cockpit Header Bar
-    regime_lbl = market_meta.get("market_regime", "WEAK_BULL").replace("_", " ")
-    render_cockpit_header(selected_date=selected_date, total_sessions=total_sessions, regime_label=regime_lbl, regime_score=74.0)
-
-    # 2. Main Navigation Tabs (Simplified 4 Core Tabs - Early Radar dedicated to Sidebar)
-    tab_cockpit, tab_forensic, tab_radar, tab_guide = st.tabs([
-        "🏛️ Dashboard (Command Center)",
-        "📊 7-Dimension Forensic Profile",
-        "⚖️ Sector Comparison Radar",
-        "📚 Methodology & Model Validation"
-    ])
-
-    with tab_cockpit:
-        # --- LEVEL 1: PLAIN ENGLISH EXECUTIVE MARKET SUMMARY ---
-        st.markdown(textwrap.dedent(f"""<div class="flow-card" style="border: 1px solid rgba(56, 189, 248, 0.3); background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.6) 100%); margin-bottom: 16px; padding: 18px 20px;">
-<div style="font-size: 0.78rem; font-weight: 800; color: #38BDF8; letter-spacing: 0.08em; text-transform: uppercase;">
-⚡ EXECUTIVE SUMMARY • MARKET ROTATION PULSE
-</div>
-<div style="font-size: 1.25rem; font-weight: 800; color: #F8FAFC; margin-top: 4px; margin-bottom: 12px;">
-WHAT IS HAPPENING IN THE MARKET?
-</div>
-"""), unsafe_allow_html=True)
-
-        if not df_agg.empty:
-            # 1. Derive 4 clear categories from existing metrics
-            strong_now = df_agg[df_agg['current_strength'] >= 65.0].sort_values('current_strength', ascending=False).head(3)
-            heating_up = df_agg[(df_agg['avg_return_5d'] > 0) & (df_agg['breadth_50'] >= 50.0) & (df_agg['current_strength'] < 65.0)].sort_values('avg_return_5d', ascending=False).head(3)
-            if heating_up.empty:
-                heating_up = df_agg.sort_values('avg_return_5d', ascending=False).head(3)
-            
-            # Precalculated early accumulation signals from canonical radar result
-            early_accum = radar_today.sort_values('early_radar_score', ascending=False).head(3) if not radar_today.empty else pd.DataFrame()
-
-            losing_strength = df_agg[df_agg['current_strength'] < 45.0].sort_values('current_strength', ascending=True).head(3)
-            if losing_strength.empty:
-                losing_strength = df_agg.sort_values('current_strength', ascending=True).head(3)
-
-            p1, p2, p3, p4 = st.columns(4)
-            with p1:
-                st.markdown(textwrap.dedent("""<div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 12px 14px; min-height: 140px;">
-<div style="font-weight: 800; font-size: 0.85rem; color: #34D399;">🚀 STRONG NOW</div>
-<div style="font-size: 0.70rem; color: #94A3B8; margin-bottom: 8px;">Already leading the market</div>
-"""), unsafe_allow_html=True)
-                for _, r in strong_now.iterrows():
-                    st.markdown(f"<div style='font-size: 0.78rem; font-weight: 700; color: #F8FAFC; margin-bottom: 3px;'>• {r['entity_name'][:20]} <span style='color:#34D399; font-size:0.70rem;'>({r['current_strength']:.0f})</span></div>", unsafe_allow_html=True)
-                st.markdown("</div>", unsafe_allow_html=True)
-
-            with p2:
-                st.markdown(textwrap.dedent("""<div style="background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.25); border-radius: 8px; padding: 12px 14px; min-height: 140px;">
-<div style="font-weight: 800; font-size: 0.85rem; color: #38BDF8;">🔥 HEATING UP</div>
-<div style="font-size: 0.70rem; color: #94A3B8; margin-bottom: 8px;">Money flow & breadth accelerating</div>
-"""), unsafe_allow_html=True)
-                for _, r in heating_up.iterrows():
-                    st.markdown(f"<div style='font-size: 0.78rem; font-weight: 700; color: #F8FAFC; margin-bottom: 3px;'>• {r['entity_name'][:20]} <span style='color:#38BDF8; font-size:0.70rem;'>({r['avg_return_5d']:+.1f}%)</span></div>", unsafe_allow_html=True)
-                st.markdown("</div>", unsafe_allow_html=True)
-
-            with p3:
-                st.markdown(textwrap.dedent("""<div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 8px; padding: 12px 14px; min-height: 140px;">
-<div style="font-weight: 800; font-size: 0.85rem; color: #C084FC;">🟢 EARLY ACCUMULATION</div>
-<div style="font-size: 0.70rem; color: #94A3B8; margin-bottom: 8px;">Quiet buying before expansion</div>
-"""), unsafe_allow_html=True)
-                if not early_accum.empty:
-                    for _, r in early_accum.iterrows():
-                        st.markdown(f"<div style='font-size: 0.78rem; font-weight: 700; color: #F8FAFC; margin-bottom: 3px;'>• {r['industry'][:20]} <span style='color:#C084FC; font-size:0.70rem;'>(Radar {r['early_radar_score']:.0f})</span></div>", unsafe_allow_html=True)
-                st.markdown("</div>", unsafe_allow_html=True)
-
-            with p4:
-                st.markdown(textwrap.dedent("""<div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 8px; padding: 12px 14px; min-height: 140px;">
-<div style="font-weight: 800; font-size: 0.85rem; color: #F87171;">🔴 LOSING STRENGTH</div>
-<div style="font-size: 0.70rem; color: #94A3B8; margin-bottom: 8px;">Money flow & momentum fading</div>
-"""), unsafe_allow_html=True)
-                for _, r in losing_strength.iterrows():
-                    st.markdown(f"<div style='font-size: 0.78rem; font-weight: 700; color: #F8FAFC; margin-bottom: 3px;'>• {r['entity_name'][:20]} <span style='color:#F87171; font-size:0.70rem;'>({r['current_strength']:.0f})</span></div>", unsafe_allow_html=True)
-                st.markdown("</div>", unsafe_allow_html=True)
-
-        st.markdown("</div>", unsafe_allow_html=True)
-
+                st.dataframe(pool[["entity_name","current_strength","avg_return_5d","breadth_50","constituent_count"]],hide_index=True,height=340,
+                             column_config={"entity_name":level_label,"current_strength":st.column_config.ProgressColumn("Strength",min_value=0,max_value=100),
+                                            "avg_return_5d":st.column_config.NumberColumn("5D return",format="%.1f%%"),
+                                            "breadth_50":st.column_config.NumberColumn("Above EMA 50",format="%.0f%%"),"constituent_count":"Stocks"})
+    elif view == "Radar spotlight":
+        if radar_today.empty:
+            st.info("No radar observations for the selected session.")
         # --- LEVEL 1.5: EARLY SECTOR RADAR TOP OPPORTUNITY SPOTLIGHT ---
         if not radar_today.empty:
             top_radar = radar_today.sort_values('early_radar_score', ascending=False).iloc[0]
@@ -257,6 +156,7 @@ WHAT IS HAPPENING IN THE MARKET?
 </div>
 </div>""", unsafe_allow_html=True)
 
+    elif view == "Momentum wheel":
         # 1. ROTATION MOMENTUM WHEEL WITH PROMINENT GUIDE
         st.markdown(textwrap.dedent(f"""<div class="flow-card">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
@@ -307,6 +207,7 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
 
         st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
+    elif view == "Industry landscape":
         # 2. LANDSCAPE MATRIX & TOP OPPORTUNITIES
         col_land, col_opp = st.columns([1.15, 1.0])
 
@@ -355,84 +256,14 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
 
         st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
-        # MIDDLE ROW: 4 Executive KPI Metrics Cards
-        k1, k2, k3, k4 = st.columns(4)
-        with k1:
-            st.markdown(textwrap.dedent("""<div class="kpi-container">
-<div class="kpi-title">Market Strength <span>⚡</span></div>
-<div class="kpi-value">74<span style="font-size: 1rem; color: #64748B;">/100</span></div>
-<div class="kpi-delta positive">↑ +6 vs 20D ago</div>
-</div>"""), unsafe_allow_html=True)
-        with k2:
-            st.markdown(textwrap.dedent(f"""<div class="kpi-container">
-<div class="kpi-title">Active {level_plural} <span>🏛️</span></div>
-<div class="kpi-value">{len(df_agg)}<span style="font-size: 1rem; color: #64748B;"> Total</span></div>
-<div class="kpi-delta positive">100% Real-World Mapped</div>
-</div>"""), unsafe_allow_html=True)
-        with k3:
-            st.markdown(textwrap.dedent(f"""<div class="kpi-container">
-<div class="kpi-title">Production Qualified <span>🎯</span></div>
-<div class="kpi-value">{market_meta.get('production_eligible_count', len(df_agg))}<span style="font-size: 1rem; color: #64748B;"> N ≥ 5</span></div>
-<div class="kpi-delta positive">Strictly Disaggregated</div>
-</div>"""), unsafe_allow_html=True)
-        with k4:
-            st.markdown(textwrap.dedent("""<div class="kpi-container">
-<div class="kpi-title">Market Breadth (>50 EMA) <span>📈</span></div>
-<div class="kpi-value">64.2<span style="font-size: 1rem; color: #64748B;">%</span></div>
-<div class="kpi-delta positive">↑ +8.4% vs 20D ago</div>
-</div>"""), unsafe_allow_html=True)
-
-        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-
-        # Accumulation / Net Flow + 20D Return Probability Curve
-        col_acc, col_bell = st.columns([1.0, 1.15])
-
-        with col_acc:
-            st.markdown(textwrap.dedent("""<div class="flow-card">
-<div style="font-weight: 800; font-size: 0.85rem; color: #F8FAFC; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-<span>ACCUMULATION / DISTRIBUTION (NET FLOW)</span>
-<span style="font-size: 0.70rem; color: #10B981; font-weight: 700; font-family: 'JetBrains Mono';">+56 NET FLOW</span>
-</div>
-<div style="display: flex; justify-content: space-between; font-size: 0.70rem; color: #64748B; font-weight: 700; margin-bottom: 2px;">
-<span style="color: #EF4444;">DISTRIBUTION (22)</span>
-<span style="color: #10B981;">ACCUMULATION (78)</span>
-</div>"""), unsafe_allow_html=True)
-            st.plotly_chart(plot_accumulation_flow_gauge(78.0, "STRONG ACCUMULATION"), use_container_width=True, config={'displayModeBar': False})
-            st.markdown(textwrap.dedent("""<div style="text-align: center; font-size: 0.75rem; font-weight: 800; color: #10B981; letter-spacing: 0.06em; margin-top: 4px;">
-🔥 STRONG INSTITUTIONAL ACCUMULATION
-</div>
-<hr style="border-color: rgba(255,255,255,0.06); margin: 12px 0;">
-<div style="display: flex; align-items: center; justify-content: space-between;">
-<div>
-<div style="font-size: 0.70rem; font-weight: 700; color: #94A3B8; text-transform: uppercase;">Breadth Quality</div>
-<div style="font-size: 1.15rem; font-weight: 800; color: #F8FAFC; font-family: 'JetBrains Mono';">78<span style="font-size: 0.8rem; color: #64748B;">/100</span></div>
-</div>
-<div style="text-align: right;">
-<div style="font-size: 0.70rem; font-weight: 700; color: #10B981;">BROAD-BASED</div>
-<div style="font-size: 0.68rem; color: #94A3B8;">82% Constituents Above 50 EMA</div>
-</div>
-</div>
-</div>"""), unsafe_allow_html=True)
-
-        with col_bell:
-            st.markdown(textwrap.dedent("""<div class="flow-card">
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-<span style="font-weight: 800; font-size: 0.85rem; color: #F8FAFC; letter-spacing: 0.04em;">20D CALIBRATED RETURN PROBABILITY DISTRIBUTION</span>
-<span style="font-size: 0.68rem; color: #0EA5E9; font-weight: 700; font-family: 'JetBrains Mono';">STUDENT-t (df=5)</span>
-</div>"""), unsafe_allow_html=True)
-            fig_bell = plot_return_distribution_bell_curve(p10=-4.2, p25=-1.1, p50=7.1, p75=12.6, p90=17.8, p95=20.3)
-            st.plotly_chart(fig_bell, use_container_width=True, config={'displayModeBar': False})
-            st.markdown(textwrap.dedent("""<div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 0.68rem; color: #94A3B8; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px;">
-<div>P(>5%): <span style="color: #10B981; font-weight: 700;">68%</span></div>
-<div>P(>8%): <span style="color: #10B981; font-weight: 700;">51%</span></div>
-<div>P(>10%): <span style="color: #0EA5E9; font-weight: 700;">42%</span></div>
-<div>P(>15%): <span style="color: #F59E0B; font-weight: 700;">21%</span></div>
-<div>P(>20%): <span style="color: #64748B; font-weight: 700;">9%</span></div>
-</div>
-</div>"""), unsafe_allow_html=True)
-
-        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-
+    elif view == "Score distribution":
+        st.subheader("Group strength distribution")
+        st.caption("Number of eligible groups in each ten-point model score band.")
+        bands=pd.cut(df_agg.current_strength,bins=list(range(0,101,10)),include_lowest=True)
+        counts=bands.value_counts(sort=False)
+        st.bar_chart(pd.DataFrame({"Score band":[f"{n}–{n+10}" for n in range(0,100,10)],"Groups":counts.to_numpy()}),
+                     x="Score band",y="Groups",sort=False)
+    elif view == "Constituent stocks":
         # 1-CLICK CONSTITUENT STOCKS DRILLDOWN
         st.markdown(textwrap.dedent(f"""<div class="flow-card">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
@@ -502,17 +333,23 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
 
 
 
-    with tab_forensic:
+    elif active == "Group profile":
         st.markdown(f"### 📊 7-Dimension Quantitative Forensic Profile ({level_plural})")
-        st.dataframe(df_agg, use_container_width=True)
+        group = st.selectbox("Group",sorted(df_agg.entity_name))
+        profile = df_agg[df_agg.entity_name.eq(group)].iloc[0]
+        fields={"current_strength":"Strength", "confidence_score":"Confidence","risk_score":"Risk"}
+        for col,(key,label) in zip(st.columns(3), fields.items()):
+            col.metric(label,f"{profile[key]:.0f} / 100",border=True)
+        st.dataframe(profile.to_frame("Value").astype(str),height=320)
 
 
 
-    with tab_radar:
+    elif active == "Compare groups":
         st.markdown(f"### ⚖️ Cross-Sectional Comparison Radar ({level_plural})")
-        st.dataframe(df_agg[['entity_name', 'constituent_count', 'current_strength', 'avg_return_20d', 'industry_rs_20d', 'breadth_50', 'final_action', 'breadth_qualification']].round(2), use_container_width=True)
+        names = st.multiselect("Groups to compare", sorted(df_agg.entity_name),default=df_agg.nlargest(3,"current_strength").entity_name.tolist())
+        st.dataframe(df_agg[df_agg.entity_name.isin(names)][['entity_name', 'constituent_count', 'current_strength', 'avg_return_20d', 'industry_rs_20d', 'breadth_50', 'final_action', 'breadth_qualification']].round(2), use_container_width=True)
 
-    with tab_guide:
+    elif active == "Methodology":
         st.markdown("### 📚 Institutional Methodology & Model Validation Playbook")
         
         # MODEL VALIDATION PANEL (PHASE 10 & 14)

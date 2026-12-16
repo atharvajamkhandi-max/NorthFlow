@@ -29,6 +29,11 @@ def render_emerging(db: Database, selected_date: str):
     u_ctx = get_current_universe_context(selected_date)
     render_universe_status_chip(u_ctx)
 
+    section = st.segmented_control("Emerging rotations view", ["Momentum", "Early radar"], default="Momentum")
+    if section == "Early radar":
+        st.caption("Research signals across the radar model’s industry universe.")
+        render_early_sector_radar_ui(selected_date)
+        return
     eligible_syms_tuple = u_ctx["eligible_symbols_tuple"] if u_ctx["is_filtered"] else None
     df_data, market_meta = get_aggregated_hierarchy_intelligence(selected_date, hierarchy_level_key=None, eligible_symbols=eligible_syms_tuple)
     if df_data.empty:
@@ -49,43 +54,26 @@ def render_emerging(db: Database, selected_date: str):
 
     total_emg = len(df_emg)
 
-    c_hdr, c_view, c_size = st.columns([2.5, 1.2, 1.3])
-    with c_hdr:
-        hdr_html = f"""<div style="margin-bottom: 8px;">
-<div style="font-size: 1.15rem; font-weight: 800; color: {t['text_primary']}; letter-spacing: -0.01em;">
-⚡ Top Accelerating & Emerging {level_plural}
-</div>
-<div style="font-size: 0.78rem; color: {t['text_muted']}; margin-top: 2px;">
-Showing <b>{total_emg}</b> {level_plural.lower()} demonstrating institutional accumulation and upside momentum.
-</div>
-</div>"""
-        st.markdown(textwrap.dedent(hdr_html).strip(), unsafe_allow_html=True)
-    with c_view:
-        view_mode = st.radio(
-            "Display View",
-            options=["🗂️ Cards View", "📊 Table View"],
-            horizontal=True,
-            key="emerging_view_mode",
-            label_visibility="collapsed"
-        )
-    with c_size:
-        emg_page_size = st.selectbox(
-            "Page Size",
-            options=["16 per page", "32 per page", "Show All"],
-            index=0,
-            key="emg_page_size_sel",
-            label_visibility="collapsed"
-        )
-
+    summary = st.columns(3)
+    summary[0].metric("Qualifying groups", total_emg, border=True)
+    summary[1].metric("Gaining strength", int(df_emg.score_change_5d.gt(0).sum()), border=True)
+    summary[2].metric("Accumulating", int(df_emg.flow_state.eq("ACCUMULATION").sum()), border=True)
+    sort, display, size = st.columns([2, 1, 1])
+    measure = sort.selectbox("Rank opportunities by", ["Five-session strength change", "Current strength", "Participation"])
+    field = {"Five-session strength change":"score_change_5d","Current strength":"current_strength","Participation":"breadth_50"}[measure]
+    df_emg = df_emg.sort_values([field,"entity_name"],ascending=[False,True]).reset_index(drop=True)
+    df_emg["Rank"] = np.arange(1,len(df_emg)+1)
+    view_mode = display.radio("Display", ["Table", "Cards"], horizontal=True)
+    emg_page_size = size.selectbox("Show", ["16 per page", "32 per page", "Show All"])
     limit = 16 if emg_page_size == "16 per page" else (32 if emg_page_size == "32 per page" else total_emg)
     df_display = df_emg.head(limit)
 
-    if view_mode == "🗂️ Cards View":
+    if view_mode == "Cards":
         render_analytical_card_grid(df_display, columns=2, key_prefix="emg")
     else:
         disp_cols = [
             'Rank', 'entity_name', 'macro_sector', 'constituent_count',
-            'current_strength', 'exp_return_20d', 'confidence_score', 'risk_score',
+            'score_change_5d', 'breadth_50', 'current_strength', 'exp_return_20d', 'confidence_score', 'risk_score',
             'flow_state', 'trend_rating', 'final_action', 'breadth_qualification'
         ]
         if level_col == "macro_sector" and 'macro_sector' in disp_cols:
@@ -93,7 +81,7 @@ Showing <b>{total_emg}</b> {level_plural.lower()} demonstrating institutional ac
 
         rename_map = {
             'entity_name': level_label,
-            'macro_sector': 'Parent Sector',
+            'macro_sector': 'Parent Sector', 'score_change_5d':'5D strength change', 'breadth_50':'Above EMA 50 (%)',
             'constituent_count': 'Stocks (N)',
             'current_strength': 'Strength (Q1)',
             'exp_return_20d': '20D Exp Ret (%)',
@@ -117,7 +105,3 @@ Showing <b>{total_emg}</b> {level_plural.lower()} demonstrating institutional ac
             }
         )
 
-    st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
-    st.divider()
-    
-    render_early_sector_radar_ui(selected_date)

@@ -23,10 +23,25 @@ h1{font-size:clamp(23px,2.4vw,32px);font-weight:640;letter-spacing:-.075em}.date
   #plot{min-height:155px}
   #detail>*:not(#plot){flex:none}
 }
+.workspace{grid-template-columns:minmax(0,1fr) clamp(185px,23%,265px);position:relative}
+.listpane{grid-column:2;grid-row:1;border-right:0;border-left:1px solid var(--rule)}
+#detail,#empty{grid-column:1;grid-row:1}
+.listpane .toolbar{padding:8px;gap:4px;flex-wrap:wrap}
+.listpane .toolbar .eyebrow{display:none}
+.rail-switch{display:none}
+@media(max-width:680px){
+ .shell{position:relative}
+ .rail-switch{display:block;margin:4px 5px 2px auto;border:1px solid var(--rule);padding:5px 10px;border-radius:5px;color:var(--accent)}
+ .workspace{display:block;min-height:260px}
+ .listpane{display:none;position:absolute;right:0;top:0;bottom:0;z-index:20;width:min(245px,84%);background:var(--panel);box-shadow:-6px 0 16px #0005;overflow:auto}
+ .workspace.rail-open .listpane{display:block}
+ .stocklist{display:block;overflow:visible}.stock{width:100%;border-bottom:1px solid var(--rule)}
+ .stock .move{display:block}.stock[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent)}
+}
 </style><!-- CHART_ENGINE --></head><body>
 <header><h1><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span id="title"></span></h1><span id="date" class="date"></span></header>
-<div class="shell"><div class="toolbar"><span class="eyebrow">Stock lists</span><div id="filters" class="filters" role="group" aria-label="Stock lists"></div></div>
-<div class="workspace"><aside class="listpane"><div class="colhead"><span id="count"></span><span>1D %</span></div><div class="stocklist" id="stocklist" aria-label="Stocks"></div></aside>
+<div class="shell"><button id="railSwitch" class="rail-switch" aria-controls="stockRail" aria-expanded="false">Stocks ☰</button>
+<div class="workspace"><aside class="listpane" id="stockRail" aria-label="Stock list"><div class="toolbar"><div id="filters" class="filters" role="group" aria-label="Stock lists"></div></div><div class="colhead"><span id="count"></span><span>1D %</span></div><div class="stocklist" id="stocklist" aria-label="Stocks"></div></aside>
 <main id="detail"><div class="quote"><div><h2 id="symbol"></h2><p class="company" id="company"></p></div><div class="price"><span id="price"></span><small id="change"></small></div></div>
 <div class="tools"><span>Bars</span><div id="intervals" class="choice" role="group" aria-label="Candle interval"></div><select id="style" aria-label="Chart style"><option>Candles</option><option>Line</option></select><div class="studybox"><button id="studybtn" class="study-btn" aria-expanded="false">Studies ▾</button><div class="studies" id="studies" hidden></div></div></div>
 <div class="market" id="ohlc" aria-label="Bar values"></div><div id="plot"></div><div class="range"><div id="ranges" role="group" aria-label="Chart range"></div><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>
