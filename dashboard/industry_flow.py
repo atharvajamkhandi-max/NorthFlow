@@ -36,34 +36,35 @@ def render_industry_flow(db: Database, selected_date: str):
         return
 
     # Filter Controls Bar
-    f_c1, f_c2, f_c3, f_c4, f_c5 = st.columns([1.4, 1.5, 1.2, 1.5, 1.0])
-    with f_c1:
-        if level_col != "macro_sector":
-            sec_opts = ["All Macro Sectors"] + sorted(df_data['macro_sector'].dropna().unique().tolist())
-            sel_sec = st.selectbox("1. Parent Sector", sec_opts, index=0, key="flow_sec_filter")
-        else:
-            sel_sec = "All Macro Sectors"
-            st.selectbox("1. Category", ["All Sectors (Domain View)"], index=0, disabled=True, key="flow_sec_filter")
+    with st.expander("Filter groups and change results view"):
+        f_c1, f_c2, f_c3, f_c4, f_c5 = st.columns([1.4, 1.5, 1.2, 1.5, 1.0])
+        with f_c1:
+            if level_col != "macro_sector":
+                sec_opts = ["All Macro Sectors"] + sorted(df_data['macro_sector'].dropna().unique().tolist())
+                sel_sec = st.selectbox("Parent sector", sec_opts, index=0, key="flow_sec_filter")
+            else:
+                sel_sec = "All Macro Sectors"
+                st.selectbox("1. Category", ["All Sectors (Domain View)"], index=0, disabled=True, key="flow_sec_filter")
     
-    with f_c2:
-        min_constituents = st.slider(
-            "2. Min Constituents",
-            min_value=1,
-            max_value=50,
-            value=5,
-            step=1,
-            help="Controls the minimum number of constituent stocks required for an industry to appear.",
-            key="flow_min_constituents"
-        )
+        with f_c2:
+            min_constituents = st.slider(
+                "Minimum stocks",
+                min_value=1,
+                max_value=50,
+                value=5,
+                step=1,
+                help="Controls the minimum number of constituent stocks required for an industry to appear.",
+                key="flow_min_constituents"
+            )
     
-    with f_c3:
-        sel_action = st.selectbox("3. Action", ["All Actions", "STRONG BUY", "BUY", "WATCH", "NEUTRAL", "REDUCE", "AVOID"], index=0, key="flow_action_filter")
+        with f_c3:
+            sel_action = st.selectbox("Model action", ["All Actions", "STRONG BUY", "BUY", "WATCH", "NEUTRAL", "REDUCE", "AVOID"], index=0, key="flow_action_filter")
     
-    with f_c4:
-        search_query = st.text_input("4. Search Name", placeholder=f"Type {level_label.lower()} name...", key="flow_search_v3")
+        with f_c4:
+            search_query = st.text_input("Group name", placeholder=f"Type {level_label.lower()} name...", key="flow_search_v3")
 
-    with f_c5:
-        flow_view_mode = st.radio("View", ["🗂️ Cards", "📊 Table"], horizontal=True, key="flow_view_mode_select", label_visibility="collapsed")
+        with f_c5:
+            flow_view_mode = st.radio("View", ["Table", "Cards"], horizontal=True, key="flow_view_mode_select", label_visibility="collapsed")
 
     # 1. Apply Minimum Constituents Breadth Filter
     filtered = df_data[df_data['constituent_count'] >= min_constituents].copy()
@@ -85,7 +86,10 @@ def render_industry_flow(db: Database, selected_date: str):
             filtered['macro_sector'].str.lower().str.contains(q_clean, regex=False, na=False)
         ]
 
-    filtered = filtered.sort_values('current_strength', ascending=False).reset_index(drop=True)
+    lenses = {"Model strength":"current_strength", "Participation":"breadth_50", "Trading activity":"avg_volume_ratio"}
+    focus = st.segmented_control("Compare industry flow", list(lenses), default="Model strength") or "Model strength"
+    measure = lenses[focus]
+    filtered = filtered.sort_values(measure, ascending=False).reset_index(drop=True)
     filtered['Rank'] = np.arange(1, len(filtered) + 1)
     filtered['breadth_qualification'] = np.where(filtered['constituent_count'] >= 5, 'PRIMARY', 'RESEARCH ONLY')
 
@@ -116,8 +120,9 @@ N ≥ {min_constituents}
 </div>"""
         st.markdown(textwrap.dedent(bar_html).strip(), unsafe_allow_html=True)
         
-    with p_c2:
-        page_size_opt = st.selectbox(
+    page_size_opt = "Show All"
+    if "Cards" in flow_view_mode:
+        page_size_opt = p_c2.selectbox(
             "Cards per page",
             options=["16 per page", "32 per page", "64 per page", "Show All"],
             index=0,
@@ -128,6 +133,16 @@ N ≥ {min_constituents}
     if filtered.empty:
         st.info(f"No {level_plural.lower()} match the selected criteria (Min Constituents = {min_constituents}). Try lowering the slider.")
         return
+
+    units = {"Model strength":"Model strength / 100", "Participation":"Stocks above EMA 50 (%)", "Trading activity":"Mean relative volume (×)"}
+    import plotly.graph_objects as go
+    leaders = filtered.head(8).iloc[::-1]
+    fig = go.Figure(go.Bar(x=leaders[measure], y=leaders.entity_name, orientation="h",
+                           marker_color=t["accent"], hovertemplate="%{y}<br>%{x:.2f}<extra></extra>"))
+    fig.update_layout(height=70+26*len(leaders), margin=dict(t=5,b=10,l=0,r=12),
+                      xaxis_title=units[focus], yaxis=dict(automargin=True), showlegend=False,
+                      paper_bgcolor=t["card_bg"],plot_bgcolor=t["card_bg"],font_color=t["text_primary"])
+    st.plotly_chart(fig,config={"displayModeBar":False})
 
     # Determine pagination slice
     if page_size_opt == "16 per page":

@@ -47,8 +47,12 @@ def render_stock_screener(db: Database, selected_date: str):
         st.session_state.update(scr_sec_sel=group if field == "macro_sector" else "All Macro Sectors",
                                 scr_hier_sel=group if field != "macro_sector" else f"All {meta['plural']}",
                                 scr_min_score=0.0, scr_search="", scr_act_sel="All Actions",
-                                scr_trend_sel="All Trends", scr_ema_rule="Any", scr_min_volume=0.0)
-    controls = st.expander("Sector, classification & signal filters", expanded=bool(request))
+                                scr_trend_sel="All Trends", scr_ema_rule="Any", scr_min_volume=0.0,
+                                scr_quick_scan="All matches")
+    search_sym = st.text_input("Find a stock", placeholder="Symbol or company name", key="scr_search")
+    quick = st.segmented_control("Quick scan", ["All matches", "Volume expansion", "Trend leaders", "Fresh breakouts"],
+                                 default="All matches",key="scr_quick_scan")
+    controls = st.expander("Refine classification, score and technical filters", expanded=bool(request))
     with controls:
         # Filter Controls Bar (Row 1)
         f_c1, f_c2, f_c3 = st.columns([1.5, 1.5, 1.5])
@@ -65,13 +69,11 @@ def render_stock_screener(db: Database, selected_date: str):
             sel_action = st.selectbox("Model action", ["All Actions", "STRONG BUY", "BUY", "WATCH", "NEUTRAL", "REDUCE", "AVOID"], index=0, key="scr_act_sel")
 
         # Filter Controls Bar (Row 2)
-        f_c4, f_c5, f_c6 = st.columns([1.5, 1.5, 2.0])
+        f_c4, f_c5 = st.columns(2)
         with f_c4:
             min_lead_score = st.slider("Min Stock Strength", min_value=0.0, max_value=95.0, value=50.0, step=5.0, key="scr_min_score")
         with f_c5:
             sel_trend = st.selectbox("Trend Alignment", ["All Trends", "Above 50 EMA (Bullish)", "Below 50 EMA (Bearish)", "20D Breakouts Only"], index=0, key="scr_trend_sel")
-        with f_c6:
-            search_sym = st.text_input("🔍 Search Symbol / Company", placeholder="Type symbol or company name...", key="scr_search")
         period_col, rule_col = st.columns(2)
         period = period_col.selectbox("EMA period", [9, 20, 21, 50, 100, 200], index=1)
         rule = rule_col.segmented_control("Close relative to EMA", ["Any", "Above", "Below"], default="Any", key="scr_ema_rule")
@@ -79,6 +81,15 @@ def render_stock_screener(db: Database, selected_date: str):
                                      key="scr_min_volume", help="Use 2 for volume at least twice the stock’s baseline. Zero includes all volumes.")
 
     filtered_df = df_stocks[df_stocks['stock_strength_score'] >= min_lead_score].copy()
+    if quick == "Volume expansion":
+        st.caption("Relative volume of at least 2×.")
+        filtered_df = filtered_df[filtered_df.volume_ratio.ge(2)]
+    elif quick == "Trend leaders":
+        st.caption("Above EMA 20 and EMA 50 with positive 20-session relative strength.")
+        filtered_df = filtered_df[filtered_df.above_20ema.eq(1) & filtered_df.above_50ema.eq(1) & filtered_df.rs_20d.gt(0)]
+    elif quick == "Fresh breakouts":
+        st.caption("Stocks flagged by the model’s 20-session breakout indicator.")
+        filtered_df = filtered_df[filtered_df.is_breakout_20d.eq(1)]
     if min_volume > 0:
         filtered_df = filtered_df[filtered_df.volume_ratio.ge(min_volume)]
 

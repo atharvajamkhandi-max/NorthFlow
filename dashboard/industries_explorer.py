@@ -152,30 +152,10 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     accum_count = (sector_summary['flow_state'] == 'ACCUMULATION').sum()
     avg_breadth = sector_summary['breadth_50'].mean()
 
-    # KPI Strip
-    strip_html = f"""<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
-<div style="background-color: {t['card_bg']}; border: 1px solid {t['card_border']}; border-radius: 8px; padding: 12px 16px;">
-<div style="font-size: 0.70rem; font-weight: 700; color: {t['text_dim']}; text-transform: uppercase;">Total Macro Sectors</div>
-<div style="font-size: 1.45rem; font-weight: 800; color: {t['text_primary']}; margin-top: 2px; font-family: 'JetBrains Mono';">{total_sectors}</div>
-<div style="font-size: 0.72rem; color: {t['text_muted']}; margin-top: 2px;">2-Tier Clean Taxonomy</div>
-</div>
-<div style="background-color: {t['card_bg']}; border: 1px solid {t['card_border']}; border-radius: 8px; padding: 12px 16px;">
-<div style="font-size: 0.70rem; font-weight: 700; color: {t['text_dim']}; text-transform: uppercase;">Covered Equities</div>
-<div style="font-size: 1.45rem; font-weight: 800; color: {t['accent']}; margin-top: 2px; font-family: 'JetBrains Mono';">{total_stocks:,}</div>
-<div style="font-size: 0.72rem; color: {t['text_muted']}; margin-top: 2px;">Active Market Universe</div>
-</div>
-<div style="background-color: {t['card_bg']}; border: 1px solid {t['card_border']}; border-radius: 8px; padding: 12px 16px;">
-<div style="font-size: 0.70rem; font-weight: 700; color: {t['text_dim']}; text-transform: uppercase;">Leading / Accumulating</div>
-<div style="font-size: 1.45rem; font-weight: 800; color: {t['positive']}; margin-top: 2px; font-family: 'JetBrains Mono';">{leading_count + accum_count}</div>
-<div style="font-size: 0.72rem; color: {t['positive']}; margin-top: 2px;">{leading_count} Leading • {accum_count} Accum.</div>
-</div>
-<div style="background-color: {t['card_bg']}; border: 1px solid {t['card_border']}; border-radius: 8px; padding: 12px 16px;">
-<div style="font-size: 0.70rem; font-weight: 700; color: {t['text_dim']}; text-transform: uppercase;">Avg Sector Breadth</div>
-<div style="font-size: 1.45rem; font-weight: 800; color: {t['warning']}; margin-top: 2px; font-family: 'JetBrains Mono';">{avg_breadth:.1f}%</div>
-<div style="font-size: 0.72rem; color: {t['text_muted']}; margin-top: 2px;">Above 50 EMA</div>
-</div>
-</div>"""
-    st.markdown(textwrap.dedent(strip_html).strip(), unsafe_allow_html=True)
+    for cell, label, value in zip(st.columns(4),
+                                  ["Sectors","Covered equities","Leading or accumulating","Mean sector breadth"],
+                                  [total_sectors, f"{total_stocks:,}", leading_count+accum_count, f"{avg_breadth:.1f}%"]):
+        cell.metric(label,value,border=True)
 
     # Search & Sorting Controls
     c_search, c_sort, c_state, c_view = st.columns([3, 2, 2, 1.2])
@@ -186,7 +166,7 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     with c_state:
         state_filter = st.selectbox("Flow State Filter", ["All Flow States", "LEADING", "ACCUMULATION", "IMPROVING", "WEAKENING", "LAGGING"], index=0, key="sector_dir_state_filter")
     with c_view:
-        sec_view_mode = st.radio("View", ["🗂️ Cards", "📊 Table"], horizontal=True, key="sec_view_mode_select", label_visibility="collapsed")
+        sec_view_mode = st.radio("View", ["Directory", "Cards"], horizontal=True, key="sec_view_mode_select")
 
     df_filtered = sector_summary.copy()
     if search_query:
@@ -268,7 +248,17 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
             'breadth_50': 'Breadth > 50 EMA (%)',
             'flow_state': 'Flow State'
         })
-        st.dataframe(disp_df, use_container_width=True, hide_index=True)
+        st.caption("Select a sector row to inspect its industries and stocks.")
+        key = "directory_ranked_rows"
+        def inspect_row():
+            selection = st.session_state[key]["selection"]["rows"]
+            if selection:
+                st.session_state["explorer_active_sector"] = disp_df.iloc[selection[0]]["Macro Sector"]
+        st.dataframe(disp_df, width="stretch", hide_index=True, key=key, height=450,
+                     on_select=inspect_row, selection_mode="single-row",
+                     column_order=["Macro Sector","Strength Score","Flow State","Stocks (N)","1D Ret (%)","5D Ret (%)","20D Ret (%)","Breadth > 50 EMA (%)","Sub-Industries","Breadth > 20 EMA (%)"],
+                     column_config={"Strength Score":st.column_config.ProgressColumn(min_value=0,max_value=100,format="%.0f"),
+                                    "Breadth > 50 EMA (%)":st.column_config.ProgressColumn(min_value=0,max_value=100,format="%.0f%%")})
 
 def render_sector_deep_dive_page(sector_name: str, sector_summary: pd.DataFrame, df_raw: pd.DataFrame, all_sectors: list, selected_date: str):
     """
