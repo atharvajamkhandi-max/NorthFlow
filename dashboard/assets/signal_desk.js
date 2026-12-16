@@ -219,6 +219,7 @@
     document.addEventListener("keydown",event=>{if(event.key==="Escape")toggle(false);});
   }
   el("title").textContent=data.title;
+  document.querySelector("header").hidden = data.inlineHeading === false;
   el("date").textContent=new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(data.date+"T00:00:00Z"));
   symbol=data.lists[list][0] || "";el("style").onchange=renderPlot;
   buildStudies();renderList();renderStock();

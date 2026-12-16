@@ -47,7 +47,7 @@ def render_stock_screener(db: Database, selected_date: str):
         st.session_state.update(scr_sec_sel=group if field == "macro_sector" else "All Macro Sectors",
                                 scr_hier_sel=group if field != "macro_sector" else f"All {meta['plural']}",
                                 scr_min_score=0.0, scr_search="", scr_act_sel="All Actions",
-                                scr_trend_sel="All Trends", scr_ema_rule="Any")
+                                scr_trend_sel="All Trends", scr_ema_rule="Any", scr_min_volume=0.0)
     controls = st.expander("Sector, classification & signal filters", expanded=bool(request))
     with controls:
         # Filter Controls Bar (Row 1)
@@ -75,8 +75,12 @@ def render_stock_screener(db: Database, selected_date: str):
         period_col, rule_col = st.columns(2)
         period = period_col.selectbox("EMA period", [9, 20, 21, 50, 100, 200], index=1)
         rule = rule_col.segmented_control("Close relative to EMA", ["Any", "Above", "Below"], default="Any", key="scr_ema_rule")
+        min_volume = st.number_input("Minimum relative volume (×)", min_value=0.0, step=0.25,
+                                     key="scr_min_volume", help="Use 2 for volume at least twice the stock’s baseline. Zero includes all volumes.")
 
     filtered_df = df_stocks[df_stocks['stock_strength_score'] >= min_lead_score].copy()
+    if min_volume > 0:
+        filtered_df = filtered_df[filtered_df.volume_ratio.ge(min_volume)]
 
     if sel_sec != "All Macro Sectors":
         filtered_df = filtered_df[filtered_df['macro_sector'] == sel_sec]
@@ -109,7 +113,11 @@ def render_stock_screener(db: Database, selected_date: str):
         matches = snapshot["Distance %"] > 0 if rule == "Above" else snapshot["Distance %"] < 0
         filtered_df = filtered_df[filtered_df.symbol.isin(snapshot.index[matches])]
 
-    filtered_df = filtered_df.sort_values('stock_strength_score', ascending=False).reset_index(drop=True)
+    order = {"Model score": "stock_strength_score", "Relative volume": "volume_ratio",
+             "20D relative strength": "rs_20d", "1D gain": "return_1d", "1D decline": "return_1d"}
+    sort_by = st.selectbox("Rank matches by", list(order), key="scr_rank_by")
+    filtered_df = filtered_df.sort_values([order[sort_by], "symbol"],
+                                         ascending=[sort_by == "1D decline", True]).reset_index(drop=True)
     filtered_df['Rank'] = np.arange(1, len(filtered_df) + 1)
 
     sub_html = f"""<div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px 0;">

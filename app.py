@@ -76,18 +76,22 @@ def main():
     # Route page
     if page == "Stock desk":
         from dashboard.components.signal_desk import render_signal_desk
-        full_screen = st.toggle("Full screen", key="desk_full_screen",
-                                help="Expand the stock desk across the window. Switch off to return to navigation and filters.")
+        full_screen = st.session_state.get("desk_full_screen", False)
         focus_style = """
             [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
             [data-testid="stHeader"] {display:none!important}
             [data-testid="stMain"] {width:100%!important;margin:0!important}
             .stMainBlockContainer.block-container {padding-top:.5rem!important}
-            .st-key-stock_workspace iframe {height:max(580px,calc(100dvh - 65px))!important}
         """ if full_screen else ""
         st.html("""<style>
-            .stMainBlockContainer.block-container {max-width:none!important;padding-inline:clamp(8px,1vw,18px)!important}
-            .st-key-stock_workspace iframe {width:100%;height:max(580px,calc(100dvh - 150px))}
+            .stMainBlockContainer.block-container {max-width:none!important;padding:2.4rem clamp(8px,1vw,18px) .5rem!important}
+            [data-testid="stHeader"] {height:2.2rem!important}
+            .st-key-desk_heading {align-items:center!important;gap:.5rem 1.4rem!important}
+            .st-key-desk_heading h1 {font-size:1.55rem!important;line-height:1.15;margin:0;padding:0;letter-spacing:-.05em}
+            .st-key-desk_heading .desk-date {font-size:.73rem;opacity:.72}
+            .st-key-desk_heading .breadth {display:flex;gap:.4rem 1.1rem;flex-wrap:wrap;font-size:.82rem}
+            .st-key-stock_workspace iframe {display:block;width:100%;height:max(560px,calc(100dvh - 128px))!important}
+            @media(max-width:680px){.st-key-desk_heading {gap:.25rem .8rem!important}.st-key-stock_workspace iframe{height:720px!important}}
         """ + focus_style + "</style>")
         render_signal_desk(selected_date)
     elif page == "🕯️ Chart Terminal":

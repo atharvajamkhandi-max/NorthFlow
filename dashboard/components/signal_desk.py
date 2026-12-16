@@ -48,7 +48,7 @@ def template():
         "/* DESK_SCRIPT */", (ASSETS / "signal_desk.js").read_text(encoding="utf-8"))
 
 
-def draw_desk(rows, lists, end, title):
+def draw_desk(rows, lists, end, title, inline_heading=True):
     symbols = tuple(dict.fromkeys(sym for items in lists.values() for sym in items))
     history = chart_bars(symbols, end)
     metadata = rows.drop_duplicates("symbol").set_index("symbol").reindex(symbols)
@@ -56,7 +56,7 @@ def draw_desk(rows, lists, end, title):
               "rs_20d","volume_ratio","above_50ema","above_20ema","final_action","pattern",
               "buy_zone_min","buy_zone_max","stop_loss_price","target_1_price","target_2_price"]
     records = json.loads(metadata.reindex(columns=fields).to_json(orient="index"))
-    payload = {"names": records, "lists": lists, "bars": history, "date": end,
+    payload = {"names": records, "lists": lists, "bars": history, "date": end, "inlineHeading": inline_heading,
                "title": title, "mode": get_theme_mode()}
     content = template().replace("/* DESK_DATA */", json.dumps(payload, allow_nan=False).replace("<", "\\u003c"))
     with st.container(key="stock_workspace"):
@@ -82,6 +82,16 @@ def render_signal_desk(end):
     ranked = ranked[ranked.symbol.isin(observed)]
     if universe["is_filtered"]:
         ranked = ranked[ranked.symbol.isin(universe["eligible_symbols"])]
+    with st.container(horizontal=True, vertical_alignment="center", key="desk_heading"):
+        st.html(f'<h1>Stock desk</h1><span class="desk-date">{pd.Timestamp(end):%d %b %Y}</span>', width="content")
+        if not ranked.empty:
+            change = ranked["return_1d"]
+            st.html(f'<div class="breadth" aria-label="Filtered universe breadth">'
+                    f'<span><b>{len(ranked):,}</b> screened</span>'
+                    f'<span>↑ <b>{change.gt(0).sum():,}</b> rising</span>'
+                    f'<span>↓ <b>{change.lt(0).sum():,}</b> falling</span>'
+                    f'<span><b>{ranked.is_breakout_20d.eq(1).sum():,}</b> 20D breakouts</span></div>', width="content")
+        st.toggle("Full screen", key="desk_full_screen")
     if ranked.empty:
         st.info("No scored stocks in this session and universe.")
         return
@@ -98,4 +108,4 @@ def render_signal_desk(end):
              "Breakouts": ranked[ranked.is_breakout_20d.eq(1)].head(DESK_SIZE).symbol.tolist(),
              "Volume": ranked[ranked.volume_ratio.gt(1)].nlargest(DESK_SIZE,"volume_ratio").symbol.tolist(),
              "Setups": qualifying}
-    draw_desk(ranked, lists, end, "Stock desk")
+    draw_desk(ranked, lists, end, "Stock desk", inline_heading=False)
