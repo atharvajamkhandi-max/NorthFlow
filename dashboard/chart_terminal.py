@@ -81,6 +81,12 @@ def render_chart_terminal(db: Database, selected_date: str):
     sym_by_label = dict(zip(df_univ["label"], df_univ["symbol"]))
     label_by_sym = dict(zip(df_univ["symbol"], df_univ["label"]))
 
+    incoming = st.session_state.pop("chart_request", None)
+    if incoming in label_by_sym:
+        st.session_state["tv_terminal_symbol"] = incoming
+        st.session_state["tv_terminal_quick_mode"] = "All Universe (By Score)"
+        st.session_state["tv_terminal_stock_select"] = label_by_sym[incoming]
+
     # Quick discovery filter + stock selector
     c_sel, c_preset = st.columns([2.6, 1.4])
     with c_preset:

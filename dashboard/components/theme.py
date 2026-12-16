@@ -9,22 +9,22 @@ from typing import Dict, Any
 
 THEME_TOKENS: Dict[str, Dict[str, str]] = {
     "dark": {
-        "canvas": "#000000",
-        "card_bg": "#080C14",
-        "card_bg_hover": "#0C1322",
-        "card_border": "#1E293B",
+        "canvas": "#080808",
+        "card_bg": "#111111",
+        "card_bg_hover": "#1b1b1b",
+        "card_border": "#303030",
         "card_border_hover": "#334155",
-        "secondary_bg": "#040711",
-        "header_bg": "rgba(0, 0, 0, 0.90)",
-        "sidebar_bg": "#000000",
-        "sidebar_border": "#111827",
+        "secondary_bg": "#0d0d0d",
+        "header_bg": "rgba(8, 8, 8, 0.96)",
+        "sidebar_bg": "#080808",
+        "sidebar_border": "#282828",
         "text_primary": "#F8FAFC",
         "text_secondary": "#CBD5E1",
         "text_muted": "#94A3B8",
         "text_dim": "#64748B",
-        "accent": "#38BDF8",
+        "accent": "#FFAB69",
         "accent_cyan": "#0891B2",
-        "accent_muted": "rgba(56, 189, 248, 0.12)",
+        "accent_muted": "rgba(255, 171, 105, 0.12)",
         "positive": "#10B981",
         "positive_bg": "rgba(16, 185, 129, 0.12)",
         "positive_border": "rgba(16, 185, 129, 0.30)",
@@ -34,17 +34,17 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "warning": "#F59E0B",
         "warning_bg": "rgba(245, 158, 11, 0.12)",
         "warning_border": "rgba(245, 158, 11, 0.30)",
-        "rank_bg": "rgba(56, 189, 248, 0.08)",
-        "rank_border": "rgba(56, 189, 248, 0.25)",
-        "rank_text": "#38BDF8",
-        "input_bg": "#080C14",
-        "input_border": "#1E293B",
+        "rank_bg": "rgba(255, 171, 105, 0.08)",
+        "rank_border": "rgba(255, 171, 105, 0.25)",
+        "rank_text": "#FFAB69",
+        "input_bg": "#111111",
+        "input_border": "#303030",
         "input_text": "#F8FAFC",
-        "button_bg": "#080C14",
-        "button_border": "#1E293B",
+        "button_bg": "#111111",
+        "button_border": "#303030",
         "button_text": "#F8FAFC",
-        "table_bg": "#000000",
-        "table_border": "#111827"
+        "table_bg": "#080808",
+        "table_border": "#282828"
     },
     "light": {
         "canvas": "#F6F8FB",
@@ -60,7 +60,7 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "text_secondary": "#475569",
         "text_muted": "#64748B",
         "text_dim": "#94A3B8",
-        "accent": "#2563EB",
+        "accent": "#176747",
         "accent_cyan": "#0891B2",
         "accent_muted": "rgba(37, 99, 235, 0.08)",
         "positive": "#059669",
@@ -74,7 +74,7 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "warning_border": "rgba(217, 119, 6, 0.25)",
         "rank_bg": "rgba(37, 99, 235, 0.08)",
         "rank_border": "rgba(37, 99, 235, 0.20)",
-        "rank_text": "#2563EB",
+        "rank_text": "#176747",
         "input_bg": "#FFFFFF",
         "input_border": "#CBD5E1",
         "input_text": "#0F172A",
@@ -221,10 +221,16 @@ def apply_terminal_theme():
     }}
     .stButton > button[kind="primary"] {{
         background-color: {t['accent']} !important;
-        color: #FFFFFF !important;
+        color: {t['canvas']} !important;
         border-color: {t['accent']} !important;
     }}
 
+    section[data-testid="stSidebar"] .stButton > button {{
+        justify-content: flex-start; padding-left: .85rem; min-height: 2.45rem;
+    }}
+    section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {{
+        background: transparent !important; border-color: transparent !important;
+    }}
     /* Radio Group (Clean Segmented / Pill View) */
     div[data-testid="stRadio"] div[role="radiogroup"] {{
         gap: 4px !important;
@@ -472,6 +478,14 @@ def apply_terminal_theme():
         .analytical-card {{
             padding: 14px 18px !important;
         }}
+    }}
+    @media (min-width: 861px) {{
+        section[data-testid="stSidebar"][aria-expanded="true"] {{width:215px !important;min-width:215px !important;max-width:215px !important}}
+        .block-container {{max-width:1600px !important;padding-inline:1rem !important}}
+    }}
+    section[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
+        background: {t['accent_muted']} !important; color:{t['accent']} !important;
+        border:0 !important; border-left:3px solid {t['accent']} !important;border-radius:3px !important;
     }}
     </style>
     """

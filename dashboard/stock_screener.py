@@ -19,12 +19,16 @@ def render_stock_screener(db: Database, selected_date: str):
     level_col = meta["col"]
     badge_html = render_hierarchy_badge_inline()
 
-    render_topbar(selected_date, page_title="Quantitative Cross-Industry Stock Screener")
+    render_topbar(selected_date, page_title="Stock screener")
 
     from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
-    render_universe_status_chip(u_ctx)
+    mode = st.segmented_control("Screener workspace", ["Model screen", "Historical EMA scan"], default="Model screen")
+    if mode == "Historical EMA scan":
+        from dashboard.components.archive_scan import render_archive_scan
+        render_archive_scan(selected_date, u_ctx)
+        return
 
     df_stocks = get_canonical_stock_quant_score(selected_date)
     if u_ctx["is_filtered"]:
@@ -37,36 +41,40 @@ def render_stock_screener(db: Database, selected_date: str):
         st.warning(f"No eligible equities found in the active market universe ({u_ctx['chip_label']}) for session {selected_date}.")
         return
 
-    hdr_html = f"""<div style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; background: {t['card_bg']}; padding: 8px 14px; border-radius: 6px; border: 1px solid {t['card_border']};">
-<span style="font-size: 0.85rem; color: {t['text_muted']};">
-Screening across <b style="color: {t['accent']};">{len(df_stocks):,}</b> active universe equities using quantitative factors and global {level_label.lower()} filters.
-</span>
-<div>{badge_html}</div>
-</div>"""
-    st.markdown(textwrap.dedent(hdr_html).strip(), unsafe_allow_html=True)
+    request = st.session_state.pop("screener_group", None)
+    if request:
+        field, group = request
+        st.session_state.update(scr_sec_sel=group if field == "macro_sector" else "All Macro Sectors",
+                                scr_hier_sel=group if field != "macro_sector" else f"All {meta['plural']}",
+                                scr_min_score=0.0, scr_search="", scr_act_sel="All Actions",
+                                scr_trend_sel="All Trends", scr_ema_rule="Any")
+    controls = st.expander("Sector, classification & signal filters", expanded=bool(request))
+    with controls:
+        # Filter Controls Bar (Row 1)
+        f_c1, f_c2, f_c3 = st.columns([1.5, 1.5, 1.5])
+        with f_c1:
+            sec_list = ["All Macro Sectors"] + sorted(df_stocks['macro_sector'].dropna().unique().tolist())
+            sel_sec = st.selectbox("Macro sector", sec_list, index=0, key="scr_sec_sel")
+        with f_c2:
+            if sel_sec != "All Macro Sectors":
+                sub_list = [f"All {meta['plural']}"] + sorted(df_stocks[df_stocks['macro_sector'] == sel_sec][level_col].dropna().unique().tolist())
+            else:
+                sub_list = [f"All {meta['plural']}"] + sorted(df_stocks[level_col].dropna().unique().tolist())
+            sel_hier = st.selectbox(level_label, sub_list, index=0, key="scr_hier_sel")
+        with f_c3:
+            sel_action = st.selectbox("Model action", ["All Actions", "STRONG BUY", "BUY", "WATCH", "NEUTRAL", "REDUCE", "AVOID"], index=0, key="scr_act_sel")
 
-    # Filter Controls Bar (Row 1)
-    f_c1, f_c2, f_c3 = st.columns([1.5, 1.5, 1.5])
-    with f_c1:
-        sec_list = ["All Macro Sectors"] + sorted(df_stocks['macro_sector'].dropna().unique().tolist())
-        sel_sec = st.selectbox("1. Filter by Macro Sector", sec_list, index=0, key="scr_sec_sel")
-    with f_c2:
-        if sel_sec != "All Macro Sectors":
-            sub_list = [f"All {meta['plural']}"] + sorted(df_stocks[df_stocks['macro_sector'] == sel_sec][level_col].dropna().unique().tolist())
-        else:
-            sub_list = [f"All {meta['plural']}"] + sorted(df_stocks[level_col].dropna().unique().tolist())
-        sel_hier = st.selectbox(f"2. Filter by {level_label}", sub_list, index=0, key="scr_hier_sel")
-    with f_c3:
-        sel_action = st.selectbox("3. Filter by Stock Action", ["All Actions", "STRONG BUY", "BUY", "WATCH", "NEUTRAL", "REDUCE", "AVOID"], index=0, key="scr_act_sel")
-
-    # Filter Controls Bar (Row 2)
-    f_c4, f_c5, f_c6 = st.columns([1.5, 1.5, 2.0])
-    with f_c4:
-        min_lead_score = st.slider("Min Stock Strength", min_value=0.0, max_value=95.0, value=50.0, step=5.0, key="scr_min_score")
-    with f_c5:
-        sel_trend = st.selectbox("Trend Alignment", ["All Trends", "Above 50 EMA (Bullish)", "Below 50 EMA (Bearish)", "20D Breakouts Only"], index=0, key="scr_trend_sel")
-    with f_c6:
-        search_sym = st.text_input("🔍 Search Symbol / Company", placeholder="Type symbol or company name...", key="scr_search")
+        # Filter Controls Bar (Row 2)
+        f_c4, f_c5, f_c6 = st.columns([1.5, 1.5, 2.0])
+        with f_c4:
+            min_lead_score = st.slider("Min Stock Strength", min_value=0.0, max_value=95.0, value=50.0, step=5.0, key="scr_min_score")
+        with f_c5:
+            sel_trend = st.selectbox("Trend Alignment", ["All Trends", "Above 50 EMA (Bullish)", "Below 50 EMA (Bearish)", "20D Breakouts Only"], index=0, key="scr_trend_sel")
+        with f_c6:
+            search_sym = st.text_input("🔍 Search Symbol / Company", placeholder="Type symbol or company name...", key="scr_search")
+        period_col, rule_col = st.columns(2)
+        period = period_col.selectbox("EMA period", [9, 20, 21, 50, 100, 200], index=1)
+        rule = rule_col.segmented_control("Close relative to EMA", ["Any", "Above", "Below"], default="Any", key="scr_ema_rule")
 
     filtered_df = df_stocks[df_stocks['stock_strength_score'] >= min_lead_score].copy()
 
@@ -92,6 +100,14 @@ Screening across <b style="color: {t['accent']};">{len(df_stocks):,}</b> active 
             filtered_df['symbol'].str.lower().str.contains(q, regex=False, na=False) |
             filtered_df['company_name'].str.lower().str.contains(q, regex=False, na=False)
         ]
+
+    if rule in ("Above", "Below"):
+        from dashboard.components.technical_history import ema_snapshot
+        snapshot = ema_snapshot(selected_date, period)
+        available = filtered_df["symbol"].isin(snapshot.index).sum()
+        st.caption(f"EMA {period} available for {available:,} of {len(filtered_df):,} filtered stocks on {selected_date}.")
+        matches = snapshot["Distance %"] > 0 if rule == "Above" else snapshot["Distance %"] < 0
+        filtered_df = filtered_df[filtered_df.symbol.isin(snapshot.index[matches])]
 
     filtered_df = filtered_df.sort_values('stock_strength_score', ascending=False).reset_index(drop=True)
     filtered_df['Rank'] = np.arange(1, len(filtered_df) + 1)
@@ -147,6 +163,13 @@ Screening across <b style="color: {t['accent']};">{len(df_stocks):,}</b> active 
 
     df_disp = filtered_df[[c for c in disp_cols if c in filtered_df.columns]].rename(columns=rename_map)
 
+    symbols = df_disp["Symbol"].drop_duplicates().tolist()
+    shortlist = st.multiselect("Chart shortlist", symbols, key="scr_shortlist")
+    if st.button("Review shortlist", disabled=not shortlist):
+        st.session_state["scr_open_chart"] = shortlist[0]
+
+    from dashboard.components.chart_grid import show_gallery
+    gallery = show_gallery(filtered_df, selected_date, "screener")
     table_key = "scr_equities"
 
     def select_stock():
@@ -157,38 +180,59 @@ Screening across <b style="color: {t['accent']};">{len(df_stocks):,}</b> active 
                 st.session_state["scr_open_chart"] = df_disp.iloc[row]["Symbol"]
 
     def clear_selection():
-        st.session_state[table_key] = {"selection": {"cells": []}}
+        if table_key in st.session_state:
+            st.session_state[table_key] = {"selection": {"cells": []}}
 
-    st.caption("Click a symbol or company name to open its chart.")
-    st.dataframe(
-        key=table_key,
-        on_select=select_stock,
-        selection_mode="single-cell",
-        data=df_disp,
-        use_container_width=True,
-        hide_index=True,
-        column_config={
-            "Score": st.column_config.ProgressColumn("Score", format="%d", min_value=0, max_value=100),
-            "Price (Rs)": st.column_config.NumberColumn("Price (Rs)", format="Rs %.2f"),
-            "1D %": st.column_config.NumberColumn("1D %", format="%.2f%%"),
-            "5D %": st.column_config.NumberColumn("5D %", format="%.2f%%"),
-            "20D %": st.column_config.NumberColumn("20D %", format="%.2f%%"),
-            "20D RS": st.column_config.NumberColumn("20D RS", format="%.2f%%"),
-            "Vol Ratio": st.column_config.NumberColumn("Vol Ratio", format="%.2fx"),
-        }
-    )
+    if not gallery:
+        st.caption("Click a symbol or company name to open its chart.")
+        st.dataframe(
+            key=table_key,
+            on_select=select_stock,
+            selection_mode="single-cell",
+            data=df_disp,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Score": st.column_config.ProgressColumn("Score", format="%d", min_value=0, max_value=100),
+                "Price (Rs)": st.column_config.NumberColumn("Price (Rs)", format="Rs %.2f"),
+                "1D %": st.column_config.NumberColumn("1D %", format="%.2f%%"),
+                "5D %": st.column_config.NumberColumn("5D %", format="%.2f%%"),
+                "20D %": st.column_config.NumberColumn("20D %", format="%.2f%%"),
+                "20D RS": st.column_config.NumberColumn("20D RS", format="%.2f%%"),
+                "Vol Ratio": st.column_config.NumberColumn("Vol Ratio", format="%.2fx"),
+            }
+        )
 
     symbol = st.session_state.pop("scr_open_chart", None)
-    if symbol in set(df_disp["Symbol"]):
+    if symbol in symbols:
         from dashboard.components.tv_chart import render_tv_stock_inspector
 
-        @st.dialog(f"{symbol} chart", width="large", on_dismiss=clear_selection)
+        review_symbols = shortlist if symbol in shortlist else [symbol]
+        active_key = "scr_chart_active"
+        st.session_state[active_key] = symbol
+
+        @st.dialog("Stock chart", width="large", on_dismiss=clear_selection)
         def show_chart():
+            current = st.session_state[active_key]
+            if len(review_symbols) > 1:
+                index = review_symbols.index(current)
+                previous, following = st.columns(2)
+                def move_to(position):
+                    st.session_state[active_key] = review_symbols[position]
+
+                previous.button("Previous stock", disabled=index == 0,
+                                on_click=move_to, args=(index - 1,))
+                following.button("Next stock", disabled=index == len(review_symbols) - 1,
+                                 on_click=move_to, args=(index + 1,))
+                current = st.selectbox("Shortlist", review_symbols, key=active_key)
+                st.caption(f"{review_symbols.index(current) + 1} of {len(review_symbols)} · {selected_date}")
+            else:
+                st.subheader(current)
             render_tv_stock_inspector(
                 db=db,
-                symbol=symbol,
+                symbol=current,
                 selected_date=selected_date,
-                key_prefix=f"scr_tv_{symbol}",
+                key_prefix=f"scr_tv_{current}",
                 chart_height=480,
                 show_rsi=True,
                 default_ema200=True,

@@ -61,7 +61,7 @@ def render_trading_session_calendar(db: Optional[Database] = None) -> str:
 
     all_sessions = get_available_nse_sessions(db)
     if not all_sessions:
-        st.sidebar.warning("No trading sessions found in database.")
+        st.warning("No trading sessions found in database.")
         return datetime.date.today().strftime("%Y-%m-%d")
 
     first_session = all_sessions[0]
@@ -78,7 +78,7 @@ def render_trading_session_calendar(db: Optional[Database] = None) -> str:
 
     curr_selected_str = st.session_state["selected_trading_date"]
     curr_idx = all_sessions.index(curr_selected_str)
-    st.sidebar.markdown(f"""
+    st.markdown(f"""
     <div style="font-size: 0.60rem; font-weight: 800; color: {t['text_dim']}; text-transform: uppercase; letter-spacing: 0.10em; margin-bottom: 2px;">
         SESSION DATE
     </div>
@@ -86,7 +86,7 @@ def render_trading_session_calendar(db: Optional[Database] = None) -> str:
 
     # Synchronize before instantiating the widget, including after a quick jump.
     st.session_state["sb_session_select"] = curr_selected_str
-    st.sidebar.selectbox(
+    st.selectbox(
         "Select Session",
         options=list(reversed(all_sessions)),
         format_func=lambda value: datetime.date.fromisoformat(value).strftime("%d %b %Y (%A)"),
@@ -97,7 +97,7 @@ def render_trading_session_calendar(db: Optional[Database] = None) -> str:
     chosen_date = curr_selected_str
 
     # Quick Navigation Buttons
-    q1, q2, q3, q4 = st.sidebar.columns(4)
+    q1, q2, q3, q4 = st.columns(4)
     with q1:
         st.button("First", help="Jump to earliest session", disabled=(curr_idx <= 0), on_click=_set_trading_session, args=(first_session,), key="btn_first_sess", use_container_width=True)
     with q2:
@@ -109,5 +109,5 @@ def render_trading_session_calendar(db: Optional[Database] = None) -> str:
     with q4:
         st.button("Latest", help="Jump to latest session", disabled=(curr_idx >= len(all_sessions) - 1), on_click=_set_trading_session, args=(latest_session,), key="btn_latest_sess", use_container_width=True)
 
-    st.sidebar.markdown(f"<div style='border-bottom: 1px solid {t['sidebar_border']}; margin: 6px 0;'></div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='border-bottom: 1px solid {t['sidebar_border']}; margin: 6px 0;'></div>", unsafe_allow_html=True)
     return chosen_date

@@ -14,7 +14,7 @@ import streamlit as st
 # Setup page config
 st.set_page_config(
     page_title="NORTHFLOW | Indian Market Intelligence",
-    page_icon="🧭",
+    page_icon="↗",
     layout="wide",
     initial_sidebar_state="auto"
 )
@@ -62,20 +62,20 @@ def main():
     # NorthFlow Sidebar Header
     render_northflow_sidebar_header()
 
-    # 1. Collapsible Analytical Lens Selector
-    render_global_hierarchy_selector()
-
-    # 2. Interactive Calendar Date Selector & Navigation
-    selected_date = render_trading_session_calendar(db)
-
-    # 3. Market Universe Selector
-    render_market_universe_selector(selected_date)
-
-    # 4. Grouped Institutional Navigation Rail
+    from dashboard.components.universe_service import CAP_BANDS
+    st.sidebar.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
+                         help="Filter stocks across the terminal using the classification master’s baseline valuation in ₹ crore. Other universe filters apply alongside this range.")
     page = render_grouped_navigation()
+    with st.sidebar.expander("Session & universe"):
+        selected_date = render_trading_session_calendar(db)
+        render_global_hierarchy_selector()
+        render_market_universe_selector(selected_date)
 
     # Route page
-    if page == "🕯️ Chart Terminal":
+    if page == "Stock desk":
+        from dashboard.components.signal_desk import render_signal_desk
+        render_signal_desk(selected_date)
+    elif page == "🕯️ Chart Terminal":
         from dashboard.chart_terminal import render_chart_terminal
         render_chart_terminal(db, selected_date)
     elif page == "🎯 Quality Picks & Trade Tracker":

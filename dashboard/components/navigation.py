@@ -1,91 +1,53 @@
-"""
-dashboard/components/navigation.py
-NorthFlow Institutional Grouped Sidebar Navigation Rail.
-Phase 71.3: Clean grouped sections (COMMAND, MARKET, DISCOVERY, RESEARCH, SYSTEM)
-with full human-readable labels, active indicator, and zero bullet artifacts.
-"""
-
+"""Shared page navigation with stable internal routes."""
 import streamlit as st
-from typing import Dict, List, Tuple, Any
-from dashboard.components.theme import get_theme_tokens
 
-NAV_GROUPS: List[Dict[str, Any]] = [
-    {
-        "category": "COMMAND",
-        "items": [
-            ("📈 Market Overview", "Executive Macro Regime & Market Overview Intelligence"),
-            ("🕯️ Chart Terminal", "Interactive TradingView Candlestick, EMA & Trade Level Tracker"),
-            ("🎯 Quality Picks & Trade Tracker", "Daily, Weekly, Monthly, Long-Term Setups with Stop-Loss & Target Lifecycle Ledger"),
-            ("🎯 Industry Intelligence", "Industry Intelligence Cockpit & Top Roster")
-        ]
-    },
-    {
-        "category": "MARKET",
-        "items": [
-            ("🌊 Industry Flow", "Cross-Sectional Screener & Constituent Drilldown"),
-            ("🔄 Rotation Map", "Leading, Improving, Weakening & Lagging Quadrants")
-        ]
-    },
-    {
-        "category": "DISCOVERY",
-        "items": [
-            ("📡 Early Sector Radar (Shadow)", "Leading Indicator Momentum Signals"),
-            ("🚀 Emerging Rotations", "Early Capital Inflow & Acceleration Spikes"),
-            ("🏭 Industries Explorer", "Hierarchy Directory & Deep-Dive Analytics"),
-            ("⚡ Stock Screener", "Multi-Factor Metric Filtering & Equity Search")
-        ]
-    },
-    {
-        "category": "RESEARCH",
-        "items": [
-            ("🔮 Live Forward Validation (Shadow)", "Out-of-Sample Performance Audit & Ledger"),
-            ("🧠 Historical Decision Memory", "Point-in-Time Audit & Model Memory")
-        ]
-    },
-    {
-        "category": "SYSTEM",
-        "items": [
-            ("🛡️ Data Health", "Pipeline Freshness & Data Quality Audits"),
-            ("⚙️ Settings & Methodology", "Model Architecture & System Specifications")
-        ]
-    }
+WORKSPACE = [
+    ("Stock desk", "Stock desk", "show_chart"),
+    ("🏭 Industries Explorer", "Sector directory", "account_tree"),
+    ("⚡ Stock Screener", "Stock screener", "filter_alt"),
+    ("🎯 Quality Picks & Trade Tracker", "Setups & entries", "track_changes"),
+    ("🕯️ Chart Terminal", "Chart terminal", "candlestick_chart"),
 ]
+GROUPS = {
+    "Market & industry": [
+        ("📈 Market Overview", "Market overview", "space_dashboard"),
+        ("🌊 Industry Flow", "Industry flow", "waterfall_chart"),
+        ("🔄 Rotation Map", "Rotation map", "explore"),
+        ("🚀 Emerging Rotations", "Emerging rotations", "moving"),
+        ("🎯 Industry Intelligence", "Industry intelligence", "analytics"),
+    ],
+    "Model research": [
+        ("📡 Early Sector Radar (Shadow)", "Early radar · shadow", "radar"),
+        ("🔮 Live Forward Validation (Shadow)", "Forward validation · shadow", "science"),
+        ("🧠 Historical Decision Memory", "Decision history", "history"),
+    ],
+    "System": [
+        ("🛡️ Data Health", "Data health", "monitor_heart"),
+        ("⚙️ Settings & Methodology", "Methodology", "menu_book"),
+    ],
+}
 
-def render_grouped_navigation() -> str:
-    """
-    Renders institutional grouped navigation in the sidebar.
-    Returns the currently active page name.
-    """
-    t = get_theme_tokens()
-    
-    if "nav_page" not in st.session_state:
-        st.session_state["nav_page"] = "📈 Market Overview"
-        
-    curr_active = st.session_state["nav_page"]
 
-    # Flat list of all valid page names
-    all_pages = [item[0] for g in NAV_GROUPS for item in g["items"]]
-    if curr_active not in all_pages:
-        curr_active = all_pages[0]
-        st.session_state["nav_page"] = curr_active
+def set_page(route):
+    st.session_state["nav_page"] = route
 
-    for g_idx, group in enumerate(NAV_GROUPS):
-        cat_title = group["category"]
-        st.sidebar.markdown(f"""
-        <div style="font-size: 0.60rem; font-weight: 800; color: {t['text_dim']}; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 10px; margin-bottom: 2px; padding-left: 2px;">
-            {cat_title}
-        </div>
-        """, unsafe_allow_html=True)
-        
-        for item_name, item_desc in group["items"]:
-            is_active = (item_name == curr_active)
-            btn_key = f"nav_btn_{g_idx}_{item_name.split()[0]}_{hash(item_name)}"
-            
-            # Use Streamlit native button styled with CSS
-            btn_type = "primary" if is_active else "secondary"
-            if st.sidebar.button(item_name, key=btn_key, type=btn_type, use_container_width=True):
-                if curr_active != item_name:
-                    st.session_state["nav_page"] = item_name
-                    st.rerun()
 
-    return st.session_state["nav_page"]
+def render_grouped_navigation():
+    current = st.session_state.setdefault("nav_page", WORKSPACE[0][0])
+
+    def buttons(items):
+        for route, label, icon in items:
+            st.button(label, key=f"nav_{route}", icon=f":material/{icon}:",
+                      type="primary" if current == route else "secondary",
+                      use_container_width=True, on_click=set_page, args=(route,))
+
+    with st.sidebar:
+        buttons(WORKSPACE)
+        for title, items in GROUPS.items():
+            with st.expander(title, expanded=current in {r for r, _, _ in items}):
+                buttons(items)
+        from dashboard.components.theme import get_theme_mode, set_theme_mode
+        light = get_theme_mode() == "light"
+        st.button("Carbon mode" if light else "Light mode", key="desk_theme",
+                  on_click=set_theme_mode, args=("dark" if light else "light",))
+    return current

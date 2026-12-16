@@ -284,21 +284,12 @@ def render_quality_picks_dashboard(db: Database, selected_date: str):
     """
     t = get_theme_tokens()
     
-    st.markdown(f"""
-    <div style="background-color: {t['card_bg']}; border: 1px solid {t['card_border']}; border-radius: 8px; padding: 14px 20px; margin-bottom: 16px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-    <div>
-    <div style="font-size: 0.70rem; font-weight: 700; color: {t['text_dim']}; text-transform: uppercase; letter-spacing: 0.06em;">INSTITUTIONAL EXECUTION FRAMEWORK</div>
-    <div style="font-size: 1.25rem; font-weight: 800; color: {t['text_primary']}; margin-top: 2px;">
-    🎯 Pre-Breakout Structural Setups & Trade Lifecycle Ledger
-    </div>
-    </div>
-    <div style="background: {t['secondary_bg']}; border: 1px solid {t['card_border']}; padding: 6px 12px; border-radius: 6px; font-size: 0.76rem; color: {t['text_muted']};">
-    🛡️ <b>Pre-Breakout Rule:</b> Enter at support/base contraction BEFORE breakout with asymmetric Risk:Reward (Min 1 : 2.5).
-    </div>
-    </div>
-    </div>
-    """, unsafe_allow_html=True)
+    from dashboard.components.topbar import render_topbar
+    render_topbar(selected_date, page_title="Swing setups")
+    with st.expander("How stocks qualify"):
+        st.write("The engine looks for a contraction base, a pullback to the 20 EMA, or a coil below resistance. Candidates close above the 50 EMA at ₹25 or more.")
+        st.write("Risk to the structural stop must be 0.6–5.5%. The first target must offer at least 2% upside and 1.8 times the risk. The entry zone spans 99.3–100.8% of the signal close.")
+        st.caption("The setup chart shows proposed levels. The lifecycle ledger assumes entry at the signal close and checks subsequent daily highs and lows against the targets and stop.")
 
     # Segmented Control for instantaneous tab loading
     sel_tab = st.radio(
@@ -330,12 +321,23 @@ def render_quality_picks_dashboard(db: Database, selected_date: str):
 
 def render_structural_horizon_view(selected_date: str, horizon: str, t: Dict[str, str]):
     picks_df = compute_structural_quality_picks(selected_date, horizon=horizon)
+    picks_df = filter_trade_view(picks_df, selected_date)
     
     if picks_df.empty:
         st.info(f"🛡️ **No High-Conviction Pre-Breakout {horizon} Setups Today.** (Quality Filter is Active — Zero Compulsion. Market geometry does not offer asymmetric R:R today, preserving capital).")
         return
 
     st.markdown(f"<div style='font-size: 0.85rem; color: {t['text_muted']}; margin-bottom: 12px;'>Displaying <b>{len(picks_df)}</b> high-asymmetry structural setups for session <b>{selected_date}</b>:</div>", unsafe_allow_html=True)
+
+    review = st.segmented_control("Setup display", ["Stock desk", "Compare setups", "Trade details"], default="Stock desk", key=f"setup_view_{horizon}")
+    if review in (None, "Stock desk"):
+        from dashboard.components.signal_desk import inline_results
+        inline_results(picks_df, selected_date, f"setup_focus_{horizon}")
+        return
+    if review == "Compare setups":
+        from dashboard.components.chart_grid import chart_grid
+        chart_grid(picks_df, selected_date, f"setups_{horizon}")
+        return
 
     with st.expander("🕯️ TradingView Setup Chart & Price Levels (Buy Zone · Stop-Loss · Targets)", expanded=True):
         from dashboard.components.tv_chart import render_tv_stock_inspector
@@ -419,8 +421,16 @@ def render_structural_horizon_view(selected_date: str, horizon: str, t: Dict[str
         st.markdown(textwrap.dedent(card_html).strip(), unsafe_allow_html=True)
 
 
+def filter_trade_view(frame, selected_date):
+    from dashboard.components.universe_service import get_current_universe_context
+    universe = get_current_universe_context(selected_date)
+    if not frame.empty and universe["is_filtered"]:
+        return frame[frame.symbol.isin(universe["eligible_symbols"])]
+    return frame
+
 def render_structural_trade_ledger_view(selected_date: str, t: Dict[str, str]):
     df_ledger = compute_structural_trade_lifecycle_ledger(selected_date)
+    df_ledger = filter_trade_view(df_ledger, selected_date)
     
     if df_ledger.empty:
         st.info("No historical structural trades in tracking window.")

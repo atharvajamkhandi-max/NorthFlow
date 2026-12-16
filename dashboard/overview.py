@@ -29,11 +29,11 @@ def render_overview(db: Database, selected_date: str):
     badge_html = render_hierarchy_badge_inline()
 
     # --- TOPBAR & UNIVERSE STATUS ---
-    render_topbar(selected_date, page_title="Market Overview Intelligence")
+    render_topbar(selected_date, page_title="Market overview")
 
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
-    render_universe_status_chip(u_ctx)
+
 
     # --- ACTIVE UNIVERSE DATA FETCHING ---
     eligible_syms = u_ctx["eligible_symbols_tuple"] if u_ctx["is_filtered"] else None
@@ -49,6 +49,11 @@ def render_overview(db: Database, selected_date: str):
         return
 
     regime = market_meta.get("market_regime", "SIDEWAYS")
+    display = st.segmented_control("Overview", ["Market brief", "Detailed rankings"], default="Market brief")
+    if display != "Detailed rankings":
+        from dashboard.components.market_brief import render_market_brief
+        render_market_brief(db, selected_date, df_data, regime, u_ctx)
+        return
     regime_mult = market_meta.get("regime_multiplier", 1.0)
 
     regime_colors = {
@@ -333,7 +338,9 @@ Multiplier: <b style="color: {regime_color};">{regime_mult:.2f}x</b>
                 'trend_disp': 'Trend (50 EMA)',
                 'sme_status': 'SME Status'
             })
-            st.dataframe(table_df, use_container_width=True, hide_index=True)
+            from dashboard.components.chart_grid import show_gallery
+            if not show_gallery(df_drill_stk, selected_date, "overview_group"):
+                st.dataframe(table_df, use_container_width=True, hide_index=True)
         else:
             st.info(f"No eligible constituents found for '{active_drill_entity}' under current active market universe filter.")
 
@@ -408,6 +415,9 @@ Multiplier: <b style="color: {regime_color};">{regime_mult:.2f}x</b>
         df_stocks_sorted = df_stocks_sorted.reset_index(drop=True)
         df_stocks_sorted['Rank'] = np.arange(1, len(df_stocks_sorted) + 1)
         df_stocks_display = df_stocks_sorted.head(int(stocks_shown))
+        from dashboard.components.chart_grid import show_gallery
+        if show_gallery(df_stocks_display, selected_date, "overview_stocks"):
+            return
 
         # Section Title
         st.markdown(f"""
@@ -492,4 +502,3 @@ Multiplier: <b style="color: {regime_color};">{regime_mult:.2f}x</b>
             'vol_disp': 'Vol Ratio'
         })
         st.dataframe(table_stock_view, use_container_width=True, hide_index=True)
-

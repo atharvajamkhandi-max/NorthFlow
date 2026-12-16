@@ -10,6 +10,15 @@ import pandas as pd
 from typing import Dict, Any, Set, Tuple, List, Optional
 from database.db import Database
 
+CAP_BANDS = {
+    "All market caps": (None, None),
+    "Below ₹500 Cr": (0, 500),
+    "₹500 to <₹5,000 Cr": (500, 5000),
+    "₹5,000 to <₹20,000 Cr": (5000, 20000),
+    "₹20,000 to <₹50,000 Cr": (20000, 50000),
+    "₹50,000 Cr and above": (50000, None),
+}
+
 # Standard Universe Presets
 UNIVERSE_PRESETS = {
     "all": {
@@ -147,7 +156,8 @@ def resolve_user_universe(
     selected_date: str,
     include_sme: bool,
     min_mcap_cr: float,
-    min_turnover_lakhs: float
+    min_turnover_lakhs: float,
+    cap_band: str = "All market caps",
 ) -> Dict[str, Any]:
     """
     Queries and resolves eligible stock symbols based on point-in-time constraints.
@@ -165,7 +175,7 @@ def resolve_user_universe(
         s.macro_sector,
         s.industry,
         s.basic_industry,
-        COALESCE(scm.market_cap, 100.0) as market_cap_cr,
+        scm.market_cap as market_cap_cr,
         COALESCE(scm.index_membership, 'NSE BROAD MARKET (EQ)') as index_membership,
         COALESCE(m.avg_turnover_20d, 0.0) as avg_turnover_20d,
         COALESCE(m.avg_volume_20d, 0.0) as avg_volume_20d
@@ -203,6 +213,13 @@ def resolve_user_universe(
         filtered_df = filtered_df[~sme_mask]
 
     # 2. Market Cap Filtering
+    lower, upper = CAP_BANDS[cap_band]
+    if lower is not None:
+        cap = filtered_df["market_cap_cr"]
+        in_band = cap.gt(0) & cap.ge(lower)
+        if upper is not None:
+            in_band &= cap.lt(upper)
+        filtered_df = filtered_df[in_band]
     if min_mcap_cr > 0.0:
         filtered_df = filtered_df[filtered_df['market_cap_cr'] >= min_mcap_cr]
 
@@ -241,10 +258,14 @@ def get_current_universe_context(selected_date: str) -> Dict[str, Any]:
         min_mcap_cr = preset_meta["min_mcap_cr"]
         min_turnover_lakhs = preset_meta["min_turnover_lakhs"]
 
-    res = resolve_user_universe(selected_date, include_sme, min_mcap_cr, min_turnover_lakhs)
+    cap_band = st.session_state.get("global_market_cap", "All market caps")
+    res = resolve_user_universe(selected_date, include_sme, min_mcap_cr, min_turnover_lakhs, cap_band)
 
     # Build descriptive chip label
     chips = []
+    if cap_band != "All market caps":
+        chips.append(cap_band)
+        res["is_filtered"] = True
     if min_mcap_cr > 0:
         chips.append(f"≥ ₹{min_mcap_cr:,.0f} Cr")
     if not include_sme:
@@ -266,7 +287,7 @@ def get_current_universe_context(selected_date: str) -> Dict[str, Any]:
     res["include_sme"] = include_sme
     res["min_mcap_cr"] = min_mcap_cr
     res["min_turnover_lakhs"] = min_turnover_lakhs
-    res["universe_id"] = f"{selected_date}_{preset_key}_{min_mcap_cr}_{min_turnover_lakhs}_{include_sme}"
+    res["universe_id"] = f"{selected_date}_{preset_key}_{min_mcap_cr}_{min_turnover_lakhs}_{include_sme}_{cap_band}"
 
     return res
 
@@ -280,26 +301,4 @@ def render_universe_status_chip(context: Optional[Dict[str, Any]] = None):
         selected_date = st.session_state.get("selected_trading_date", "2026-08-26")
         context = get_current_universe_context(selected_date)
 
-    if context["is_filtered"]:
-        badge_html = f"""
-        <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 4px; padding: 2px 8px; font-size: 0.70rem; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px;">
-            <span style="color: #38BDF8; font-weight: 700;">🌐 UNIVERSE-ADJUSTED VIEW</span>
-            <span style="color: #64748B;">|</span>
-            <span style="color: #F8FAFC; font-weight: 600;">{context['chip_label']}</span>
-            <span style="color: #64748B;">|</span>
-            <span style="color: #10B981; font-weight: 700;">{context['eligible_count']:,} STOCKS ({context['coverage_pct']}%)</span>
-            <span style="color: #64748B;">|</span>
-            <span style="color: #A78BFA; font-weight: 700;">MCAP: VERIFIED</span>
-        </div>
-        """
-    else:
-        badge_html = f"""
-        <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 4px; padding: 2px 8px; font-size: 0.70rem; font-family: 'JetBrains Mono', monospace; margin-bottom: 8px;">
-            <span style="color: #94A3B8; font-weight: 700;">🌐 UNIVERSE: ALL EQUITIES (CANONICAL)</span>
-            <span style="color: #64748B;">|</span>
-            <span style="color: #CBD5E1;">{context['total_universe_count']:,} ACTIVE EQUITIES (100%)</span>
-            <span style="color: #64748B;">|</span>
-            <span style="color: #A78BFA; font-weight: 700;">MCAP: VERIFIED</span>
-        </div>
-        """
-    st.markdown(badge_html, unsafe_allow_html=True)
+    st.caption(f"{context['chip_label']} · {context['eligible_count']:,} eligible equities")

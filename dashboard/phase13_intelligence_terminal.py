@@ -465,37 +465,38 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
             df_stk_view = df_stk_view[df_stk_view['symbol'].isin(u_ctx['eligible_symbols'])].copy()
 
         if not df_stk_view.empty:
-            stock_table = """<table class="flow-table"><thead><tr><th>Symbol</th><th>Company Name</th><th>Price (₹)</th><th>1D %</th><th>5D %</th><th>20D %</th><th>20D RS</th><th>Vol Ratio</th><th>Trend</th><th>Action</th></tr></thead><tbody>"""
-            for _, sr in df_stk_view.iterrows():
-                sym = sr['symbol']
-                name = sr['company_name']
-                px_val = sr['close_price']
-                r1 = sr['return_1d']
-                r5 = sr['return_5d']
-                r20 = sr['return_20d']
-                rs_val = sr['rs_20d']
-                vol = sr['volume_ratio']
-                trend_txt = "Bullish (>50 EMA)" if sr['above_50ema'] == 1 else "Below 50 EMA"
+            from dashboard.components.chart_grid import show_gallery
+            if not show_gallery(df_stk_view, selected_date, "intelligence"):
+                stock_table = """<table class="flow-table"><thead><tr><th>Symbol</th><th>Company Name</th><th>Price (₹)</th><th>1D %</th><th>5D %</th><th>20D %</th><th>20D RS</th><th>Vol Ratio</th><th>Trend</th><th>Action</th></tr></thead><tbody>"""
+                for _, sr in df_stk_view.iterrows():
+                    sym = sr['symbol']
+                    name = sr['company_name']
+                    px_val = sr['close_price']
+                    r1 = sr['return_1d']
+                    r5 = sr['return_5d']
+                    r20 = sr['return_20d']
+                    rs_val = sr['rs_20d']
+                    vol = sr['volume_ratio']
+                    trend_txt = "Bullish (>50 EMA)" if sr['above_50ema'] == 1 else "Below 50 EMA"
                 
-                if rs_val >= 5.0 and vol >= 1.2:
-                    action_badge = '<span class="badge-pill badge-strong-buy">STRONG BUY</span>'
-                elif rs_val >= 0.0:
-                    action_badge = '<span class="badge-pill badge-buy">BUY</span>'
-                elif rs_val >= -5.0:
-                    action_badge = '<span class="badge-pill badge-neutral">NEUTRAL</span>'
-                else:
-                    action_badge = '<span class="badge-pill badge-avoid">AVOID</span>'
+                    if rs_val >= 5.0 and vol >= 1.2:
+                        action_badge = '<span class="badge-pill badge-strong-buy">STRONG BUY</span>'
+                    elif rs_val >= 0.0:
+                        action_badge = '<span class="badge-pill badge-buy">BUY</span>'
+                    elif rs_val >= -5.0:
+                        action_badge = '<span class="badge-pill badge-neutral">NEUTRAL</span>'
+                    else:
+                        action_badge = '<span class="badge-pill badge-avoid">AVOID</span>'
 
-                r1_col = "#10B981" if r1 >= 0 else "#EF4444"
-                r5_col = "#10B981" if r5 >= 0 else "#EF4444"
-                r20_col = "#10B981" if r20 >= 0 else "#EF4444"
-                rs_col = "#10B981" if rs_val >= 0 else "#EF4444"
+                    r1_col = "#10B981" if r1 >= 0 else "#EF4444"
+                    r5_col = "#10B981" if r5 >= 0 else "#EF4444"
+                    r20_col = "#10B981" if r20 >= 0 else "#EF4444"
+                    rs_col = "#10B981" if rs_val >= 0 else "#EF4444"
 
-                stock_table += f"""<tr><td style="font-family: 'JetBrains Mono'; font-weight: 700; color: #0EA5E9;">{sym}</td><td style="font-weight: 600; color: #F8FAFC;">{name}</td><td style="font-family: 'JetBrains Mono'; font-weight: 700;">₹{px_val:,.2f}</td><td style="font-family: 'JetBrains Mono'; color: {r1_col};">{r1:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r5_col};">{r5:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r20_col}; font-weight: 700;">{r20:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {rs_col};">{rs_val:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: #0EA5E9;">{vol:.2f}x</td><td style="font-size: 0.70rem; color: #94A3B8;">{trend_txt}</td><td>{action_badge}</td></tr>"""
-            stock_table += "</tbody></table>"
-            st.markdown(textwrap.dedent(stock_table), unsafe_allow_html=True)
-            st.caption(f"Showing all **{len(df_stk_view)}** constituent stocks in **{active_drill}**")
-
+                    stock_table += f"""<tr><td style="font-family: 'JetBrains Mono'; font-weight: 700; color: #0EA5E9;">{sym}</td><td style="font-weight: 600; color: #F8FAFC;">{name}</td><td style="font-family: 'JetBrains Mono'; font-weight: 700;">₹{px_val:,.2f}</td><td style="font-family: 'JetBrains Mono'; color: {r1_col};">{r1:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r5_col};">{r5:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r20_col}; font-weight: 700;">{r20:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {rs_col};">{rs_val:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: #0EA5E9;">{vol:.2f}x</td><td style="font-size: 0.70rem; color: #94A3B8;">{trend_txt}</td><td>{action_badge}</td></tr>"""
+                stock_table += "</tbody></table>"
+                st.markdown(textwrap.dedent(stock_table), unsafe_allow_html=True)
+                st.caption(f"Showing all **{len(df_stk_view)}** constituent stocks in **{active_drill}**")
         st.markdown("</div>", unsafe_allow_html=True)
 
 

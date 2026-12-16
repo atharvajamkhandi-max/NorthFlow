@@ -787,6 +787,12 @@ def render_tv_stock_inspector(
         comp_name, sector, industry = symbol, "-", "-"
         cmp_val, r1, r5, r20, rs20, v_ratio, lead_score = None, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0
 
+    detail = st.expander("Technical studies · EMA, RSI & MACD", on_change="rerun")
+    if detail.open:
+        from dashboard.components.technical_history import technical_detail
+        with detail:
+            technical_detail(symbol, selected_date, key_prefix)
+
     # Compact stock summary header card
     cmp_disp = f"₹{cmp_val:,.2f}" if cmp_val is not None else "N/A"
     r1_col = t["positive"] if r1 >= 0 else t["negative"]

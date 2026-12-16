@@ -101,14 +101,14 @@ def render_global_hierarchy_selector():
     current_key = get_hierarchy_level()
     current_option_label = REVERSE_MAP.get(current_key, OPTIONS_LIST[0])
 
-    st.sidebar.markdown(f"""
+    st.markdown(f"""
     <div style="font-size: 0.60rem; font-weight: 800; color: {t['text_dim']}; text-transform: uppercase; letter-spacing: 0.10em; margin-bottom: 2px;">
         ANALYTICAL LENS
     </div>
     """, unsafe_allow_html=True)
 
     curr_idx = OPTIONS_LIST.index(current_option_label) if current_option_label in OPTIONS_LIST else 0
-    selected_option = st.sidebar.selectbox(
+    selected_option = st.selectbox(
         "Select Lens",
         options=OPTIONS_LIST,
         index=curr_idx,
@@ -126,14 +126,14 @@ def render_global_hierarchy_selector():
 </div>
 <div style="font-size: 0.65rem; color: {t['text_muted']}; margin-top: 1px;">{meta['description']}</div>
 </div>"""
-    st.sidebar.markdown(textwrap.dedent(lens_html).strip(), unsafe_allow_html=True)
+    st.markdown(textwrap.dedent(lens_html).strip(), unsafe_allow_html=True)
 
 def render_market_universe_selector(selected_date: str):
     """Renders the dedicated compact Market Universe selector in the sidebar."""
     t = get_theme_tokens()
     from dashboard.components.universe_service import UNIVERSE_PRESETS, get_current_universe_context
 
-    st.sidebar.markdown(f"""
+    st.markdown(f"""
     <div style="font-size: 0.60rem; font-weight: 800; color: {t['text_dim']}; text-transform: uppercase; letter-spacing: 0.10em; margin-bottom: 2px;">
         MARKET UNIVERSE
     </div>
@@ -145,7 +145,7 @@ def render_market_universe_selector(selected_date: str):
     curr_preset = st.session_state.get("universe_preset", "all")
     curr_idx = preset_keys.index(curr_preset) if curr_preset in preset_keys else 0
 
-    selected_label = st.sidebar.selectbox(
+    selected_label = st.selectbox(
         "Select Universe Filter",
         options=preset_labels,
         index=curr_idx,
@@ -157,13 +157,13 @@ def render_market_universe_selector(selected_date: str):
 
     # If custom universe is chosen, show compact sub-controls
     if new_preset_key == "custom":
-        c_sme = st.sidebar.checkbox("Include SME Platform (SM/ST)", value=st.session_state.get("universe_custom_include_sme", True), key="chk_custom_sme")
+        c_sme = st.checkbox("Include SME Platform (SM/ST)", value=st.session_state.get("universe_custom_include_sme", True), key="chk_custom_sme")
         st.session_state["universe_custom_include_sme"] = c_sme
 
-        mcap_val = st.sidebar.number_input("Min Market Cap (₹ Cr)", min_value=0.0, max_value=500000.0, value=float(st.session_state.get("universe_custom_min_mcap", 0.0)), step=100.0, key="num_custom_mcap")
+        mcap_val = st.number_input("Min Market Cap (₹ Cr)", min_value=0.0, max_value=500000.0, value=float(st.session_state.get("universe_custom_min_mcap", 0.0)), step=100.0, key="num_custom_mcap")
         st.session_state["universe_custom_min_mcap"] = mcap_val
 
-        turn_val = st.sidebar.number_input("Min 20D Turnover (₹ Lakhs/d)", min_value=0.0, max_value=10000.0, value=float(st.session_state.get("universe_custom_min_turnover", 0.0)), step=10.0, key="num_custom_turnover")
+        turn_val = st.number_input("Min 20D Turnover (₹ Lakhs/d)", min_value=0.0, max_value=10000.0, value=float(st.session_state.get("universe_custom_min_turnover", 0.0)), step=10.0, key="num_custom_turnover")
         st.session_state["universe_custom_min_turnover"] = turn_val
 
     # Query context
@@ -181,7 +181,7 @@ def render_market_universe_selector(selected_date: str):
 <span style="color: {sme_badge_color}; font-weight: 700;">{sme_txt}</span>
 </div>
 </div>"""
-    st.sidebar.markdown(textwrap.dedent(u_html).strip(), unsafe_allow_html=True)
+    st.markdown(textwrap.dedent(u_html).strip(), unsafe_allow_html=True)
 
 def render_hierarchy_badge_inline() -> str:
     """Returns HTML snippet for the active hierarchy badge pill."""

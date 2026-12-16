@@ -215,5 +215,5 @@ class TestPhase76ThemeSystem:
             t = THEME_TOKENS[mode]
             for key in ["canvas", "card_bg", "card_border", "text_primary", "text_muted", "accent", "sidebar_bg", "header_bg"]:
                 assert key in t, f"Missing {key} in {mode} theme"
-        assert THEME_TOKENS["dark"]["canvas"] == "#000000"
+        assert THEME_TOKENS["dark"]["canvas"] == "#080808"
         assert THEME_TOKENS["light"]["canvas"] == "#F6F8FB"

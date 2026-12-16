@@ -30,6 +30,7 @@ def load_sector_overview_data(selected_date: str, eligible_symbols: tuple = None
         v.company_name,
         v.sector,
         v.industry,
+        s.basic_industry,
         v.index_membership,
         COALESCE(m.close, p.close, 100.0) as close,
         COALESCE(m.return_1d, 0.0) as return_1d,
@@ -43,6 +44,7 @@ def load_sector_overview_data(selected_date: str, eligible_symbols: tuple = None
         COALESCE(m.is_breakout_20d, 0) as is_breakout_20d,
         COALESCE(m.turnover, p.turnover, 100000.0) as turnover
     FROM stock_classification_master_v3 v
+    LEFT JOIN stocks s ON s.symbol = v.symbol
     LEFT JOIN stock_metrics m ON v.symbol = m.symbol AND m.date = ?
     LEFT JOIN daily_prices p ON v.symbol = p.symbol AND p.date = ?
     """
@@ -341,26 +343,37 @@ SCORE: {score:.1f} / 100
 </div>"""
     st.markdown(textwrap.dedent(hero_html).strip(), unsafe_allow_html=True)
 
-    # Watchlist Exporters
-    st.markdown("### 📥 Export Watchlists")
-    exp_c1, exp_c2, exp_c3 = st.columns(3)
-    symbols_list = df_sec_stocks['symbol'].tolist()
-    tv_data = "\n".join([f"NSE:{s}" for s in symbols_list])
-    dhan_data = "\n".join(symbols_list)
-    csv_buf = io.StringIO()
-    df_sec_stocks.to_csv(csv_buf, index=False)
+    industry = st.selectbox("Industry", ["All industries", *sub_industries], key=f"directory_industry_{sector_name}")
+    if industry != "All industries":
+        df_sec_stocks = df_sec_stocks[df_sec_stocks.industry == industry]
+    niches = sorted(df_sec_stocks.basic_industry.dropna().unique())
+    if niches:
+        niche = st.selectbox("Niche classification", ["All classifications", *niches], key=f"directory_niche_{sector_name}_{industry}")
+        if niche != "All classifications":
+            df_sec_stocks = df_sec_stocks[df_sec_stocks.basic_industry == niche]
+    stock_cnt = len(df_sec_stocks)
+    with st.expander("Export this stock list"):
+        # Watchlist Exporters
+        exp_c1, exp_c2, exp_c3 = st.columns(3)
+        symbols_list = df_sec_stocks['symbol'].tolist()
+        tv_data = "\n".join([f"NSE:{s}" for s in symbols_list])
+        dhan_data = "\n".join(symbols_list)
+        csv_buf = io.StringIO()
+        df_sec_stocks.to_csv(csv_buf, index=False)
 
-    with exp_c1:
-        st.download_button("📈 TradingView Watchlist (.txt)", tv_data, file_name=f"{sector_name}_TradingView.txt", mime="text/plain", use_container_width=True)
-    with exp_c2:
-        st.download_button("📊 Dhan / Zerodha List (.txt)", dhan_data, file_name=f"{sector_name}_Symbols.txt", mime="text/plain", use_container_width=True)
-    with exp_c3:
-        st.download_button("📁 Full Constituents (.csv)", csv_buf.getvalue(), file_name=f"{sector_name}_Constituents.csv", mime="text/csv", use_container_width=True)
+        with exp_c1:
+            st.download_button("📈 TradingView Watchlist (.txt)", tv_data, file_name=f"{sector_name}_TradingView.txt", mime="text/plain", use_container_width=True)
+        with exp_c2:
+            st.download_button("📊 Dhan / Zerodha List (.txt)", dhan_data, file_name=f"{sector_name}_Symbols.txt", mime="text/plain", use_container_width=True)
+        with exp_c3:
+            st.download_button("📁 Full Constituents (.csv)", csv_buf.getvalue(), file_name=f"{sector_name}_Constituents.csv", mime="text/csv", use_container_width=True)
 
     # Constituents Table
     st.markdown(f"### 📋 {sector_name} Constituents ({stock_cnt})")
-    st.dataframe(
-        df_sec_stocks[['symbol', 'company_name', 'industry', 'close', 'return_1d', 'return_5d', 'return_20d', 'rs_20d', 'volume_ratio', 'above_50ema']],
-        use_container_width=True,
-        hide_index=True
-    )
+    from dashboard.components.chart_grid import show_gallery
+    if not show_gallery(df_sec_stocks, selected_date, "sector"):
+        st.dataframe(
+            df_sec_stocks[['symbol', 'company_name', 'industry', 'close', 'return_1d', 'return_5d', 'return_20d', 'rs_20d', 'volume_ratio', 'above_50ema']],
+            use_container_width=True,
+            hide_index=True
+        )

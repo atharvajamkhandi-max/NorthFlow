@@ -293,19 +293,21 @@ N ≥ {min_constituents}
                 'rs_20d': '20D RS (%)',
                 'volume_ratio': 'Vol Ratio'
             })
-            st.dataframe(
-                df_stk_disp,
-                use_container_width=True,
-                hide_index=True,
-                column_config={
-                    "Close Price (Rs)": st.column_config.NumberColumn("Close Price (Rs)", format="Rs %.2f"),
-                    "1D Ret (%)": st.column_config.NumberColumn("1D Ret (%)", format="%.2f%%"),
-                    "5D Ret (%)": st.column_config.NumberColumn("5D Ret (%)", format="%.2f%%"),
-                    "20D Ret (%)": st.column_config.NumberColumn("20D Ret (%)", format="%.2f%%"),
-                    "20D RS (%)": st.column_config.NumberColumn("20D RS (%)", format="%.2f%%"),
-                    "Vol Ratio": st.column_config.NumberColumn("Vol Ratio", format="%.2fx"),
-                }
-            )
-            st.caption(f"Displaying all **{len(df_stk_view)}** eligible constituent stocks in **{sel_entity}** (Active Universe: **{u_ctx['chip_label']}**)")
+            from dashboard.components.chart_grid import show_gallery
+            if not show_gallery(df_stk_view, selected_date, "flow"):
+                st.dataframe(
+                    df_stk_disp,
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        "Close Price (Rs)": st.column_config.NumberColumn("Close Price (Rs)", format="Rs %.2f"),
+                        "1D Ret (%)": st.column_config.NumberColumn("1D Ret (%)", format="%.2f%%"),
+                        "5D Ret (%)": st.column_config.NumberColumn("5D Ret (%)", format="%.2f%%"),
+                        "20D Ret (%)": st.column_config.NumberColumn("20D Ret (%)", format="%.2f%%"),
+                        "20D RS (%)": st.column_config.NumberColumn("20D RS (%)", format="%.2f%%"),
+                        "Vol Ratio": st.column_config.NumberColumn("Vol Ratio", format="%.2fx"),
+                    }
+                )
+                st.caption(f"Displaying all **{len(df_stk_view)}** eligible constituent stocks in **{sel_entity}** (Active Universe: **{u_ctx['chip_label']}**)")
         else:
             st.info(f"No active constituent equities match the active universe filter in **{sel_entity}**.")

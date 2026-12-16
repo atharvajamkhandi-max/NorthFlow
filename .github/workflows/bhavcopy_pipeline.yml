@@ -90,6 +90,10 @@ jobs:
             ${{ github.event.inputs.trade_date != '' && format('--date {0}', github.event.inputs.trade_date) || '' }} \
             ${{ github.event.inputs.force == 'true' && '--force' || '' }}
 
+      - name: Retain daily closes for historical EMA screens
+        if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
+        run: python scripts/archive_technical_closes.py
+
       # ── 6. Auto-trim old data & Optimize database ────────────────────────
       # Keeps only the most recent 35 trading sessions (~7 weeks).
       # Only runs if new data was ingested to prevent unnecessary commit churn.
@@ -135,7 +139,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/market_flow.db
+          git add data/market_flow.db data/archived_closes.parquet data/chart_history/
           if git diff --staged --quiet; then
             echo "ℹ️  No database changes to commit (pipeline was idempotent / no new data)."
           else
