@@ -166,7 +166,7 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     with c_state:
         state_filter = st.selectbox("Flow State Filter", ["All Flow States", "LEADING", "ACCUMULATION", "IMPROVING", "WEAKENING", "LAGGING"], index=0, key="sector_dir_state_filter")
     with c_view:
-        sec_view_mode = st.radio("View", ["Directory", "Cards"], horizontal=True, key="sec_view_mode_select")
+        sec_view_mode = st.radio("View", ["Directory", "Heatmap", "Cards"], horizontal=True, key="sec_view_mode_select")
 
     df_filtered = sector_summary.copy()
     if search_query:
@@ -199,6 +199,24 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
         st.info(f"No sectors found matching search query '{search_query}'.")
         return
 
+    if sec_view_mode == "Heatmap":
+        import plotly.graph_objects as go
+        metric = st.segmented_control("Colour by return", ["1D","5D","20D"],default="5D") or "5D"
+        values = df_filtered[f"avg_return_{metric.lower()}"]
+        extent = max(1,values.abs().max())
+        fig = go.Figure(go.Treemap(labels=df_filtered.sector,parents=[""]*len(df_filtered),
+            values=df_filtered.stock_count,customdata=values,
+            marker=dict(colors=values,colorscale=[[0,t["negative"]],[.5,t["secondary_bg"]],[1,t["positive"]]],
+                        cmin=-extent,cmax=extent,line=dict(width=2,color=t["card_bg"])),
+            texttemplate="%{label}<br>%{customdata:+.1f}%",hovertemplate="%{label}<br>%{value} stocks · %{customdata:+.2f}%<extra></extra>"))
+        fig.update_layout(height=355,margin=dict(l=0,r=0,b=0,t=0),paper_bgcolor=t["card_bg"])
+        st.caption("Area shows constituent count. Colour and signed values show the average sector return.")
+        st.plotly_chart(fig,config={"displayModeBar":False})
+        name = st.selectbox("Inspect a sector",df_filtered.sector)
+        if st.button("Open sector",key="directory_map_open"):
+            st.session_state["explorer_active_sector"] = name
+            st.rerun()
+        return
     # Cards View
     if "Cards" in sec_view_mode:
         cols = st.columns(2)

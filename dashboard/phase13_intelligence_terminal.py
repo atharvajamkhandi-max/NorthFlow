@@ -63,8 +63,6 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
     radar_scored = get_cached_early_radar_scores(selected_date)
     if not radar_scored.empty:
         radar_today = radar_scored[radar_scored['date'] == pd.to_datetime(selected_date)].copy()
-        if radar_today.empty:
-            radar_today = radar_scored[radar_scored['date'] == radar_scored['date'].max()].copy()
     else:
         radar_today = pd.DataFrame()
 
@@ -125,30 +123,30 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
             st.markdown(f"""<div class="flow-card" style="border: 1px solid rgba(14, 165, 233, 0.4); background: rgba(14, 165, 233, 0.04); margin-bottom: 16px; padding: 16px 20px;">
 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
     <div>
-        <div style="font-size: 0.72rem; color: #38BDF8; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;">
+        <div style="font-size: 0.72rem; color: var(--nf-accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;">
             📡 EARLY SECTOR RADAR • PRECURSOR ACCUMULATION SPOTLIGHT
         </div>
-        <div style="font-size: 1.25rem; font-weight: 800; color: #F8FAFC; margin-top: 3px;">
+        <div style="font-size: 1.25rem; font-weight: 800; color: var(--nf-ink); margin-top: 3px;">
             #1 {top_radar['industry']} <span style="background-color: rgba(16, 185, 129, 0.2); color: #34D399; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 700; margin-left: 8px;">🟢 EARLY ACCUMULATION</span>
         </div>
-        <div style="font-size: 0.82rem; color: #94A3B8; margin-top: 4px;">
-            Possible move window: <b style="color: #F8FAFC;">1–5 trading days</b> (Lead ~{lead_d:.1f}D) | Confidence: <b style="color: #38BDF8;">{conf}</b>
+        <div style="font-size: 0.82rem; color: var(--nf-muted); margin-top: 4px;">
+            Possible move window: <b style="color: var(--nf-ink);">1–5 trading days</b> (Lead ~{lead_d:.1f}D) | Confidence: <b style="color: var(--nf-accent);">{conf}</b>
         </div>
     </div>
     <div style="display: flex; gap: 12px;">
         <div style="background: rgba(0,0,0,0.35); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); text-align: right;">
-            <div style="font-size: 0.68rem; color: #94A3B8; text-transform: uppercase;">Radar Score</div>
-            <div style="font-size: 1.2rem; font-weight: 800; color: #38BDF8; font-family: 'JetBrains Mono';">{r_sc:.1f}<span style="font-size: 0.70rem; color: #64748B;">/100</span></div>
+            <div style="font-size: 0.68rem; color: var(--nf-muted); text-transform: uppercase;">Radar Score</div>
+            <div style="font-size: 1.2rem; font-weight: 800; color: var(--nf-accent); font-family: 'JetBrains Mono';">{r_sc:.1f}<span style="font-size: 0.70rem; color: var(--nf-muted);">/100</span></div>
         </div>
         <div style="background: rgba(0,0,0,0.35); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); text-align: right;">
-            <div style="font-size: 0.68rem; color: #94A3B8; text-transform: uppercase;">Current Strength</div>
-            <div style="font-size: 1.2rem; font-weight: 800; color: #F59E0B; font-family: 'JetBrains Mono';">{v32_sc:.1f}<span style="font-size: 0.70rem; color: #64748B;">/100</span></div>
+            <div style="font-size: 0.68rem; color: var(--nf-muted); text-transform: uppercase;">Current Strength</div>
+            <div style="font-size: 1.2rem; font-weight: 800; color: #F59E0B; font-family: 'JetBrains Mono';">{v32_sc:.1f}<span style="font-size: 0.70rem; color: var(--nf-muted);">/100</span></div>
         </div>
     </div>
 </div>
-<div style="margin-top: 10px; font-size: 0.80rem; color: #CBD5E1; line-height: 1.5;">
+<div style="margin-top: 10px; font-size: 0.80rem; color: var(--nf-muted); line-height: 1.5;">
     <b>Why is it showing up?</b>
-    <ul style="margin: 3px 0 0 16px; padding: 0; color: #94A3B8;">
+    <ul style="margin: 3px 0 0 16px; padding: 0; color: var(--nf-muted);">
         <li>More stocks are moving together ({top_radar['cross_stock_synchronization']:.1f}% cross-stock synchronization).</li>
         <li>Buying and delivery intensity is accelerating before broad price breakout.</li>
         <li>Current V3.2 Strength is <b>{v32_sc:.1f}/100</b> — <i>"The sector isn't strong yet, but something underneath is changing."</i></li>
@@ -161,8 +159,8 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
         st.markdown(textwrap.dedent(f"""<div class="flow-card">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
 <div>
-<span style="font-weight: 800; font-size: 0.95rem; color: #F8FAFC; letter-spacing: 0.04em;">🔄 {level_label.upper()} ROTATION MOMENTUM WHEEL (PAST → PRESENT → PROJECTED)</span>
-<span style="font-size: 0.70rem; color: #64748B; margin-left: 8px;">(Tracks clockwise sector rotation through 4 institutional phases)</span>
+<span style="font-weight: 800; font-size: 0.95rem; color: var(--nf-ink); letter-spacing: 0.04em;">🔄 {level_label.upper()} ROTATION MOMENTUM WHEEL (PAST → PRESENT → PROJECTED)</span>
+<span style="font-size: 0.70rem; color: var(--nf-muted); margin-left: 8px;">(Tracks clockwise sector rotation through 4 institutional phases)</span>
 </div>
 <div>{badge_html}</div>
 </div>
@@ -178,10 +176,10 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
 
         # Plain English 4-Phase How-To-Read Guide
         st.markdown(textwrap.dedent("""<div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 16px; margin-top: 6px;">
-<div style="font-size: 0.78rem; font-weight: 800; color: #38BDF8; margin-bottom: 6px;">
+<div style="font-size: 0.78rem; font-weight: 800; color: var(--nf-accent); margin-bottom: 6px;">
 💡 HOW TO READ THIS ROTATION WHEEL:
 </div>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 0.74rem; color: #94A3B8;">
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 0.74rem; color: var(--nf-muted);">
 <div>
 <span style="color: #0EA5E9; font-weight: 700;">1. 🔵 IMPROVING (Top-Left):</span><br>
 Money is starting to enter. <b>Early accumulation phase</b> — price is still recovering while flow surges.
@@ -199,7 +197,7 @@ Money flow is slowing. <b>Profit taking phase</b> — price is high but buying m
 Money flow and strength are weak. <b>Underperforming basket</b> — under pressure vs Nifty 500.
 </div>
 </div>
-<div style="font-size: 0.70rem; color: #64748B; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 5px;">
+<div style="font-size: 0.70rem; color: var(--nf-muted); margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 5px;">
 <b>Trail Vector:</b> ⚪ Past (5 Days Ago) ➔ 🔷 Today (Current Live) ➔ ⭐ Projected (Next 20-Day Model Forecast Path)
 </div>
 </div>
@@ -215,8 +213,8 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
             st.markdown(textwrap.dedent(f"""<div class="flow-card">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
 <div>
-<span style="font-weight: 800; font-size: 0.92rem; color: #F8FAFC; letter-spacing: 0.04em;">{level_label.upper()} LANDSCAPE MATRIX</span>
-<span style="font-size: 0.70rem; color: #64748B; margin-left: 6px;">(Strength vs Forward Opportunity)</span>
+<span style="font-weight: 800; font-size: 0.92rem; color: var(--nf-ink); letter-spacing: 0.04em;">{level_label.upper()} LANDSCAPE MATRIX</span>
+<span style="font-size: 0.70rem; color: var(--nf-muted); margin-left: 6px;">(Strength vs Forward Opportunity)</span>
 </div>
 <div>{badge_html}</div>
 </div>
@@ -229,7 +227,7 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
         with col_opp:
             st.markdown(textwrap.dedent(f"""<div class="flow-card">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-<span style="font-weight: 800; font-size: 0.88rem; color: #F8FAFC; letter-spacing: 0.04em;">TOP {level_label.upper()} OPPORTUNITIES</span>
+<span style="font-weight: 800; font-size: 0.88rem; color: var(--nf-ink); letter-spacing: 0.04em;">TOP {level_label.upper()} OPPORTUNITIES</span>
 <span style="font-size: 0.68rem; color: #10B981; font-weight: 700;">PRIMARY QUALIFIED (N ≥ 5)</span>
 </div>"""), unsafe_allow_html=True)
 
@@ -268,8 +266,8 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
         st.markdown(textwrap.dedent(f"""<div class="flow-card">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
 <div>
-<span style="font-weight: 800; font-size: 0.95rem; color: #F8FAFC; letter-spacing: 0.04em;">1-CLICK CONSTITUENT EQUITIES DRILLDOWN</span>
-<span style="font-size: 0.70rem; color: #64748B; margin-left: 8px;">(Filter by {level_label} to inspect all underlying securities)</span>
+<span style="font-weight: 800; font-size: 0.95rem; color: var(--nf-ink); letter-spacing: 0.04em;">1-CLICK CONSTITUENT EQUITIES DRILLDOWN</span>
+<span style="font-size: 0.70rem; color: var(--nf-muted); margin-left: 8px;">(Filter by {level_label} to inspect all underlying securities)</span>
 </div>
 </div>"""), unsafe_allow_html=True)
 
@@ -324,7 +322,7 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
                     r20_col = "#10B981" if r20 >= 0 else "#EF4444"
                     rs_col = "#10B981" if rs_val >= 0 else "#EF4444"
 
-                    stock_table += f"""<tr><td style="font-family: 'JetBrains Mono'; font-weight: 700; color: #0EA5E9;">{sym}</td><td style="font-weight: 600; color: #F8FAFC;">{name}</td><td style="font-family: 'JetBrains Mono'; font-weight: 700;">₹{px_val:,.2f}</td><td style="font-family: 'JetBrains Mono'; color: {r1_col};">{r1:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r5_col};">{r5:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r20_col}; font-weight: 700;">{r20:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {rs_col};">{rs_val:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: #0EA5E9;">{vol:.2f}x</td><td style="font-size: 0.70rem; color: #94A3B8;">{trend_txt}</td><td>{action_badge}</td></tr>"""
+                    stock_table += f"""<tr><td style="font-family: 'JetBrains Mono'; font-weight: 700; color: #0EA5E9;">{sym}</td><td style="font-weight: 600; color: var(--nf-ink);">{name}</td><td style="font-family: 'JetBrains Mono'; font-weight: 700;">₹{px_val:,.2f}</td><td style="font-family: 'JetBrains Mono'; color: {r1_col};">{r1:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r5_col};">{r5:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r20_col}; font-weight: 700;">{r20:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {rs_col};">{rs_val:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: #0EA5E9;">{vol:.2f}x</td><td style="font-size: 0.70rem; color: var(--nf-muted);">{trend_txt}</td><td>{action_badge}</td></tr>"""
                 stock_table += "</tbody></table>"
                 st.markdown(textwrap.dedent(stock_table), unsafe_allow_html=True)
                 st.caption(f"Showing all **{len(df_stk_view)}** constituent stocks in **{active_drill}**")
@@ -359,38 +357,38 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
 <span style="font-weight: 800; font-size: 1.05rem; color: #10B981; letter-spacing: 0.03em;">🛡️ QUANTITATIVE MODEL VALIDATION PANEL</span>
 <span style="background: rgba(16, 185, 129, 0.2); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.5); padding: 2px 8px; border-radius: 12px; font-size: 0.70rem; font-weight: 800; font-family: 'JetBrains Mono'; margin-left: 8px;">{MODEL_V3_2_FINGERPRINT['model_version']}</span>
 </div>
-<span style="font-size: 0.70rem; color: #64748B; font-family: 'JetBrains Mono';">FROZEN SPECIFICATION</span>
+<span style="font-size: 0.70rem; color: var(--nf-muted); font-family: 'JetBrains Mono';">FROZEN SPECIFICATION</span>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;">
 <div style="background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-<div style="font-size: 0.68rem; color: #94A3B8; font-weight: 700;">OUT-OF-SAMPLE RANK IC</div>
+<div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 700;">OUT-OF-SAMPLE RANK IC</div>
 <div style="font-size: 1.15rem; font-weight: 900; color: #10B981; font-family: 'JetBrains Mono';">+{MODEL_V3_2_FINGERPRINT['verified_rank_ic']:.4f}</div>
-<div style="font-size: 0.62rem; color: #64748B;">95% CI: [{MODEL_V3_2_FINGERPRINT['confidence_interval_95'][0]:.4f}, {MODEL_V3_2_FINGERPRINT['confidence_interval_95'][1]:.4f}]</div>
+<div style="font-size: 0.62rem; color: var(--nf-muted);">95% CI: [{MODEL_V3_2_FINGERPRINT['confidence_interval_95'][0]:.4f}, {MODEL_V3_2_FINGERPRINT['confidence_interval_95'][1]:.4f}]</div>
 </div>
 <div style="background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-<div style="font-size: 0.68rem; color: #94A3B8; font-weight: 700;">HAC t-STATISTIC</div>
+<div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 700;">HAC t-STATISTIC</div>
 <div style="font-size: 1.15rem; font-weight: 900; color: #0EA5E9; font-family: 'JetBrains Mono';">{MODEL_V3_2_FINGERPRINT['hac_t_statistic']:.2f}</div>
-<div style="font-size: 0.62rem; color: #64748B;">p-value: {MODEL_V3_2_FINGERPRINT['p_value']}</div>
+<div style="font-size: 0.62rem; color: var(--nf-muted);">p-value: {MODEL_V3_2_FINGERPRINT['p_value']}</div>
 </div>
 <div style="background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-<div style="font-size: 0.68rem; color: #94A3B8; font-weight: 700;">DECILE SPREAD (20D)</div>
+<div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 700;">DECILE SPREAD (20D)</div>
 <div style="font-size: 1.15rem; font-weight: 900; color: #10B981; font-family: 'JetBrains Mono';">{MODEL_V3_2_FINGERPRINT['top_bottom_decile_spread_20d']}</div>
-<div style="font-size: 0.62rem; color: #64748B;">Top Decile vs Bottom Decile</div>
+<div style="font-size: 0.62rem; color: var(--nf-muted);">Top Decile vs Bottom Decile</div>
 </div>
 <div style="background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-<div style="font-size: 0.68rem; color: #94A3B8; font-weight: 700;">IC INFO RATIO</div>
+<div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 700;">IC INFO RATIO</div>
 <div style="font-size: 1.15rem; font-weight: 900; color: #F59E0B; font-family: 'JetBrains Mono';">{MODEL_V3_2_FINGERPRINT['ic_information_ratio']:.2f}</div>
-<div style="font-size: 0.62rem; color: #64748B;">Profit Factor: {MODEL_V3_2_FINGERPRINT['profit_factor']:.2f}</div>
+<div style="font-size: 0.62rem; color: var(--nf-muted);">Profit Factor: {MODEL_V3_2_FINGERPRINT['profit_factor']:.2f}</div>
 </div>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 0.72rem; color: #94A3B8;">
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 0.72rem; color: var(--nf-muted);">
 <div><b>Validation Method:</b> {MODEL_V3_2_FINGERPRINT['validation_method']}</div>
 <div><b>Walk-Forward Splits:</b> {MODEL_V3_2_FINGERPRINT['walk_forward_splits']} Splits (20-Session Embargo)</div>
 <div><b>Test Suite Status:</b> <span style="color: #10B981; font-weight: 700;">{MODEL_V3_2_FINGERPRINT['test_suite_status']}</span></div>
 </div>
-<div style="font-size: 0.68rem; color: #64748B; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px;">
+<div style="font-size: 0.68rem; color: var(--nf-muted); margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px;">
 <b>Primary Breadth Rule:</b> Minimum {MODEL_V3_2_FINGERPRINT['min_constituents_for_primary_ranking']} active equities required for primary opportunity ranking. Industries with N &lt; 5 are labeled <span style="color: #F59E0B; font-weight: 700;">INSUFFICIENT_BREADTH</span>.
 </div>
 </div>"""), unsafe_allow_html=True)

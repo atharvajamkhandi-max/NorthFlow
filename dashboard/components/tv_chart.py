@@ -648,7 +648,7 @@ def render_tv_candlestick_chart(
       rsi.createPriceLine({{price, color: '#64748B', lineWidth: 1, lineStyle: 2}});
     }}
   }}
-  if (cfg.showEma20 && m.ema20) html += `<span style="color:#38BDF8">E20 <b>${{m.ema20.toFixed(1)}}</b></span>`;
+  if (cfg.showEma20 && m.ema20) html += `<span style="color:var(--nf-accent,#a5dabb)">E20 <b>${{m.ema20.toFixed(1)}}</b></span>`;
     if (cfg.showEma50 && m.ema50) html += `<span style="color:#F59E0B">E50 <b>${{m.ema50.toFixed(1)}}</b></span>`;
     if (cfg.showEma200 && m.ema200) html += `<span style="color:#A855F7">E200 <b>${{m.ema200.toFixed(1)}}</b></span>`;
     hudEl.innerHTML = html;

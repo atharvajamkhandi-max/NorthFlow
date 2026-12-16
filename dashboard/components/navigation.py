@@ -7,6 +7,7 @@ WORKSPACE = [
     ("⚡ Stock Screener", "Stock screener", "filter_alt"),
     ("🎯 Quality Picks & Trade Tracker", "Setups & entries", "track_changes"),
     ("🕯️ Chart Terminal", "Chart terminal", "candlestick_chart"),
+    ("Watchlists", "Watchlists & alerts", "bookmark"),
 ]
 GROUPS = {
     "Market & industry": [

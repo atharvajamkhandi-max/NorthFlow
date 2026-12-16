@@ -10,21 +10,21 @@ from typing import Dict, Any
 THEME_TOKENS: Dict[str, Dict[str, str]] = {
     "dark": {
         "canvas": "#080808",
-        "card_bg": "#111111",
-        "card_bg_hover": "#1b1b1b",
-        "card_border": "#303030",
+        "card_bg": "#131A17",
+        "card_bg_hover": "#1A2821",
+        "card_border": "#35443C",
         "card_border_hover": "#334155",
-        "secondary_bg": "#0d0d0d",
+        "secondary_bg": "#101612",
         "header_bg": "rgba(8, 8, 8, 0.96)",
         "sidebar_bg": "#080808",
-        "sidebar_border": "#282828",
+        "sidebar_border": "#293930",
         "text_primary": "#F8FAFC",
         "text_secondary": "#CBD5E1",
         "text_muted": "#94A3B8",
         "text_dim": "#64748B",
-        "accent": "#FFAB69",
+        "accent": "#A5DABB",
         "accent_cyan": "#0891B2",
-        "accent_muted": "rgba(255, 171, 105, 0.12)",
+        "accent_muted": "rgba(165, 218, 187, 0.12)",
         "positive": "#10B981",
         "positive_bg": "rgba(16, 185, 129, 0.12)",
         "positive_border": "rgba(16, 185, 129, 0.30)",
@@ -34,35 +34,35 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "warning": "#F59E0B",
         "warning_bg": "rgba(245, 158, 11, 0.12)",
         "warning_border": "rgba(245, 158, 11, 0.30)",
-        "rank_bg": "rgba(255, 171, 105, 0.08)",
-        "rank_border": "rgba(255, 171, 105, 0.25)",
-        "rank_text": "#FFAB69",
-        "input_bg": "#111111",
-        "input_border": "#303030",
+        "rank_bg": "rgba(165, 218, 187, 0.08)",
+        "rank_border": "rgba(165, 218, 187, 0.25)",
+        "rank_text": "#A5DABB",
+        "input_bg": "#131A17",
+        "input_border": "#35443C",
         "input_text": "#F8FAFC",
-        "button_bg": "#111111",
-        "button_border": "#303030",
+        "button_bg": "#131A17",
+        "button_border": "#35443C",
         "button_text": "#F8FAFC",
         "table_bg": "#080808",
-        "table_border": "#282828"
+        "table_border": "#293930"
     },
     "light": {
         "canvas": "#F6F8FB",
         "card_bg": "#FFFFFF",
         "card_bg_hover": "#F1F5F9",
-        "card_border": "#D9E1EA",
+        "card_border": "#D2DDD5",
         "card_border_hover": "#CBD5E1",
         "secondary_bg": "#F8FAFC",
         "header_bg": "rgba(246, 248, 251, 0.96)",
         "sidebar_bg": "#FFFFFF",
-        "sidebar_border": "#D9E1EA",
+        "sidebar_border": "#D2DDD5",
         "text_primary": "#0F172A",
         "text_secondary": "#475569",
         "text_muted": "#64748B",
         "text_dim": "#94A3B8",
-        "accent": "#176747",
+        "accent": "#28684D",
         "accent_cyan": "#0891B2",
-        "accent_muted": "rgba(37, 99, 235, 0.08)",
+        "accent_muted": "rgba(40, 104, 77, 0.08)",
         "positive": "#059669",
         "positive_bg": "rgba(5, 150, 105, 0.08)",
         "positive_border": "rgba(5, 150, 105, 0.25)",
@@ -72,17 +72,17 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "warning": "#D97706",
         "warning_bg": "rgba(217, 119, 6, 0.08)",
         "warning_border": "rgba(217, 119, 6, 0.25)",
-        "rank_bg": "rgba(37, 99, 235, 0.08)",
-        "rank_border": "rgba(37, 99, 235, 0.20)",
-        "rank_text": "#176747",
+        "rank_bg": "rgba(40, 104, 77, 0.08)",
+        "rank_border": "rgba(40, 104, 77, 0.20)",
+        "rank_text": "#28684D",
         "input_bg": "#FFFFFF",
         "input_border": "#CBD5E1",
         "input_text": "#0F172A",
         "button_bg": "#FFFFFF",
-        "button_border": "#D9E1EA",
+        "button_border": "#D2DDD5",
         "button_text": "#0F172A",
         "table_bg": "#FFFFFF",
-        "table_border": "#D9E1EA"
+        "table_border": "#D2DDD5"
     }
 }
 
@@ -486,6 +486,26 @@ def apply_terminal_theme():
     section[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
         background: {t['accent_muted']} !important; color:{t['accent']} !important;
         border:0 !important; border-left:3px solid {t['accent']} !important;border-radius:3px !important;
+    }}
+    .stApp {{
+        --nf-panel:{t['card_bg']}; --nf-inset:{t['secondary_bg']}; --nf-rule:{t['card_border']};
+        --nf-ink:{t['text_primary']}; --nf-muted:{t['text_muted']}; --nf-accent:{t['accent']};
+        --nf-up:{t['positive']}; --nf-down:{t['negative']};
+    }}
+    .nf-title {{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+        border-bottom:1px solid var(--nf-rule);padding:.3rem 0 .9rem;margin-bottom:.3rem}}
+    .nf-title h1 {{font-size:clamp(1.45rem,2.3vw,2.15rem)!important;letter-spacing:-.05em;line-height:1.1;padding:0!important;margin:0}}
+    .nf-title time {{font-size:.78rem;color:var(--nf-muted);font-variant-numeric:tabular-nums}}
+    [data-testid="stMetric"] {{background:var(--nf-panel);border:1px solid var(--nf-rule);border-radius:12px;padding:.8rem 1rem}}
+    [data-testid="stMetricValue"] {{letter-spacing:-.045em;font-variant-numeric:tabular-nums;font-size:clamp(1.25rem,2vw,1.85rem)}}
+    [data-testid="stSidebar"] .stButton button {{justify-content:flex-start;text-align:left}}
+    [data-testid="stButtonGroup"] {{flex-wrap:wrap;max-width:100%}}
+    [data-testid="stAppViewContainer"] h3 {{font-size:clamp(1.05rem,1.5vw,1.35rem);letter-spacing:-.025em}}
+    @media(max-width:700px) {{
+      .nf-title {{gap:.25rem .75rem;padding:.3rem 0 .6rem}}
+      .block-container {{padding-inline:.8rem!important}}
+      [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:.4rem}}
+      [data-testid="stMetric"] {{padding:.55rem .7rem}}
     }}
     </style>
     """

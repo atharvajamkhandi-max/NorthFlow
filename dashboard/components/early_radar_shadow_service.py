@@ -204,25 +204,9 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
     Level 2: Useful supporting metrics & top opportunities
     Level 3: Detailed quantitative/technical information (expandable)
     """
-    st.markdown("""
-    <div style="background-color: #0F172A; border: 1px solid #1E293B; border-left: 4px solid #38BDF8; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div>
-                <div style="font-size: 1.15rem; font-weight: 800; color: #F8FAFC; letter-spacing: 0.02em;">
-                    📡 EARLY SECTOR RADAR <span style="background-color: #0369A1; color: #E0F2FE; font-size: 0.70rem; padding: 2px 8px; border-radius: 4px; font-weight: 700; margin-left: 8px;">SHADOW / RESEARCH</span>
-                </div>
-                <div style="font-size: 0.82rem; color: #94A3B8; margin-top: 4px;">
-                    Identifies industries showing quiet accumulation <b>BEFORE</b> the main price breakout occurs.
-                </div>
-            </div>
-            <div style="text-align: right; font-size: 0.75rem; color: #64748B;">
-                <div>Session: <b style="color: #F8FAFC;">""" + str(selected_date) + """</b></div>
-                <div>Model: <span style="color: #38BDF8;">EARLY_RADAR_V1_FROZEN</span></div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-    
+    from dashboard.components.topbar import render_topbar
+    render_topbar(selected_date, "Early sector radar")
+    st.caption("EARLY SECTOR RADAR · Shadow research · synchronisation, delivery and volatility signals")
     # 1. Fetch Radar scores (reusing precalculated instance or cached pipeline)
     if precalculated_radar is not None and not precalculated_radar.empty:
         ind_scored = precalculated_radar
@@ -238,7 +222,8 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
     df_today = ind_scored[ind_scored['date'] == target_dt].copy()
     
     if df_today.empty:
-        df_today = ind_scored[ind_scored['date'] == ind_scored['date'].max()].copy()
+        st.info("No recorded radar observations for this session.")
+        return
         
     # Persist daily shadow log
     persist_daily_shadow_log(str(selected_date), df_today)
@@ -271,39 +256,39 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
         <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.7) 100%); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 18px 22px; margin-bottom: 20px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
                 <div>
-                    <div style="font-size: 0.75rem; color: #38BDF8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
+                    <div style="font-size: 0.75rem; color: var(--nf-accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
                         ⭐ #1 PRECURSOR ACCUMULATION SPOTLIGHT
                     </div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: #F8FAFC; margin-top: 4px;">
+                    <div style="font-size: 1.35rem; font-weight: 800; color: var(--nf-ink); margin-top: 4px;">
                         {top1['industry']}
                     </div>
                     <div style="margin-top: 6px;">
                         <span style="background-color: rgba(16, 185, 129, 0.2); color: #34D399; font-size: 0.78rem; padding: 3px 10px; border-radius: 4px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.4);">
                             {status_label}
                         </span>
-                        <span style="margin-left: 10px; font-size: 0.82rem; color: #94A3B8;">
-                            Possible move window: <b style="color: #F8FAFC;">{lead_min}–{lead_max} trading days</b>
+                        <span style="margin-left: 10px; font-size: 0.82rem; color: var(--nf-muted);">
+                            Possible move window: <b style="color: var(--nf-ink);">{lead_min}–{lead_max} trading days</b>
                         </span>
-                        <span style="margin-left: 10px; font-size: 0.82rem; color: #94A3B8;">
-                            Confidence: <b style="color: #38BDF8;">{confidence}</b>
+                        <span style="margin-left: 10px; font-size: 0.82rem; color: var(--nf-muted);">
+                            Confidence: <b style="color: var(--nf-accent);">{confidence}</b>
                         </span>
                     </div>
                 </div>
                 <div style="display: flex; gap: 16px; align-items: center;">
                     <div style="text-align: right; background: rgba(0, 0, 0, 0.3); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-                        <div style="font-size: 0.70rem; color: #94A3B8; text-transform: uppercase;">Early Radar Score</div>
-                        <div style="font-size: 1.3rem; font-weight: 800; color: #38BDF8; font-family: 'JetBrains Mono';">{top_score:.1f}<span style="font-size: 0.75rem; color: #64748B;">/100</span></div>
+                        <div style="font-size: 0.70rem; color: var(--nf-muted); text-transform: uppercase;">Early Radar Score</div>
+                        <div style="font-size: 1.3rem; font-weight: 800; color: var(--nf-accent); font-family: 'JetBrains Mono';">{top_score:.1f}<span style="font-size: 0.75rem; color: var(--nf-muted);">/100</span></div>
                     </div>
                     <div style="text-align: right; background: rgba(0, 0, 0, 0.3); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-                        <div style="font-size: 0.70rem; color: #94A3B8; text-transform: uppercase;">Current V3.2 Strength</div>
-                        <div style="font-size: 1.3rem; font-weight: 800; color: #F59E0B; font-family: 'JetBrains Mono';">{v32_score:.1f}<span style="font-size: 0.75rem; color: #64748B;">/100</span></div>
+                        <div style="font-size: 0.70rem; color: var(--nf-muted); text-transform: uppercase;">Current V3.2 Strength</div>
+                        <div style="font-size: 1.3rem; font-weight: 800; color: #F59E0B; font-family: 'JetBrains Mono';">{v32_score:.1f}<span style="font-size: 0.75rem; color: var(--nf-muted);">/100</span></div>
                     </div>
                 </div>
             </div>
-            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.82rem; color: #CBD5E1;">
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.82rem; color: var(--nf-muted);">
                 <b>Why is it showing up?</b>
-                <ul style="margin: 4px 0 0 16px; padding: 0; color: #94A3B8; line-height: 1.6;">
-                    <li>More stocks in this industry are starting to move together (Cross-Stock Sync: <b style="color: #F8FAFC;">{sync_score:.1f}%</b>).</li>
+                <ul style="margin: 4px 0 0 16px; padding: 0; color: var(--nf-muted); line-height: 1.6;">
+                    <li>More stocks in this industry are starting to move together (Cross-Stock Sync: <b style="color: var(--nf-ink);">{sync_score:.1f}%</b>).</li>
                     <li>Buying and delivery intensity is increasing across constituent equities.</li>
                     <li>Volatility is compressing, creating price tension before potential expansion.</li>
                     <li>Broad public momentum has not fully appeared yet (Current Strength: <b style="color: #F59E0B;">{v32_score:.1f}/100</b>).</li>

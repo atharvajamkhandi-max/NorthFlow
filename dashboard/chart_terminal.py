@@ -150,22 +150,26 @@ def render_chart_terminal(db: Database, selected_date: str):
                 "target_2_price": t2_p,
             }
 
-    # Render TradingView Candlestick Chart
-    render_tv_stock_inspector(
-        db=db,
-        symbol=chosen_symbol,
-        selected_date=selected_date,
-        trade_levels=trade_levels,
-        key_prefix=f"tv_term_{chosen_symbol}",
-        default_timeframe="6M",
-        chart_height=470,
-    )
+    view = st.segmented_control("Chart workspace", ["Price chart","Delivery trend","Session records"],default="Price chart") or "Price chart"
+    if view == "Price chart":
+        # Render TradingView Candlestick Chart
+        render_tv_stock_inspector(
+            db=db,
+            symbol=chosen_symbol,
+            selected_date=selected_date,
+            trade_levels=trade_levels,
+            key_prefix=f"tv_term_{chosen_symbol}",
+            default_timeframe="6M",
+            chart_height=470,
+        )
+
+        return
 
     # Recent NSE Bhavcopy & Delivery table from local SQLite
     with db.get_connection() as conn:
         df_recent = pd.read_sql_query(
             """
-            SELECT date, open, high, low, close, previous_close, volume, delivery_percentage
+            SELECT date, symbol, series, open, high, low, close, previous_close, volume, delivery_percentage
             FROM daily_prices
             WHERE symbol = ? AND date <= ?
             ORDER BY date DESC
@@ -175,9 +179,26 @@ def render_chart_terminal(db: Database, selected_date: str):
             params=[chosen_symbol, selected_date],
         )
 
+    from dashboard.components.delivery import with_reported_delivery
+    df_recent = with_reported_delivery(df_recent)
+    if view == "Delivery trend":
+        valid=df_recent.sort_values("date").set_index("date").delivery_percentage
+        if valid.dropna().empty:
+            st.info("No reported delivery percentages in this window.")
+            return
+        st.caption(f"{chosen_symbol} · delivered quantity as a share of traded quantity · {valid.count()} reported sessions")
+        import plotly.graph_objects as go
+        palette = get_theme_tokens()
+        fig=go.Figure(go.Scatter(x=valid.index,y=valid,mode="lines+markers",connectgaps=False,
+                                 line=dict(color=palette["accent"]),hovertemplate="%{x}<br>%{y:.1f}% delivered<extra></extra>"))
+        fig.update_layout(height=295,margin=dict(l=8,r=12,b=10,t=10),yaxis=dict(range=[0,100],ticksuffix="%"),
+                          paper_bgcolor=palette["card_bg"],plot_bgcolor=palette["card_bg"],font_color=palette["text_secondary"])
+        st.plotly_chart(fig,config={"displayModeBar":False})
+        return
+
     if not df_recent.empty:
         st.markdown("##### 📋 Recent NSE Bhavcopy Sessions (Last 20 Days)")
-        df_disp = df_recent.rename(columns={
+        df_disp = df_recent.drop(columns=["symbol","series"]).rename(columns={
             "date": "Date",
             "open": "Open",
             "high": "High",

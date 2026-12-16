@@ -183,9 +183,13 @@ def render_stock_screener(db: Database, selected_date: str):
     df_disp = filtered_df[[c for c in disp_cols if c in filtered_df.columns]].rename(columns=rename_map)
 
     symbols = df_disp["Symbol"].drop_duplicates().tolist()
-    shortlist = st.multiselect("Chart shortlist", symbols, key="scr_shortlist")
-    if st.button("Review shortlist", disabled=not shortlist):
-        st.session_state["scr_open_chart"] = shortlist[0]
+    with st.expander("Compare or export matches"):
+        shortlist = st.multiselect("Chart shortlist", symbols, key="scr_shortlist")
+        review, export = st.columns(2)
+        if review.button("Review shortlist", disabled=not shortlist):
+            st.session_state["scr_open_chart"] = shortlist[0]
+        export.download_button("Export filtered results", df_disp.to_csv(index=False).encode("utf-8-sig"),
+                               file_name=f"northflow-screen-{selected_date}.csv", mime="text/csv")
 
     from dashboard.components.chart_grid import show_gallery
     gallery = show_gallery(filtered_df, selected_date, "screener")

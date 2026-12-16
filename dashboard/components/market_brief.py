@@ -24,7 +24,22 @@ def render_market_brief(db, end, ranks, regime, universe):
     cards[0].metric("Market regime", str(regime).replace("_"," ").title(),border=True)
     cards[1].metric("Buy-rated groups", f"{len(leaders)} / {len(qualified)}",border=True)
     cards[2].metric("Eligible stocks", f"{universe['eligible_count']:,}",border=True)
-    section = st.segmented_control("Market brief view", ["Benchmark", "Group leaderboard"],default="Benchmark")
+    section = st.segmented_control("Market brief view", ["Benchmark", "Participation", "Group leaderboard"],default="Benchmark")
+    if section == "Participation":
+        st.subheader("How widely are stocks participating?")
+        st.caption("Each group has at least five constituents. The bars count groups by the share of their stocks trading above EMA 50.")
+        breadth = pd.to_numeric(qualified.breadth_50, errors="coerce").dropna()
+        if breadth.empty:
+            st.info("No group breadth observations for this session.")
+            return
+        labels = ["0–25%", ">25–50%", ">50–75%", ">75–100%"]
+        counts = pd.cut(breadth, [0,25,50,75,100], labels=labels, include_lowest=True).value_counts(sort=False)
+        fig = go.Figure(go.Bar(x=labels, y=counts.values, text=counts.values, textposition="auto",
+                              marker_color=t["accent"], hovertemplate="%{x} above EMA 50<br>%{y} groups<extra></extra>"))
+        fig.update_layout(height=280, margin=dict(l=0,r=0,t=8,b=0), yaxis_title="Groups",
+                          paper_bgcolor=t["card_bg"], plot_bgcolor=t["card_bg"])
+        st.plotly_chart(fig, config={"displayModeBar":False})
+        return
     if section != "Group leaderboard":
         if not indices:
             st.caption("No benchmark closes for this session.")

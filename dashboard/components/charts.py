@@ -178,7 +178,7 @@ def plot_industry_rotation_trail(df: pd.DataFrame, label_col: str = "industry", 
     fig.add_vline(x=0, line=dict(color="rgba(255, 255, 255, 0.35)", dash="dash", width=1.5))
 
     # Quadrant Callout Annotations with clear positioning away from center
-    fig.add_annotation(x=-18, y=17, text="<b>🔵 IMPROVING</b><br><span style='font-size:9px; color:#38BDF8;'>Early Accumulation • Flow Entering</span>", showarrow=False, font=dict(color="#0EA5E9", size=11))
+    fig.add_annotation(x=-18, y=17, text="<b>🔵 IMPROVING</b><br><span style='font-size:9px; color:var(--nf-accent);'>Early Accumulation • Flow Entering</span>", showarrow=False, font=dict(color="#0EA5E9", size=11))
     fig.add_annotation(x=18, y=17, text="<b>🟢 LEADING</b><br><span style='font-size:9px; color:#34D399;'>Market Leaders • Strongest Momentum</span>", showarrow=False, font=dict(color="#10B981", size=11))
     fig.add_annotation(x=-18, y=-16, text="<b>🔴 LAGGING</b><br><span style='font-size:9px; color:#F87171;'>Underperformers • Outflow</span>", showarrow=False, font=dict(color="#EF4444", size=11))
     fig.add_annotation(x=18, y=-16, text="<b>🟡 WEAKENING</b><br><span style='font-size:9px; color:#FBBF24;'>Profit Taking • Flow Fading</span>", showarrow=False, font=dict(color="#F59E0B", size=11))

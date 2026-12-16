@@ -329,24 +329,15 @@ def render_quality_picks_dashboard(db: Database, selected_date: str):
     render_topbar(selected_date, page_title="Swing setups")
     with st.expander("How stocks qualify"):
         st.write("The engine looks for a contraction base, a pullback to the 20 EMA, or a coil below resistance. Candidates close above the 50 EMA at ₹25 or more.")
-        st.write("Risk to the structural stop must be 0.6–5.5%. The first target must offer at least 2% upside and 1.8 times the risk. The entry zone spans 99.3–100.8% of the signal close.")
+        st.write("The minimum stop distance is 0.6%. The maximum is 4% for daily, 10% for monthly and 5.5% for the other horizons. The first target must offer at least 2% upside and 1.8 times the risk. The entry zone spans 99.3–100.8% of the signal close.")
         st.caption("The setup chart shows proposed levels. The lifecycle ledger assumes entry at the signal close and checks subsequent daily highs and lows against the targets and stop.")
 
     # Segmented Control for instantaneous tab loading
-    sel_tab = st.radio(
-        "Horizon Navigation",
-        [
-            "⚡ Daily Momentum (1-3D)",
-            "📅 Weekly Swing (1-2W)",
-            "🗓️ Monthly Position (1-3M)",
-            "💎 Long-Term Compounders (6-12M)",
-            "📊 Trade Lifecycle & Accuracy Ledger"
-        ],
-        index=0,
-        horizontal=True,
-        label_visibility="collapsed",
-        key="trade_strategy_horizon_pill"
-    )
+    horizons = ["⚡ Daily Momentum (1-3D)", "📅 Weekly Swing (1-2W)", "🗓️ Monthly Position (1-3M)",
+                "💎 Long-Term Compounders (6-12M)", "📊 Trade Lifecycle & Accuracy Ledger"]
+    labels = dict(zip(horizons, ["Daily","Weekly","Monthly","Long term","Trade ledger"]))
+    sel_tab = st.segmented_control("Holding period", horizons, default=horizons[0],
+                                   format_func=labels.get,key="trade_strategy_horizon_pill") or horizons[0]
 
     if sel_tab == "⚡ Daily Momentum (1-3D)":
         render_structural_horizon_view(selected_date, horizon="DAILY", t=t)

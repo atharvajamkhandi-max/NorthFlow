@@ -37,9 +37,9 @@ def render_industry_detail(db: Database, selected_date: str):
     b_col1, b_col2, b_col3 = st.columns([2.5, 2.5, 1])
     with b_col1:
         st.markdown(f"""
-        <div style="font-size: 0.85rem; color: #64748B; margin-bottom: 8px;">
-            <span style="color: #94A3B8;">Market Overview</span> &nbsp;›&nbsp; 
-            <span style="color: #94A3B8;">Industry Flow</span> &nbsp;›&nbsp; 
+        <div style="font-size: 0.85rem; color: var(--nf-muted); margin-bottom: 8px;">
+            <span style="color: var(--nf-muted);">Market Overview</span> &nbsp;›&nbsp;
+            <span style="color: var(--nf-muted);">Industry Flow</span> &nbsp;›&nbsp;
             <b style="color: #00D084;">{selected_ind}</b>
         </div>
         """, unsafe_allow_html=True)
@@ -171,35 +171,35 @@ def render_industry_detail(db: Database, selected_date: str):
 
     # --- DUAL CLASSIFICATION & STATE HEADER BANNER ---
     st.markdown(f"""
-    <div style="background-color: #111622; border: 1px solid #1E2638; border-radius: 6px; padding: 14px 18px; margin: 4px 0 16px 0;">
+    <div style="background-color: var(--nf-panel); border: 1px solid var(--nf-rule); border-radius: 6px; padding: 14px 18px; margin: 4px 0 16px 0;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
             <div>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <h2 style="margin: 0; color: #F8FAFC; font-size: 1.35rem; font-weight: 700;">{selected_ind}</h2>
-                    <span style="background-color: #161D2B; color: #00D084; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">
+                    <h2 style="margin: 0; color: var(--nf-ink); font-size: 1.35rem; font-weight: 700;">{selected_ind}</h2>
+                    <span style="background-color: var(--nf-inset); color: #00D084; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">
                         STATE: {flow_state_v2}
                     </span>
-                    <span style="background-color: #161D2B; color: {conf_color}; border: 1px solid {conf_color}44; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">
+                    <span style="background-color: var(--nf-inset); color: {conf_color}; border: 1px solid {conf_color}44; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">
                         CONFIRMATION: {flow_conf}
                     </span>
                 </div>
-                <div style="display: flex; gap: 18px; margin-top: 6px; font-size: 0.8rem; color: #94A3B8; flex-wrap: wrap;">
+                <div style="display: flex; gap: 18px; margin-top: 6px; font-size: 0.8rem; color: var(--nf-muted); flex-wrap: wrap;">
                     <span><b>Official Macro Sector:</b> {sector_name}</span>
                     <span><b>Custom Trading Group:</b> <span style="color: #06B6D4;">{custom_ind_display}</span></span>
-                    <span><b>Constituents:</b> <span style="color: #F8FAFC; font-weight: 600;">{stock_count} Stocks</span></span>
+                    <span><b>Constituents:</b> <span style="color: var(--nf-ink); font-weight: 600;">{stock_count} Stocks</span></span>
                     <span><b>Reliability:</b> <span style="color: #F59E0B; font-weight: 600;">{rel_label} ({rel_score*100:.0f}%)</span></span>
                 </div>
             </div>
             <div style="display: flex; gap: 12px; align-items: center;">
-                <div style="text-align: right; background-color: #0A0D14; border: 1px solid #1E2638; padding: 6px 14px; border-radius: 4px;">
-                    <div style="font-size: 0.68rem; color: #64748B; font-weight: 600;">MONEY FLOW V2 (RESEARCH)</div>
+                <div style="text-align: right; background-color: #0A0D14; border: 1px solid var(--nf-rule); padding: 6px 14px; border-radius: 4px;">
+                    <div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 600;">MONEY FLOW V2 (RESEARCH)</div>
                     <div style="font-size: 1.25rem; font-weight: 800; color: #00D084; font-family: 'JetBrains Mono', monospace;">
                         {score_v2:.1f} <span style="font-size: 0.75rem; color: {'#00D084' if score_change_5d >= 0 else '#EF4444'};">({score_change_5d:+.1f})</span>
                     </div>
                 </div>
-                <div style="text-align: right; background-color: #0A0D14; border: 1px solid #1E2638; padding: 6px 14px; border-radius: 4px;">
-                    <div style="font-size: 0.68rem; color: #64748B; font-weight: 600;">PRODUCTION V1</div>
-                    <div style="font-size: 1.25rem; font-weight: 800; color: #94A3B8; font-family: 'JetBrains Mono', monospace;">
+                <div style="text-align: right; background-color: #0A0D14; border: 1px solid var(--nf-rule); padding: 6px 14px; border-radius: 4px;">
+                    <div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 600;">PRODUCTION V1</div>
+                    <div style="font-size: 1.25rem; font-weight: 800; color: var(--nf-muted); font-family: 'JetBrains Mono', monospace;">
                         {score_v1:.1f}
                     </div>
                 </div>

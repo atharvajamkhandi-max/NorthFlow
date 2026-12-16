@@ -16,6 +16,19 @@
   let list = Object.keys(data.lists)[0], symbol = "", interval = "Daily", range = "3M";
   let chart, observer;
   const enabled = new Set(["EMA 20","Volume"]);
+  const watch = document.createElement("button");
+  watch.className = "study-btn";
+  watch.textContent = "＋ Watch";
+  watch.title = "Save this symbol to My watchlist";
+  document.querySelector(".tools").append(watch);
+  watch.onclick = () => {
+    try {
+      const lists = readLists(), list = lists.find(item=>item.name==="My watchlist") || lists[0];
+      if (!list.items.some(item=>item.symbol===symbol)) list.items.push({symbol,direction:"",level:null});
+      writeLists(lists);
+      watch.textContent = "✓ Saved";
+    } catch {watch.textContent = "Storage unavailable";}
+  };
   const railButton = el("railSwitch");
   function toggleRail(open) {
     document.querySelector(".workspace").classList.toggle("rail-open", open);
@@ -196,6 +209,8 @@
     controls("ranges",["1M","3M","6M","1Y","All"],range,value=>{range=value;renderPlot();});
   }
   function renderStock(){
+    try {watch.textContent=readLists()[0].items.some(item=>item.symbol===symbol)?"✓ Saved":"＋ Watch";}
+    catch {watch.textContent="＋ Watch";}
     const m=data.names[symbol];el("detail").hidden=!m;el("empty").hidden=!!m;
     if(!m){destroyChart();el("empty").textContent="No qualifying stocks for this list on "+data.date+".";el("group").textContent="";return;}
     el("symbol").textContent=symbol;el("company").textContent=m.company_name || symbol;

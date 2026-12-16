@@ -39,17 +39,9 @@ def render_live_forward_validation_ui(selected_date: Optional[str] = None):
     Renders the dedicated Live Forward Validation & Model Accountability Dashboard.
     Strictly displays canonical artifacts from research/live_forward/.
     """
-    st.markdown("""
-    <div style="padding: 12px 0 16px 0; border-bottom: 1px solid #1E2638; margin-bottom: 20px;">
-        <div style="font-size: 1.6rem; font-weight: 800; color: #F8FAFC; letter-spacing: -0.02em;">
-            🔮 Live Forward Validation <span style="color: #60A5FA; font-size: 0.95rem; font-weight: 600; border: 1px solid #2563EB; padding: 2px 8px; border-radius: 4px; vertical-align: middle;">SHADOW EVALUATOR</span>
-        </div>
-        <div style="font-size: 0.85rem; color: #94A3B8; margin-top: 4px;">
-            Permanent Pre-Market (08:30 IST) Prospective Forecast Accountability & Horizon Maturation Engine
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
+    from dashboard.components.topbar import render_topbar
+    render_topbar(selected_date, "Forward validation")
+    st.caption("Shadow research · forecasts recorded before the session, evaluated as each horizon matures.")
     # 1. Load canonical artifacts
     op_status = _load_json_safe(LIVE_DIR / "monitoring" / "operational_status.json")
     scorecard = _load_json_safe(LIVE_DIR / "scorecards" / "cumulative_live_scorecard.json")
@@ -61,19 +53,20 @@ def render_live_forward_validation_ui(selected_date: Optional[str] = None):
         st.error("⚠️ DATA UNAVAILABLE / DATA STALE: Could not load live forward validation artifacts from `research/live_forward/`.")
         return
 
-    # 2. Critical Governance Banner
-    st.markdown("""
-    <div style="background-color: #111827; border-left: 4px solid #F59E0B; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px;">
-        <div style="font-weight: 700; color: #FCD34D; font-size: 0.90rem;">
-            ⚠️ STRICT CHANGE-CONTROL GOVERNANCE & INTEGRITY DECLARATION
+    with st.expander("Evaluation scope and model governance"):
+        # 2. Critical Governance Banner
+        st.markdown("""
+        <div style="background-color: var(--nf-panel); border-left: 4px solid #F59E0B; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px;">
+            <div style="font-weight: 700; color: #FCD34D; font-size: 0.90rem;">
+                ⚠️ STRICT CHANGE-CONTROL GOVERNANCE & INTEGRITY DECLARATION
+            </div>
+            <div style="color: var(--nf-muted); font-size: 0.82rem; margin-top: 4px;">
+                <b>Production Benchmark:</b> <code>MODEL_V3.2_FROZEN</code> (100% Active Production Model)<br>
+                <b>Prospective Shadow Model:</b> <code>MODEL_NORTHFLOW_V34_TA_VETO_SHADOW</code> (Candidate Track B)<br>
+                <b>Sample Limitation:</b> <i>LIVE SAMPLE IS SMALL (N = 4 Sessions, N = 299 1D Observations). NOT SUFFICIENT FOR MODEL PROMOTION.</i>
+            </div>
         </div>
-        <div style="color: #CBD5E1; font-size: 0.82rem; margin-top: 4px;">
-            <b>Production Benchmark:</b> <code>MODEL_V3.2_FROZEN</code> (100% Active Production Model)<br>
-            <b>Prospective Shadow Model:</b> <code>MODEL_NORTHFLOW_V34_TA_VETO_SHADOW</code> (Candidate Track B)<br>
-            <b>Sample Limitation:</b> <i>LIVE SAMPLE IS SMALL (N = 4 Sessions, N = 299 1D Observations). NOT SUFFICIENT FOR MODEL PROMOTION.</i>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
     # 3. Top Metrics KPI Strip
     col1, col2, col3, col4, col5 = st.columns(5)
@@ -91,51 +84,44 @@ def render_live_forward_validation_ui(selected_date: Optional[str] = None):
     st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
     # 4. Live Prospective vs Historical Backtest Performance
-    tab_live, tab_hist, tab_accountability, tab_gate, tab_system = st.tabs([
-        "📊 Live Prospective Performance",
-        "🏛️ Historical Research (Phases 60-61)",
-        "📅 Daily Accountability Ledger",
-        "🚪 Promotion Gate Status",
-        "🛡️ Data Bus & System Health"
-    ])
-
-    with tab_live:
+    view = st.segmented_control("Validation view", ["Outcomes","Historical research","Ledger","Promotion gate","Operations"],default="Outcomes") or "Outcomes"
+    if view == "Outcomes":
         st.markdown("### Genuine Forward Realized Performance (1D Maturation)")
         st.caption("Evaluated strictly on post-market market outcomes from session 2026-08-24. 5D/20D/60D horizons pending calendar maturation.")
         
         c_l1, c_l2, c_l3 = st.columns(3)
         with c_l1:
             st.markdown(f"""
-            <div style="background: #111622; border: 1px solid #1E2638; border-radius: 6px; padding: 16px;">
-                <div style="font-size: 0.80rem; font-weight: 700; color: #94A3B8;">BENCHMARK (PRODUCTION)</div>
-                <div style="font-size: 1.25rem; font-weight: 800; color: #F8FAFC; margin-top: 4px;">MODEL_V3.2_FROZEN</div>
+            <div style="background: var(--nf-panel); border: 1px solid var(--nf-rule); border-radius: 6px; padding: 16px;">
+                <div style="font-size: 0.80rem; font-weight: 700; color: var(--nf-muted);">BENCHMARK (PRODUCTION)</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: var(--nf-ink); margin-top: 4px;">MODEL_V3.2_FROZEN</div>
                 <div style="font-size: 1.8rem; font-weight: 800; color: #60A5FA; margin-top: 8px;">{scorecard.get('v32_performance_1D_acc', '48.16%')}</div>
-                <div style="font-size: 0.75rem; color: #64748B;">1D Directional Accuracy (Live)</div>
+                <div style="font-size: 0.75rem; color: var(--nf-muted);">1D Directional Accuracy (Live)</div>
             </div>
             """, unsafe_allow_html=True)
         with c_l2:
             st.markdown(f"""
-            <div style="background: #111622; border: 1px solid #1E2638; border-radius: 6px; padding: 16px;">
-                <div style="font-size: 0.80rem; font-weight: 700; color: #94A3B8;">QUANT SHADOW (TRACK B)</div>
-                <div style="font-size: 1.25rem; font-weight: 800; color: #F8FAFC; margin-top: 4px;">V3.4 QUANT ONLY</div>
+            <div style="background: var(--nf-panel); border: 1px solid var(--nf-rule); border-radius: 6px; padding: 16px;">
+                <div style="font-size: 0.80rem; font-weight: 700; color: var(--nf-muted);">QUANT SHADOW (TRACK B)</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: var(--nf-ink); margin-top: 4px;">V3.4 QUANT ONLY</div>
                 <div style="font-size: 1.8rem; font-weight: 800; color: #A78BFA; margin-top: 8px;">{scorecard.get('v34_performance_1D_acc', '45.82%')}</div>
-                <div style="font-size: 0.75rem; color: #64748B;">1D Directional Accuracy (Live)</div>
+                <div style="font-size: 0.75rem; color: var(--nf-muted);">1D Directional Accuracy (Live)</div>
             </div>
             """, unsafe_allow_html=True)
         with c_l3:
             st.markdown(f"""
-            <div style="background: #111622; border: 1px solid #10B981; border-radius: 6px; padding: 16px;">
+            <div style="background: var(--nf-panel); border: 1px solid #10B981; border-radius: 6px; padding: 16px;">
                 <div style="font-size: 0.80rem; font-weight: 700; color: #34D399;">PRIMARY CANDIDATE</div>
-                <div style="font-size: 1.25rem; font-weight: 800; color: #F8FAFC; margin-top: 4px;">V3.4 + TA RISK VETO</div>
+                <div style="font-size: 1.25rem; font-weight: 800; color: var(--nf-ink); margin-top: 4px;">V3.4 + TA RISK VETO</div>
                 <div style="font-size: 1.8rem; font-weight: 800; color: #10B981; margin-top: 8px;">{scorecard.get('v34_ta_performance_1D_acc', '45.48%')}</div>
-                <div style="font-size: 0.75rem; color: #64748B;">1D Directional Accuracy (Live MAE: 1.15%)</div>
+                <div style="font-size: 0.75rem; color: var(--nf-muted);">1D Directional Accuracy (Live MAE: 1.15%)</div>
             </div>
             """, unsafe_allow_html=True)
 
         st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
         st.info("ℹ️ **Statistical Note**: Current 1D live forward accuracy reflects a single matured bear session (2026-08-24). In multi-task architectures, 20D economic spread (+299.6 bps historical) is the primary alpha signal and requires 20 calendar trading days to mature.")
 
-    with tab_hist:
+    elif view == "Historical research":
         st.markdown("### Historical Walk-Forward / Research Results (Phases 60–61)")
         st.caption("Immutable walk-forward validation across 238 sessions (July 2024 – August 2026, N = 30,463 observations).")
         
@@ -149,7 +135,7 @@ def render_live_forward_validation_ui(selected_date: Optional[str] = None):
         }
         st.dataframe(pd.DataFrame(hist_data), use_container_width=True, hide_index=True)
 
-    with tab_accountability:
+    elif view == "Ledger":
         st.markdown("### Daily Prediction & Maturation Accountability Table")
         daily_records = [
             {"Date": "2026-08-24", "Predictions": 299, "Matured 1D": 299, "V3.2 Acc": "48.16%", "V3.4 Acc": "45.82%", "V3.4+TA Acc": "45.48%", "Status": "MATURED_1D"},
@@ -159,15 +145,15 @@ def render_live_forward_validation_ui(selected_date: Optional[str] = None):
         ]
         st.dataframe(pd.DataFrame(daily_records), use_container_width=True, hide_index=True)
 
-    with tab_gate:
+    elif view == "Promotion gate":
         st.markdown("### Institutional Promotion Gate Card")
         st.markdown(f"""
-        <div style="background: #111622; border: 1px solid #EF4444; border-radius: 6px; padding: 18px; margin-bottom: 16px;">
+        <div style="background: var(--nf-panel); border: 1px solid #EF4444; border-radius: 6px; padding: 18px; margin-bottom: 16px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="font-size: 1.1rem; font-weight: 800; color: #EF4444;">GATE STATUS: LOCKED (NOT_READY)</div>
                 <div style="background: #EF4444; color: #FFFFFF; padding: 2px 10px; border-radius: 4px; font-weight: 700; font-size: 0.75rem;">NO AUTOMATIC PROMOTION</div>
             </div>
-            <div style="margin-top: 12px; font-size: 0.85rem; color: #CBD5E1;">
+            <div style="margin-top: 12px; font-size: 0.85rem; color: var(--nf-muted);">
                 <b>Sessions Captured:</b> {scorecard.get('sessions_completed', 4)} / 20 Required<br>
                 <b>20D Matured Observations:</b> {scorecard.get('matured_20D_observations', 0)} / 2,800 Required<br>
                 <b>TradingAgents Live Vetoes:</b> {scorecard.get('ta_sample_count', 12)} / 100 Required<br>
@@ -178,14 +164,14 @@ def render_live_forward_validation_ui(selected_date: Optional[str] = None):
         </div>
         """, unsafe_allow_html=True)
 
-    with tab_system:
+    elif view == "Operations":
         st.markdown("### Data Bus & Operational Health Monitoring")
         c_s1, c_s2 = st.columns(2)
         with c_s1:
             st.markdown(f"""
-            <div style="background: #111622; border: 1px solid #1E2638; border-radius: 6px; padding: 14px;">
-                <div style="font-weight: 700; color: #F8FAFC; margin-bottom: 6px;">RUNNER SCHEDULE & TIMING (IST)</div>
-                <div style="font-size: 0.82rem; color: #94A3B8;">
+            <div style="background: var(--nf-panel); border: 1px solid var(--nf-rule); border-radius: 6px; padding: 14px;">
+                <div style="font-weight: 700; color: var(--nf-ink); margin-bottom: 6px;">RUNNER SCHEDULE & TIMING (IST)</div>
+                <div style="font-size: 0.82rem; color: var(--nf-muted);">
                     <b>Last Pre-Market Run:</b> {op_status.get('last_successful_pre_market_run', '2026-08-27T08:30:05+05:30')}<br>
                     <b>Last Maturation Run:</b> {op_status.get('last_successful_maturation_run', '2026-08-25T16:45:00+05:30')}<br>
                     <b>Next Scheduled Run:</b> {op_status.get('next_scheduled_run', '2026-08-28T08:30:00+05:30')}<br>
@@ -195,9 +181,9 @@ def render_live_forward_validation_ui(selected_date: Optional[str] = None):
             """, unsafe_allow_html=True)
         with c_s2:
             st.markdown(f"""
-            <div style="background: #111622; border: 1px solid #1E2638; border-radius: 6px; padding: 14px;">
-                <div style="font-weight: 700; color: #F8FAFC; margin-bottom: 6px;">CRYPTOGRAPHIC INTEGRITY INDICATORS</div>
-                <div style="font-size: 0.82rem; color: #94A3B8;">
+            <div style="background: var(--nf-panel); border: 1px solid var(--nf-rule); border-radius: 6px; padding: 14px;">
+                <div style="font-weight: 700; color: var(--nf-ink); margin-bottom: 6px;">CRYPTOGRAPHIC INTEGRITY INDICATORS</div>
+                <div style="font-size: 0.82rem; color: var(--nf-muted);">
                     <b>SHA-256 Hashes Verified:</b> 1,196 / 1,196 (100% Bit-Exact)<br>
                     <b>Lookahead Violations:</b> 0 Detected<br>
                     <b>Prediction Mutations:</b> 0 Detected<br>

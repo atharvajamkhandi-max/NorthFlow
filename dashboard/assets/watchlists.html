@@ -1,0 +1,47 @@
+<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}html{color-scheme:dark;--bg:#080808;--panel:#111915;--line:#34443c;--ink:#eef5ee;--dim:#b0beb4;--accent:#a5dabb}
+html.light{color-scheme:light;--bg:#f5f7f2;--panel:white;--line:#c8d5c9;--ink:#162a20;--dim:#506259;--accent:#216845}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+section{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:clamp(12px,2vw,24px);margin-bottom:10px}
+form,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+input,select,button{max-width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{cursor:pointer;color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
+h2{margin:0 0 12px;font-size:18px}.scroll{overflow:auto;max-height:290px}table{width:100%;border-collapse:collapse}td,th{white-space:nowrap;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th,small{color:var(--dim)}#notice{min-height:1.4em;color:var(--accent)}.hit{font-weight:700;color:var(--accent)}
+</style><body><section><div class="row"><label>Watchlist<select id="lists"></select></label><form id="create"><label>New list name<input id="listName" maxlength="50" required></label><button>Create list</button></form></div></section>
+<section><h2>Track a stock</h2><form id="entry"><label>Symbol or company<input id="ticker" list="names" placeholder="Find a stock" required></label><datalist id="names"></datalist><label>Closing price alert<select id="direction"><option value="">Track only</option><option value="above">At or above</option><option value="below">At or below</option></select></label><label>Level (₹)<input id="level" type="number" step="any" min="0.0001" disabled></label><button>Save stock</button></form><p id="notice" role="status"></p><div id="results" class="scroll"></div></section>
+<script>/*STORE*/
+const q=/*QUOTES*/, $=id=>document.getElementById(id);
+document.documentElement.classList.toggle("light",/*MODE*/==="light");
+const fmt=n=>Number.isFinite(n)?n.toLocaleString("en-IN",{maximumFractionDigits:2}):"—";
+let selected="My watchlist";
+function message(s){$("notice").textContent=s}
+function transact(change){try{const lists=readLists();change(lists);writeLists(lists);render()}catch(e){message("Could not save this change. Check browser storage access.")}}
+function render(){
+ const lists=readLists(),active=lists.find(l=>l.name===selected)||lists[0];selected=active.name;
+ $("lists").replaceChildren(...lists.map(l=>new Option(l.name,l.name,false,l===active)));
+ const root=$("results");root.replaceChildren();
+ if(!active.items.length){root.textContent="No stocks yet. Add a symbol above or save one from its chart.";return}
+ const table=document.createElement("table"),head=table.createTHead().insertRow();
+ for(const title of ["Stock","Close ₹","1D %","Delivery %","Relative volume","Alert level","Status",""]){const th=document.createElement("th");th.textContent=title;head.append(th)}
+ for(const item of active.items){
+ const price=q[item.symbol]||{}, has=Number.isFinite(price.close), hit=has&&item.direction&&(item.direction==="above"?price.close>=item.level:price.close<=item.level);
+ const tr=table.insertRow();for(const value of [item.symbol,fmt(price.close),fmt(price.return_1d),fmt(price.delivery_percentage),fmt(price.volume_ratio),item.direction?(item.direction==="above"?"≥ ₹":"≤ ₹")+fmt(item.level):"—",!has?"No session close":hit?"Level met":item.direction?"Watching":"Tracked"]){tr.insertCell().textContent=value}
+ if(hit)tr.cells[6].className="hit";
+ const cell=tr.insertCell();for(const label of ["Edit","Remove"]){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-label",label+" "+item.symbol);b.onclick=()=>{
+ if(label==="Remove"){transact(all=>{const l=all.find(l=>l.name===selected);l.items=l.items.filter(x=>x.symbol!==item.symbol)});return}
+ $("ticker").value=item.symbol;$("direction").value=item.direction||"";updateLevel();$("level").value=item.level||"";$("ticker").focus()};cell.append(b)}}
+ root.append(table)}
+function updateLevel(){$("level").disabled=!$("direction").value;$("level").required=!!$("direction").value}
+$("direction").onchange=updateLevel;
+$("names").replaceChildren(...Object.entries(q).map(([s,p])=>new Option(p.company_name||s,s)));
+$("create").onsubmit=e=>{e.preventDefault();const name=$("listName").value.trim();if(!name)return;transact(all=>{if(!all.some(l=>l.name===name))all.push({name,items:[]});selected=name});$("listName").value=""};
+$("lists").onchange=()=>{selected=$("lists").value;render();message("")};
+$("entry").onsubmit=e=>{e.preventDefault();const symbol=$("ticker").value.trim().toUpperCase();if(!Object.hasOwn(q,symbol)){message("Choose a listed symbol from the suggestions.");return}
+ const direction=$("direction").value,level=direction?Number($("level").value):null;
+ if(direction&&!(Number.isFinite(level)&&level>0)){message("Enter a positive price level.");return}
+ message("Saved "+symbol);transact(all=>{const l=all.find(l=>l.name===selected),i=l.items.findIndex(x=>x.symbol===symbol),item={symbol,direction,level};if(i<0)l.items.push(item);else l.items[i]=item});};
+window.addEventListener("storage",event=>{
+ if(event.key===watchKey){try{render()}catch{message("Could not refresh the saved lists.")}}
+});
+try{render()}catch(e){message("Your browser could not read its saved lists. Enable local storage to use watchlists.")}
+</script></body></html>

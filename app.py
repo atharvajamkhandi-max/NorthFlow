@@ -63,11 +63,11 @@ def main():
     render_northflow_sidebar_header()
 
     from dashboard.components.universe_service import CAP_BANDS
+    page = render_grouped_navigation()
     st.sidebar.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
-                         help="Filter stocks across the terminal using the classification master’s baseline valuation in ₹ crore. Other universe filters apply alongside this range.")
+                         help="Baseline market capitalization in ₹ crore. Applies alongside the classification filters.")
     from dashboard.components.universe_service import render_classification_filters
     render_classification_filters()
-    page = render_grouped_navigation()
     with st.sidebar.expander("Session & universe"):
         selected_date = render_trading_session_calendar(db)
         render_global_hierarchy_selector()
@@ -94,6 +94,9 @@ def main():
             @media(max-width:680px){.st-key-desk_heading {gap:.25rem .8rem!important}.st-key-stock_workspace iframe{height:720px!important}}
         """ + focus_style + "</style>")
         render_signal_desk(selected_date)
+    elif page == "Watchlists":
+        from dashboard.components.watchlists import render_watchlists
+        render_watchlists(selected_date)
     elif page == "🕯️ Chart Terminal":
         from dashboard.chart_terminal import render_chart_terminal
         render_chart_terminal(db, selected_date)

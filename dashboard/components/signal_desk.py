@@ -45,7 +45,8 @@ def chart_bars(symbols, end):
 def template():
     return (ASSETS / "signal_desk.html").read_text(encoding="utf-8").replace(
         "<!-- CHART_ENGINE -->", _load_lwc_script_tag()).replace(
-        "/* DESK_SCRIPT */", (ASSETS / "signal_desk.js").read_text(encoding="utf-8"))
+        "/* DESK_SCRIPT */", (ASSETS / "watch_store.js").read_text(encoding="utf-8") + "\n" +
+        (ASSETS / "signal_desk.js").read_text(encoding="utf-8"))
 
 
 def draw_desk(rows, lists, end, title, inline_heading=True):
