@@ -64,14 +64,20 @@ def main():
 
     from dashboard.components.universe_service import CAP_BANDS
     page = render_grouped_navigation()
-    st.sidebar.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
+    with st.sidebar.expander("Stock filters"):
+        st.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
                          help="Baseline market capitalization in ₹ crore. Applies alongside the classification filters.")
-    from dashboard.components.universe_service import render_classification_filters
-    render_classification_filters()
+        from dashboard.components.universe_service import render_classification_filters
+        render_classification_filters()
     with st.sidebar.expander("Session & universe"):
         selected_date = render_trading_session_calendar(db)
         render_global_hierarchy_selector()
         render_market_universe_selector(selected_date)
+
+    from dashboard.components.theme import get_theme_mode, set_theme_mode
+    light = get_theme_mode() == "light"
+    st.sidebar.button("Carbon mode" if light else "Light mode", key="desk_theme",
+                      on_click=set_theme_mode, args=("dark" if light else "light",))
 
     # Route page
     if page == "Stock desk":

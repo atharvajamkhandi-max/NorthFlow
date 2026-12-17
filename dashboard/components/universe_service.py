@@ -28,17 +28,16 @@ def classification_paths():
 
 def render_classification_filters():
     paths = classification_paths()
-    with st.sidebar.expander("Classification"):
-        for column, label in CLASSIFICATIONS.items():
-            options = sorted(value for value in paths[column].dropna().unique() if value.strip())
-            key = f"class_filter_{column}"
-            previous = st.session_state.get(key, [])
-            valid = [value for value in previous if value in options]
-            if previous != valid:
-                st.session_state[key] = valid
-            selected = st.multiselect(label, options, key=key, placeholder=f"All {label.lower()} groups")
-            if selected:
-                paths = paths[paths[column].isin(selected)]
+    for column, label in CLASSIFICATIONS.items():
+        options = sorted(value for value in paths[column].dropna().unique() if value.strip())
+        key = f"class_filter_{column}"
+        previous = st.session_state.get(key, [])
+        valid = [value for value in previous if value in options]
+        if previous != valid:
+            st.session_state[key] = valid
+        selected = st.multiselect(label, options, key=key, placeholder=f"All {label.lower()} groups")
+        if selected:
+            paths = paths[paths[column].isin(selected)]
 
 # Standard Universe Presets
 UNIVERSE_PRESETS = {

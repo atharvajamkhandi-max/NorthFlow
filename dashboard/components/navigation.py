@@ -36,19 +36,15 @@ def set_page(route):
 def render_grouped_navigation():
     current = st.session_state.setdefault("nav_page", WORKSPACE[0][0])
 
-    def buttons(items):
-        for route, label, icon in items:
-            st.button(label, key=f"nav_{route}", icon=f":material/{icon}:",
-                      type="primary" if current == route else "secondary",
-                      use_container_width=True, on_click=set_page, args=(route,))
+    pages = {route: label for route, label, _ in WORKSPACE}
+    for group, items in GROUPS.items():
+        pages.update({route: f"{group} / {label}" for route, label, _ in items})
+
+    def change_page():
+        set_page(st.session_state["sidebar_destination"])
 
     with st.sidebar:
-        buttons(WORKSPACE)
-        for title, items in GROUPS.items():
-            with st.expander(title, expanded=current in {r for r, _, _ in items}):
-                buttons(items)
-        from dashboard.components.theme import get_theme_mode, set_theme_mode
-        light = get_theme_mode() == "light"
-        st.button("Carbon mode" if light else "Light mode", key="desk_theme",
-                  on_click=set_theme_mode, args=("dark" if light else "light",))
+        st.session_state["sidebar_destination"] = current
+        st.selectbox("Go to page", list(pages), format_func=pages.get,
+                     key="sidebar_destination", on_change=change_page)
     return current
