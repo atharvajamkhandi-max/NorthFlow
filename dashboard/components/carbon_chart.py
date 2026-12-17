@@ -1,15 +1,18 @@
 """Shared plot background and readable axes for both interface themes."""
 import streamlit as st
+from dashboard.components.theme import get_theme_tokens
 
 
 def render_chart(fig, *, container=st, **options):
-    ink = "#d9dfe2"
-    fig.update_layout(paper_bgcolor="#080808", plot_bgcolor="#080808",
+    palette = get_theme_tokens()
+    ink = palette["text_secondary"]
+    surface = palette["card_bg"]
+    fig.update_layout(paper_bgcolor=surface, plot_bgcolor=surface,
                       font_color=ink, legend_font_color=ink, title_font_color=ink,
-                      legend_bgcolor="#080808", hoverlabel_bgcolor="#202020",
+                      legend_bgcolor=surface, hoverlabel_bgcolor=palette["secondary_bg"],
                       hoverlabel_font_color=ink)
-    axes = dict(gridcolor="#252525", zerolinecolor="#444444", tickfont_color=ink,
-                title_font_color=ink, linecolor="#444444")
+    axes = dict(gridcolor=palette["table_border"], zerolinecolor=palette["card_border"], tickfont_color=ink,
+                title_font_color=ink, linecolor=palette["card_border"])
     fig.update_xaxes(**axes)
     fig.update_yaxes(**axes)
     return container.plotly_chart(fig, theme=None, **options)
