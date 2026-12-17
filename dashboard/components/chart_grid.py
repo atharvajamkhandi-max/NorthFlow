@@ -4,6 +4,7 @@ import math
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 
 from database.db import Database
 from dashboard.components.theme import get_theme_tokens
@@ -68,7 +69,7 @@ def chart_grid(rows, end, key):
                         fig.add_hline(y=price, line_color=color, line_dash="dot",
                                       annotation_text=label)
                     st.caption(f"{row.pattern} · Entry ₹{row.buy_zone_min:.2f}–{row.buy_zone_max:.2f} · Target 1 reward/risk {row.rr_ratio:.1f}×")
-                st.plotly_chart(fig, key=f"{key}_bar_{row.symbol}", config={"displayModeBar":False})
+                render_chart(fig, key=f"{key}_bar_{row.symbol}", config={"displayModeBar":False})
             st.button("Open " + row.symbol + " chart", key=f"{key}_open_{row.symbol}",
                       on_click=open_chart, args=(row.symbol,))
 

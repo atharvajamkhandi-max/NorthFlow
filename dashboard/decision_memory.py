@@ -7,6 +7,7 @@ Strictly Read-Only. Never alters model parameters, weights, or database records.
 """
 
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
@@ -354,7 +355,7 @@ def render_decision_memory_ui(db=None, selected_date: Optional[str] = None):
         fig.update_xaxes(showgrid=True, gridcolor="#1E2638")
         fig.update_yaxes(showgrid=True, gridcolor="#1E2638")
 
-        st.plotly_chart(fig, use_container_width=True)
+        render_chart(fig, use_container_width=True)
 
     elif detail == "Model outlook":
         # 4. READ-ONLY CANONICAL PROJECTION / MODEL-IMPLIED OUTLOOK PANEL

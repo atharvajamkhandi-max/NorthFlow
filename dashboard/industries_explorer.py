@@ -4,6 +4,7 @@ Phase 71.1: Sanitized 2-Column Analytical Cards, Theme Switching & Deep Drilldow
 """
 
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 import pandas as pd
 import numpy as np
 import textwrap
@@ -211,7 +212,7 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
             texttemplate="%{label}<br>%{customdata:+.1f}%",hovertemplate="%{label}<br>%{value} stocks · %{customdata:+.2f}%<extra></extra>"))
         fig.update_layout(height=355,margin=dict(l=0,r=0,b=0,t=0),paper_bgcolor=t["card_bg"])
         st.caption("Area shows constituent count. Colour and signed values show the average sector return.")
-        st.plotly_chart(fig,config={"displayModeBar":False})
+        render_chart(fig,config={"displayModeBar":False})
         name = st.selectbox("Inspect a sector",df_filtered.sector)
         if st.button("Open sector",key="directory_map_open"):
             st.session_state["explorer_active_sector"] = name

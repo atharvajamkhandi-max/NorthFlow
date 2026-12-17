@@ -1,6 +1,8 @@
 """Point-in-time technical studies on repository trading-session closes."""
 import pandas as pd
+import plotly.express as px
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 
 from config.settings import DATA_DIR
 from database.db import Database
@@ -78,13 +80,13 @@ def technical_detail(symbol, end, key):
         return
     st.caption(f"NSE closing prices · {len(data):,} observations · {data.index[0]:%d %b %Y} – {data.index[-1]:%d %b %Y}")
     chosen = st.multiselect("Moving averages", PERIODS, default=[9, 21, 50], key=f"{key}_periods")
-    st.line_chart(data[["Close", *[f"EMA {n}" for n in chosen]]].tail(160), height=230)
+    render_chart(px.line(data[["Close", *[f"EMA {n}" for n in chosen]]].tail(160), height=230))
     momentum = st.segmented_control("Momentum study", ["RSI", "MACD"], default="RSI", key=f"{key}_momentum")
     cols = ["MACD", "Signal", "Histogram"] if momentum == "MACD" else ["RSI 14"]
     if data[cols].dropna(how="all").empty:
         st.caption("More closes are needed for this study.")
     else:
-        st.line_chart(data[cols].tail(160), height=160)
+        render_chart(px.line(data[cols].tail(160), height=160))
     last = data.iloc[-1].rename("Value").to_frame()
     st.dataframe(last, column_config={"Value": st.column_config.NumberColumn(format="%.2f")})
     st.caption("EMA uses unadjusted NSE daily closes. Splits and other corporate actions can cause discontinuities. RSI uses Wilder smoothing over 14 changes. MACD uses EMA 12 minus EMA 26, with a 9-period signal. Missing values indicate insufficient observations. Calculations restart after market-wide archive gaps longer than a week.")

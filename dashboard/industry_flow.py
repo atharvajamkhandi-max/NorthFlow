@@ -4,6 +4,7 @@ Phase 71.2: Full Ranking Completeness, Synchronized One-Click Drilldown & Univer
 """
 
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 import pandas as pd
 import numpy as np
 import textwrap
@@ -144,7 +145,7 @@ N ≥ {min_constituents}
         fig.update_layout(height=70+26*len(leaders), margin=dict(t=5,b=10,l=0,r=12),
                           xaxis_title=units[focus], yaxis=dict(automargin=True), showlegend=False,
                           paper_bgcolor=t["card_bg"],plot_bgcolor=t["card_bg"],font_color=t["text_primary"])
-        st.plotly_chart(fig,config={"displayModeBar":False})
+        render_chart(fig,config={"displayModeBar":False})
 
         return
 

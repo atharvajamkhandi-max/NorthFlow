@@ -3,6 +3,7 @@ from config.settings import DATA_DIR
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 
 from dashboard.components.global_state import get_hierarchy_metadata
 from dashboard.components.theme import get_theme_tokens
@@ -42,7 +43,7 @@ def render_market_brief(db, end, ranks, regime, universe):
                               marker_color=t["accent"], hovertemplate="%{x} above EMA 50<br>%{y} groups<extra></extra>"))
         fig.update_layout(height=280, margin=dict(l=0,r=0,t=8,b=0), yaxis_title="Groups",
                           paper_bgcolor=t["card_bg"], plot_bgcolor=t["card_bg"])
-        st.plotly_chart(fig, config={"displayModeBar":False})
+        render_chart(fig, config={"displayModeBar":False})
         return
     if section != "Group leaderboard":
         if not indices:
@@ -68,7 +69,7 @@ def render_market_brief(db, end, ranks, regime, universe):
             fig.update_layout(height=270, margin=dict(l=0,r=0,t=4,b=0), yaxis_rangemode="normal",
                 yaxis_range=[benchmark.close.min()*.995, benchmark.close.max()*1.005],
                 yaxis_side="right", xaxis_nticks=4, paper_bgcolor=t["card_bg"], plot_bgcolor=t["card_bg"])
-            st.plotly_chart(fig, config={"displayModeBar":False})
+            render_chart(fig, config={"displayModeBar":False})
         return
     st.subheader(f"Compare {meta['plural'].lower()}")
     focus = st.segmented_control("Rank groups by", ["Strength", "Breadth", "5D return"], default="Strength") or "Strength"

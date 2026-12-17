@@ -9,6 +9,7 @@ from __future__ import annotations
 import textwrap
 import pandas as pd
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 
 from database.db import Database
 from dashboard.components.topbar import render_topbar
@@ -193,7 +194,7 @@ def render_chart_terminal(db: Database, selected_date: str):
                                  line=dict(color=palette["accent"]),hovertemplate="%{x}<br>%{y:.1f}% delivered<extra></extra>"))
         fig.update_layout(height=295,margin=dict(l=8,r=12,b=10,t=10),yaxis=dict(range=[0,100],ticksuffix="%"),
                           paper_bgcolor=palette["card_bg"],plot_bgcolor=palette["card_bg"],font_color=palette["text_secondary"])
-        st.plotly_chart(fig,config={"displayModeBar":False})
+        render_chart(fig,config={"displayModeBar":False})
         return
 
     if not df_recent.empty:

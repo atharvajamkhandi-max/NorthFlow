@@ -156,7 +156,7 @@
     if(!last){box.append(text("p","No price bars through this session.","empty"));return;}
     const lw=LightweightCharts;
     chart=lw.createChart(box,{width:box.clientWidth,height:box.clientHeight,
-      layout:{background:{type:"solid",color:css("panel")},textColor:css("soft"),attributionLogo:false,fontSize:10},
+      layout:{background:{type:"solid",color:"#080808"},textColor:"#d9dfe2",attributionLogo:false,fontSize:10},
       grid:{vertLines:{color:css("inset")},horzLines:{color:css("inset")}},
       crosshair:{mode:lw.CrosshairMode.Normal},rightPriceScale:{borderColor:css("rule")},
       timeScale:{borderColor:css("rule"),rightOffset:3,minBarSpacing:.3}});

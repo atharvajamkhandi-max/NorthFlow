@@ -2,6 +2,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 
 from database.db import Database
 from dashboard.components.global_state import get_hierarchy_metadata
@@ -80,5 +81,5 @@ def render_rotation_map(db, selected_date):
     fig.update_layout(height=445,margin=dict(l=5,r=8,t=10,b=5),legend=dict(orientation="h",y=-.2),
         xaxis_title="20-session relative strength (%)",yaxis_title="5-session relative strength (%)",
         paper_bgcolor=t["card_bg"],plot_bgcolor=t["card_bg"],font_color=t["text_primary"])
-    chart_col.plotly_chart(fig,config={"displaylogo":False})
+    render_chart(fig,container=chart_col,config={"displaylogo":False})
     chart_col.caption("Trail follows recorded sessions. The diamond marks the selected date.")

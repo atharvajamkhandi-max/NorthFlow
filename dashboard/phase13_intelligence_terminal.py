@@ -6,7 +6,9 @@ Enforces Frozen Model Specification: MODEL_V3.2_FROZEN.
 """
 
 import os
+import plotly.express as px
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 import pandas as pd
 import numpy as np
 import textwrap
@@ -172,7 +174,7 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
             hl_name = None if selected_wheel_item.startswith("🌟") else selected_wheel_item
 
             fig_rot = plot_industry_rotation_trail(df_agg, label_col="entity_name", highlight_name=hl_name)
-            st.plotly_chart(fig_rot, use_container_width=True, config={'displayModeBar': False})
+            render_chart(fig_rot, use_container_width=True, config={'displayModeBar': False})
 
         # Plain English 4-Phase How-To-Read Guide
         st.markdown(textwrap.dedent("""<div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 16px; margin-top: 6px;">
@@ -221,7 +223,7 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
 """), unsafe_allow_html=True)
             
             fig_matrix = plot_industry_landscape_matrix(df_agg, horizon="20D", label_col="entity_name")
-            st.plotly_chart(fig_matrix, use_container_width=True, config={'displayModeBar': False})
+            render_chart(fig_matrix, use_container_width=True, config={'displayModeBar': False})
             st.markdown("</div>", unsafe_allow_html=True)
 
         with col_opp:
@@ -259,8 +261,8 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
         st.caption("Number of eligible groups in each ten-point model score band.")
         bands=pd.cut(df_agg.current_strength,bins=list(range(0,101,10)),include_lowest=True)
         counts=bands.value_counts(sort=False)
-        st.bar_chart(pd.DataFrame({"Score band":[f"{n}–{n+10}" for n in range(0,100,10)],"Groups":counts.to_numpy()}),
-                     x="Score band",y="Groups",sort=False)
+        render_chart(px.bar(pd.DataFrame({"Score band":[f"{n}–{n+10}" for n in range(0,100,10)],"Groups":counts.to_numpy()}),
+                     x="Score band",y="Groups"))
     elif view == "Constituent stocks":
         # 1-CLICK CONSTITUENT STOCKS DRILLDOWN
         st.markdown(textwrap.dedent(f"""<div class="flow-card">

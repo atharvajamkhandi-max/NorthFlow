@@ -11,6 +11,7 @@ Benchmark: NIFTY SMALLCAP 250 (Explicitly labeled)
 """
 
 import streamlit as st
+from dashboard.components.carbon_chart import render_chart
 import pandas as pd
 from database.db import Database
 from dashboard.components.topbar import render_topbar
@@ -259,15 +260,15 @@ def render_industry_detail(db: Database, selected_date: str):
     with ch_col1:
         st.markdown("**Money Flow Score & Breadth**")
         fig_score = create_industry_history_chart(df_hist, selected_ind)
-        st.plotly_chart(fig_score, use_container_width=True)
+        render_chart(fig_score, use_container_width=True)
     with ch_col2:
         st.markdown("**RS vs NIFTY Smallcap 250**")
         fig_rs = create_relative_strength_chart(df_hist, selected_ind)
-        st.plotly_chart(fig_rs, use_container_width=True)
+        render_chart(fig_rs, use_container_width=True)
     with ch_col3:
         st.markdown("**Volume Participation (vs 20D)**")
         fig_vol = create_volume_participation_chart(df_hist, selected_ind)
-        st.plotly_chart(fig_vol, use_container_width=True)
+        render_chart(fig_vol, use_container_width=True)
 
     # --- CONSTITUENTS & LEADERSHIP SECTION ---
     st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)

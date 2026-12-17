@@ -323,10 +323,10 @@ def render_tv_candlestick_chart(
     mode = get_theme_mode()
     is_dark = mode == "dark"
 
-    bg_color = "#05080F" if is_dark else "#FFFFFF"
-    grid_color = "rgba(148, 163, 184, 0.08)" if is_dark else "rgba(15, 23, 42, 0.06)"
+    bg_color = "#080808"
+    grid_color = "#252525"
     border_color = t["card_border"]
-    text_color = t["text_secondary"]
+    text_color = "#d9dfe2"
     up_color = "#10B981" if is_dark else "#059669"
     down_color = "#EF4444" if is_dark else "#DC2626"
 
