@@ -1,4 +1,5 @@
 """Market overview linking the selected classification directly to stock charts."""
+from config.settings import DATA_DIR
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -18,13 +19,16 @@ def render_market_brief(db, end, ranks, regime, universe):
     with db.get_connection() as conn:
         indices = pd.read_sql_query("SELECT DISTINCT index_name FROM market_benchmark WHERE date<=? ORDER BY index_name",
                                     conn, params=[end]).index_name.tolist()
+    archive = pd.read_csv(DATA_DIR / "overview_indices.csv")
+    archive = archive[archive.date <= end]
+    indices = sorted(set(indices).union(archive.index_name))
     qualified = ranks[ranks.constituent_count >= 5]
     leaders = qualified[qualified.final_action.isin(["BUY","STRONG BUY"])]
     cards = st.columns(3)
     cards[0].metric("Market regime", str(regime).replace("_"," ").title(),border=True)
     cards[1].metric("Buy-rated groups", f"{len(leaders)} / {len(qualified)}",border=True)
     cards[2].metric("Eligible stocks", f"{universe['eligible_count']:,}",border=True)
-    section = st.segmented_control("Market brief view", ["Benchmark", "Participation", "Group leaderboard"],default="Benchmark")
+    section = st.segmented_control("Market brief view", ["Benchmark", "Participation", "Group leaderboard"],default="Benchmark", label_visibility="collapsed")
     if section == "Participation":
         st.subheader("How widely are stocks participating?")
         st.caption("Each group has at least five constituents. The bars count groups by the share of their stocks trading above EMA 50.")
@@ -50,6 +54,8 @@ def render_market_brief(db, end, ranks, regime, universe):
             with db.get_connection() as conn:
                 benchmark = pd.read_sql_query("SELECT date, close FROM market_benchmark WHERE index_name=? AND date<=? AND close>0 ORDER BY date DESC LIMIT ?",
                                               conn,params=[index,end,window]).sort_values("date")
+            if index in set(archive.index_name):
+                benchmark = archive.loc[archive.index_name == index].sort_values("date").tail(window)
             if benchmark.empty:
                 st.info("No positive closes in this window.")
                 return

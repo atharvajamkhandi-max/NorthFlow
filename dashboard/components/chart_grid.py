@@ -75,7 +75,7 @@ def chart_grid(rows, end, key):
 
 def show_gallery(rows, end, key):
     mode = st.segmented_control("Stock display", ["Stock desk", "Chart grid", "Table"], default="Stock desk",
-                                key=f"{key}_display", selection_mode="single")
+                                key=f"{key}_display", selection_mode="single", label_visibility="collapsed")
     if mode == "Stock desk" or mode is None:
         from dashboard.components.signal_desk import inline_results
         inline_results(rows, end, key)

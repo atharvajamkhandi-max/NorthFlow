@@ -70,9 +70,12 @@ def inline_results(rows, end, key):
         st.info("No stocks match these filters.")
         return
     pages = (len(rows) + DESK_SIZE - 1) // DESK_SIZE
-    page = st.number_input("Results page", 1, pages, key=f"{key}_desk_page") if pages > 1 else 1
+    chart = st.container()
+    navigation = st.container()
+    page = navigation.number_input("Results page", 1, pages, key=f"{key}_desk_page", width=160) if pages > 1 else 1
     batch = rows.iloc[(page-1)*DESK_SIZE:page*DESK_SIZE]
-    draw_desk(batch, {"Results": batch.symbol.tolist()}, end, "Screen results")
+    with chart:
+        draw_desk(batch, {"Results": batch.symbol.tolist()}, end, "Screen results", inline_heading=False)
 
 
 def render_signal_desk(end):

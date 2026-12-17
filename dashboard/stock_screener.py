@@ -24,7 +24,8 @@ def render_stock_screener(db: Database, selected_date: str):
     from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
-    mode = st.segmented_control("Screener workspace", ["Model screen", "Historical EMA scan"], default="Model screen")
+    toolbar = st.container(horizontal=True, vertical_alignment="bottom")
+    mode = toolbar.segmented_control("Screener workspace", ["Model screen", "Historical EMA scan"], default="Model screen", label_visibility="collapsed")
     if mode == "Historical EMA scan":
         from dashboard.components.archive_scan import render_archive_scan
         render_archive_scan(selected_date, u_ctx)
@@ -49,10 +50,11 @@ def render_stock_screener(db: Database, selected_date: str):
                                 scr_min_score=0.0, scr_search="", scr_act_sel="All Actions",
                                 scr_trend_sel="All Trends", scr_ema_rule="Any", scr_min_volume=0.0,
                                 scr_quick_scan="All matches")
-    search_sym = st.text_input("Find a stock", placeholder="Symbol or company name", key="scr_search")
-    quick = st.segmented_control("Quick scan", ["All matches", "Volume expansion", "Trend leaders", "Fresh breakouts"],
+    search_sym = toolbar.text_input("Find a stock", placeholder="Symbol or company name", key="scr_search", label_visibility="collapsed", width=225)
+    controls = toolbar.popover("Filters & sort")
+    quick = controls.segmented_control("Quick scan", ["All matches", "Volume expansion", "Trend leaders", "Fresh breakouts"],
                                  default="All matches",key="scr_quick_scan")
-    controls = st.expander("Refine classification, score and technical filters", expanded=bool(request))
+
     with controls:
         # Filter Controls Bar (Row 1)
         f_c1, f_c2, f_c3 = st.columns([1.5, 1.5, 1.5])
@@ -126,7 +128,7 @@ def render_stock_screener(db: Database, selected_date: str):
 
     order = {"Model score": "stock_strength_score", "Relative volume": "volume_ratio",
              "20D relative strength": "rs_20d", "1D gain": "return_1d", "1D decline": "return_1d"}
-    sort_by = st.selectbox("Rank matches by", list(order), key="scr_rank_by")
+    sort_by = controls.selectbox("Rank matches by", list(order), key="scr_rank_by")
     filtered_df = filtered_df.sort_values([order[sort_by], "symbol"],
                                          ascending=[sort_by == "1D decline", True]).reset_index(drop=True)
     filtered_df['Rank'] = np.arange(1, len(filtered_df) + 1)
@@ -183,7 +185,7 @@ def render_stock_screener(db: Database, selected_date: str):
     df_disp = filtered_df[[c for c in disp_cols if c in filtered_df.columns]].rename(columns=rename_map)
 
     symbols = df_disp["Symbol"].drop_duplicates().tolist()
-    with st.expander("Compare or export matches"):
+    with toolbar.popover("Compare / export"):
         shortlist = st.multiselect("Chart shortlist", symbols, key="scr_shortlist")
         review, export = st.columns(2)
         if review.button("Review shortlist", disabled=not shortlist):

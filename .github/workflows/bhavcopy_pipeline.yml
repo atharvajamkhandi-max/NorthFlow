@@ -127,6 +127,10 @@ jobs:
               raise RuntimeError(f'DB too large ({size_mb:.1f} MB) — cannot push to GitHub!')
           PYEOF
 
+      - name: Refresh overview indices
+        continue-on-error: true
+        run: python scripts/update_overview_indices.py
+
       # ── 7. Run data integrity tests ───────────────────────────────────────
       - name: Run Integrity Tests on Updated Dataset
         if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
@@ -139,7 +143,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/market_flow.db data/archived_closes.parquet data/chart_history/
+          git add data/overview_indices.csv data/market_flow.db data/archived_closes.parquet data/chart_history/
           if git diff --staged --quiet; then
             echo "ℹ️  No database changes to commit (pipeline was idempotent / no new data)."
           else
