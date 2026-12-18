@@ -1,0 +1,69 @@
+"""Daily close-based swing research using only bars through the selected session."""
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+from dashboard.components.technical_history import prices, continuous_window
+from dashboard.components.chart_grid import show_gallery
+
+
+@st.cache_data(max_entries=12, ttl=300, show_spinner=False)
+def scan(end):
+    bars = continuous_window(prices(), end).tail(201)
+    if len(bars) < 120 or bars.index[-1] != pd.Timestamp(end):
+        return pd.DataFrame()
+    bars = bars.loc[:, bars.tail(120).notna().all()]
+    if bars.empty:
+        return pd.DataFrame()
+    # Use a common uninterrupted warmup across all eligible symbols.
+    bars = bars.tail(120)
+    change = bars.diff()
+    gain = change.clip(lower=0)
+    loss = -change.clip(upper=0)
+    def wilder(moves):
+        seeded = moves.iloc[14:].copy()
+        seeded.iloc[0] = moves.iloc[1:15].mean()
+        return seeded.ewm(alpha=1/14, adjust=False).mean()
+    up, down = wilder(gain), wilder(loss)
+    rsi = 100 * up / (up + down).replace(0, np.nan)
+    close = bars.iloc[-1]
+    ema = bars.ewm(span=50, adjust=False).mean()
+    trend = (close > ema.iloc[-1]) & (ema.iloc[-1] > ema.iloc[-11])
+    support = rsi.iloc[-6:-1].min()
+    reclaim = (close > bars.iloc[-3:-1].max()) & (rsi.iloc[-1] > rsi.iloc[-2])
+    bounce = trend & support.between(38,45) & rsi.iloc[-1].between(45,80) & reclaim
+    base = bars.iloc[-21:-1]
+    breakout = trend & (bars.iloc[-21] > bars.iloc[-61]*1.10) & (base.max()/base.min() <= 1.15) & (close > base.max())
+    # Last two confirmed close troughs, each flanked by two higher closes.
+    pivots = bars.eq(bars.rolling(5,center=True).min()) & bars.lt(bars.shift(1)) & bars.lt(bars.shift(-1))
+    divergence = pd.Series(False,index=close.index)
+    for sym in close.index[trend & reclaim]:
+        dates = pivots.index[-35:][pivots[sym].iloc[-35:]]
+        if len(dates) >= 2 and dates[-1] >= bars.index[-8]:
+            a,b = dates[-2:]
+            divergence[sym] = bars.at[b,sym] > bars.at[a,sym] and 38 <= rsi.at[b,sym] < rsi.at[a,sym] and rsi.at[b,sym] <= 45
+    result = pd.DataFrame({"RSI floor reclaim":bounce,"Hidden divergence":divergence,
+                           "Stage two breakout":breakout,"RSI 14":rsi.iloc[-1],"Recent RSI low":support})
+    return result.loc[bounce | divergence | breakout].rename_axis("symbol").reset_index()
+
+
+def render_swing(rows, end):
+    st.caption("Daily watches for hourly review. RSI uses closing prices. Sector participation adds context.")
+    with st.expander("How stocks qualify"):
+        st.write("All setups require price above a rising 50-day EMA. Floor reclaim looks for RSI 38–45 in the previous five sessions, then rising RSI at 45–80 and a close above the previous two closes. Hidden divergence compares two confirmed closing lows within 35 sessions: price makes a higher low while RSI makes a lower low near 40, followed by a price reclaim. Stage two breakout looks for a prior 10% advance and a close above a 20-session base no wider than 15%.")
+    signals = scan(end)
+    if signals.empty:
+        st.info("No qualifying setups with sufficient daily history.")
+        return
+    matches = rows.merge(signals,on="symbol")
+    if matches.empty:
+        st.info("No qualifying setups in the selected universe.")
+        return
+    breadth = rows.groupby("macro_sector").above_50ema.mean().mul(100)
+    matches["Sector above EMA 50 (%)"] = matches.macro_sector.map(breadth)
+    matches["Setup"] = matches.apply(lambda r: " + ".join(k for k in ["RSI floor reclaim","Hidden divergence","Stage two breakout"] if r[k]),axis=1)
+    matches = matches.sort_values(["Sector above EMA 50 (%)","rs_20d"],ascending=False)
+    st.caption(f"{len(matches)} daily candidates · Sector participation measured within the selected universe")
+    st.dataframe(matches[["symbol","Setup","RSI 14","Recent RSI low","macro_sector","Sector above EMA 50 (%)"]].round(1),hide_index=True)
+    if not show_gallery(matches,end,"swing_momentum"):
+        st.dataframe(matches[["symbol","company_name","close_price","rs_20d","volume_ratio"]],hide_index=True)

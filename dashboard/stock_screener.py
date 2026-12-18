@@ -25,7 +25,7 @@ def render_stock_screener(db: Database, selected_date: str):
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
     toolbar = st.container(horizontal=True, vertical_alignment="bottom")
-    mode = toolbar.segmented_control("Screener workspace", ["Model screen", "Historical EMA scan"], default="Model screen", label_visibility="collapsed")
+    mode = toolbar.segmented_control("Screener workspace", ["Model screen", "Swing momentum", "Historical EMA scan"], default="Model screen", label_visibility="collapsed")
     if mode == "Historical EMA scan":
         from dashboard.components.archive_scan import render_archive_scan
         render_archive_scan(selected_date, u_ctx)
@@ -40,6 +40,11 @@ def render_stock_screener(db: Database, selected_date: str):
 
     if df_stocks.empty or u_ctx["eligible_count"] == 0:
         st.warning(f"No eligible equities found in the active market universe ({u_ctx['chip_label']}) for session {selected_date}.")
+        return
+
+    if mode == "Swing momentum":
+        from dashboard.components.swing_momentum import render_swing
+        render_swing(df_stocks, selected_date)
         return
 
     request = st.session_state.pop("screener_group", None)
