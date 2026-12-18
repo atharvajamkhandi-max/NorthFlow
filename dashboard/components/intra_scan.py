@@ -66,7 +66,7 @@ def render_intra(end, universe):
     timeframe = st.segmented_control("Bar length", ["15 minutes", "1 hour"], default="15 minutes") or "15 minutes"
     st.caption("Hidden bullish divergence · Wilder RSI 9 · compares closes at confirmed RSI troughs.")
     setup = st.selectbox("Intraday setup", ["Hidden divergence","RSI at support"])
-    threshold = st.slider("Maximum RSI at support",5,60,15) if setup=="RSI at support" else 15
+    threshold = st.slider("Maximum RSI at support",5,60,40) if setup=="RSI at support" else 40
     if setup=="RSI at support":
         st.caption("Checks the latest two bars for a momentum pullback closing inside an unfilled bullish three-candle gap or within 0.5% of a completed 1h or 3h EMA 9. CSV gaps require high and low columns.")
     source = st.radio("Bar source", ["Archived examples","Recent NSE symbols","Upload CSV"], horizontal=True)
