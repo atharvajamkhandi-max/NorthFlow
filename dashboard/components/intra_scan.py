@@ -64,17 +64,23 @@ def support_test(bars, threshold):
 
 def render_intra(end, universe):
     timeframe = st.segmented_control("Bar length", ["15 minutes", "1 hour"], default="15 minutes") or "15 minutes"
-    st.caption("Hidden bullish divergence · Wilder RSI 9 · compares closes at confirmed RSI troughs.")
-    setup = st.selectbox("Intraday setup", ["Hidden divergence","RSI at support"])
+    st.caption("Wilder RSI 9 on completed bars.")
+    setup = st.selectbox("Intraday setup", ["RSI 40–45 after buying","Hidden divergence","RSI at support"])
     threshold = st.slider("Maximum RSI at support",5,60,40) if setup=="RSI at support" else 40
     if setup=="RSI at support":
         st.caption("Checks the latest two bars for a momentum pullback closing inside an unfilled bullish three-candle gap or within 0.5% of a completed 1h or 3h EMA 9. CSV gaps require high and low columns.")
+    if setup=="RSI 40–45 after buying":
+        st.caption("Fresh arrival: the previous RSI was above 45 and the latest is 40–45. Buying proxy: in the prior 20 bars RSI reached 70+, held at or above 40 for at least 16 bars, and price advanced from the start of that window to the RSI peak.")
     source = st.radio("Bar source", ["Archived examples","Recent NSE symbols","Upload CSV"], horizontal=True)
     if source == "Archived examples":
         file = DATA_DIR / "intra_examples.csv"
         st.caption("Aurionpro, Hubtown, Parag Milk and Quick Heal · archived Yahoo Finance bars · select a session within the archive.")
     elif source == "Recent NSE symbols":
-        symbols = st.multiselect("Stocks to scan", sorted(universe["eligible_symbols"]), max_selections=12)
+        from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
+        ranked = get_canonical_stock_quant_score(end)
+        pool = sorted(universe["eligible_symbols"])
+        defaults = ranked.loc[ranked.symbol.isin(pool) & ranked.return_1d.gt(0)].nlargest(12,"volume_ratio").symbol.drop_duplicates().tolist() if not ranked.empty else []
+        symbols = st.multiselect("Stocks to scan", pool, default=defaults, max_selections=12, help="Prefilled with up to 12 advancing stocks ranked by relative volume for the selected session.")
         frames = []
         for symbol in symbols:
             try:
@@ -121,6 +127,13 @@ def render_intra(end, universe):
             hit = support_test(bars, threshold)
             if hit:
                 found.append({"Symbol":symbol,"Bar end":bars.index[-1],"Support":hit[0],"Status":hit[1],"Tested at":hit[2],"RSI 9":rsi.close.iloc[-1]})
+        elif setup=="RSI 40–45 after buying":
+            prior = rsi.close.iloc[-21:-1]
+            current = rsi.close.iloc[-1]
+            if (40 <= current <= 45 and prior.iloc[-1] > 45 and prior.max() >= 70
+                    and prior.ge(40).sum() >= 16 and bars.close.at[prior.idxmax()] > bars.close.at[prior.index[0]]):
+                found.append({"Symbol": symbol, "Bar end": bars.index[-1], "Close": bars.close.iloc[-1],
+                              "RSI 9": current, "Previous RSI": prior.iloc[-1], "Prior peak RSI": prior.max()})
         elif hidden(bars[["close"]],rsi).iloc[0]:
             found.append({"Symbol":symbol,"Bar end":bars.index[-1],"Close":bars.close.iloc[-1],"RSI 9":rsi.close.iloc[-1]})
     st.caption(f"{eligible} symbols with sufficient bars on the selected date · {len(found)} matches")
