@@ -8,9 +8,13 @@ from dashboard.components.chart_grid import show_gallery
 
 
 @st.cache_data(max_entries=12, ttl=300, show_spinner=False)
-def scan(end):
-    bars = continuous_window(prices(), end).tail(201)
-    if len(bars) < 120 or bars.index[-1] != pd.Timestamp(end):
+def scan(end, timeframe="Daily"):
+    bars = continuous_window(prices(), end)
+    if bars.empty or bars.index[-1] != pd.Timestamp(end):
+        return pd.DataFrame()
+    if timeframe == "Weekly":
+        bars = bars.resample("W-FRI").last().loc[:end]
+    if len(bars) < 120:
         return pd.DataFrame()
     bars = bars.loc[:, bars.tail(120).notna().all()]
     if bars.empty:
@@ -67,15 +71,16 @@ def classify(bars):
 
 
 def render_swing(rows, end):
-    st.caption("Daily watches for hourly review. RSI uses closing prices. Sector participation adds context.")
+    timeframe = st.radio("Swing timeframe", ["Daily","Weekly"], horizontal=True)
+    st.caption("RSI 14 on closes. Weekly uses Friday-ending weeks through the selected date. Sector heat uses the selected daily session.")
     with st.expander("How stocks qualify"):
-        st.write("All setups require price above a rising 50-day EMA. Floor reclaim looks for RSI 38–45 in the previous five sessions, then rising RSI at 45–80 and a close above the previous two closes. Hidden divergence compares closes at two confirmed RSI troughs within 35 sessions: the second close is higher and its RSI is lower, at any RSI level, followed by a price reclaim. Stage two breakout looks for a prior 10% advance and a close above a 20-session base no wider than 15%.")
-    group = st.selectbox("Daily setup", ["All daily setups", *SETUPS])
-    signals = scan(end)
+        st.write("All setups require price above a rising 50-bar EMA. Floor reclaim looks for RSI 38–45 in the previous five bars, then rising RSI at 45–80 and a close above the previous two closes. Hidden divergence compares closes at two confirmed RSI troughs within 35 bars: the second close is higher and its RSI is lower, at any RSI level, followed by a price reclaim. Stage two breakout looks for a prior 10% advance and a close above a 20-bar base no wider than 15%.")
+    group = st.selectbox(f"{timeframe} setup", ["All setups", *SETUPS])
+    signals = scan(end, timeframe)
     if group in SETUPS and not signals.empty:
         signals = signals[signals[group]]
     if signals.empty:
-        st.info("No qualifying setups with sufficient daily history.")
+        st.info("No qualifying setups with sufficient price history.")
         return
     matches = rows.merge(signals,on="symbol")
     if matches.empty:
@@ -96,7 +101,7 @@ def render_swing(rows, end):
     matches["Sector above EMA 50 (%)"] = matches.macro_sector.map(breadth)
     matches["Setup"] = matches.apply(lambda r: " + ".join(k for k in SETUPS if r[k]),axis=1)
     matches = matches.sort_values(["Active peers","Sector above EMA 50 (%)","rs_20d"],ascending=False)
-    st.caption(f"{len(matches)} daily candidates · Sector participation measured within the selected universe")
+    st.caption(f"{len(matches)} {timeframe.lower()} candidates · Sector participation measured within the selected universe")
     st.dataframe(matches[["symbol","Setup","Sector heat","Volume leaders","Entry to review","RSI 14","Recent RSI low","macro_sector","Sector above EMA 50 (%)"]].round(1),hide_index=True)
     if not show_gallery(matches,end,"swing_momentum"):
         st.dataframe(matches[["symbol","company_name","close_price","rs_20d","volume_ratio"]],hide_index=True)
