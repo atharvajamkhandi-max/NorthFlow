@@ -25,7 +25,11 @@ def render_stock_screener(db: Database, selected_date: str):
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
     toolbar = st.container(horizontal=True, vertical_alignment="bottom")
-    mode = toolbar.segmented_control("Screener workspace", ["Model screen", "Swing momentum", "Historical EMA scan"], default="Model screen", label_visibility="collapsed")
+    mode = toolbar.segmented_control("Screener workspace", ["Model screen", "Swing momentum", "INTRA", "Historical EMA scan"], default="Model screen", label_visibility="collapsed")
+    if mode == "INTRA":
+        from dashboard.components.intra_scan import render_intra
+        render_intra(selected_date, u_ctx)
+        return
     if mode == "Historical EMA scan":
         from dashboard.components.archive_scan import render_archive_scan
         render_archive_scan(selected_date, u_ctx)
