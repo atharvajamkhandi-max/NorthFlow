@@ -13,12 +13,12 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def fetch_quotes(instrument_keys):
+def fetch_quotes(instrument_keys, *, access_token=None):
     """Return the latest snapshot for every requested key, or fail explicitly."""
     keys = list(dict.fromkeys(instrument_keys))
     if not 1 <= len(keys) <= 500 or any(not k or "," in k for k in keys):
         raise ValueError("Supply 1 to 500 distinct Upstox instrument keys.")
-    token = os.getenv("UPSTOX_ANALYTICS_TOKEN", "").strip()
+    token = (os.getenv("UPSTOX_ANALYTICS_TOKEN", "") if access_token is None else access_token).strip()
     if not token:
         raise RuntimeError("Set UPSTOX_ANALYTICS_TOKEN in the server environment.")
     query = urlencode({"instrument_key": ",".join(keys)})
@@ -54,4 +54,3 @@ if __name__ == "__main__":
         print(json.dumps(fetch_quotes(parser.parse_args().instrument_keys), indent=2))
     except (ValueError, RuntimeError) as exc:
         parser.exit(1, f"{exc}\n")
-

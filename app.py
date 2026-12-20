@@ -100,6 +100,9 @@ def main():
             @media(max-width:680px){.st-key-desk_heading {gap:.25rem .8rem!important}.st-key-stock_workspace iframe{height:720px!important}}
         """ + focus_style + "</style>")
         render_signal_desk(selected_date)
+    elif page == "Private quotes":
+        from dashboard.private_quotes import render_private_quotes
+        render_private_quotes()
     elif page == "Watchlists":
         from dashboard.components.watchlists import render_watchlists
         render_watchlists(selected_date)
