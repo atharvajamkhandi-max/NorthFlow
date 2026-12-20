@@ -53,3 +53,33 @@
  .st-key-rankings [data-testid=stColumn]:first-child{min-width:0!important;flex:1!important}
  .st-key-rankings [data-testid=stColumn]:last-child{min-width:72px!important;flex:0 0 72px!important}
 }
+.stApp [data-testid=stTextInputRootElement],
+.stApp [data-testid=stSelectbox] div:has(>input),
+.stApp [data-testid=stButtonGroup] button,
+.stApp [data-testid=stDownloadButton] button,
+.stApp [data-testid=stPopover] button,
+.stApp [data-testid=stExpander] summary,
+.stApp [data-testid=stSegmentedControl] button {
+ background:var(--nf-panel)!important;color:var(--nf-ink)!important;border-color:var(--nf-rule)!important;
+}
+.stApp :is([data-testid=stSelectbox],[data-testid=stTextInput],[data-testid=stPopover],[data-testid=stExpander],[data-testid=stDownloadButton],[data-testid=stButtonGroup],[data-testid=stSegmentedControl]) :is(input,button,summary,p,svg,[role=combobox]){color:var(--nf-ink)!important}
+.stApp input::placeholder{color:var(--nf-muted)!important}
+.stApp [data-testid=stWidgetLabel] p{color:var(--nf-muted)!important}
+.stApp [role=radiogroup] button,.stApp button[role=radio]{background:var(--nf-panel)!important;color:var(--nf-ink)!important;border-color:var(--nf-rule)!important}
+.stApp button[role=radio][aria-checked=true]{background:var(--nf-inset)!important;box-shadow:inset 0 -2px var(--nf-accent)}
+.stApp [data-testid=stMain] .stMainBlockContainer.block-container:has(.nf-heading){padding-top:4rem!important}
+.stApp [data-testid=stSidebar] [data-testid=stSidebarUserContent]{padding-top:1rem!important;padding-inline:12px!important}
+.stApp [data-testid=stSidebar] [data-testid=stSidebarHeader]{height:34px;min-height:34px}
+.stApp .breadth{font-size:11px;gap:5px}
+.stApp .breadth>div{padding:6px 8px}
+.stApp .breadth b{font-size:14px}
+.stApp .desk-widgets{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.stApp .desk-widgets>div{height:98px;min-height:0;overflow:auto;padding:8px 12px;font-size:12px}
+.stApp .desk-widgets>div:last-child{display:grid;gap:2px}
+.stApp .desk-widgets>div:last-child span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stApp .desk-widgets>div:first-child{justify-content:center}
+.stApp .st-key-directory_actions button{padding:4px 7px!important;min-height:30px!important}
+.stApp .st-key-directory_actions button p{font-size:11px!important}
+.stApp .st-key-directory_actions [data-testid=stHorizontalBlock]{gap:5px!important}
+@media(min-width:860px){.stApp section[data-testid=stSidebar][aria-expanded=true]{width:225px!important;min-width:225px!important;max-width:225px!important}}
+@media(max-width:760px){.stApp .desk-widgets{grid-template-columns:1fr}.stApp .desk-widgets>div{height:auto}}

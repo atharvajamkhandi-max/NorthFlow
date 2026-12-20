@@ -27,11 +27,14 @@ def spark(values):
     if len(values) < 2:
         return "Waiting for a second session"
     span = max(max(values) - min(values), 1)
-    points = " ".join(f"{i*300/(len(values)-1):.2f},{44-38*(v-min(values))/span:.2f}"
-                      for i,v in enumerate(values))
-    return f"""<svg viewBox="0 0 300 50" width="100%" height="50" preserveAspectRatio="none">
-    <polygon points="0,50 {points} 300,50" fill="currentColor" opacity=".13"/>
-    <polyline points="{points}" stroke="currentColor" stroke-width="2" fill="none"/></svg>"""
+    points = [((i * 100 / (len(values) - 1)), 90 - 80 * (v - min(values)) / span)
+              for i, v in enumerate(values)]
+    edge = ", ".join(f"{x:.2f}% {y:.2f}%" for x, y in points)
+    outline = ", ".join(f"{x:.2f}% {y+4:.2f}%" for x,y in reversed(points))
+    return f"""<div style="position:relative;height:52px;margin-top:5px">
+      <div style="position:absolute;inset:0;background:linear-gradient(currentColor,transparent);opacity:.3;clip-path:polygon({edge},100% 100%,0 100%)"></div>
+      <div style="position:absolute;inset:0;background:currentColor;clip-path:polygon({edge},{outline})"></div>
+      </div>"""
 
 
 def render_widgets(frame, raw, day):

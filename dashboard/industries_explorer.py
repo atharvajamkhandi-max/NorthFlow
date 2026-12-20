@@ -167,15 +167,15 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     if st.session_state.directory_focus:
         st.html('<style>[data-testid="stSidebar"],[data-testid="stHeader"]{display:none!important}</style>')
     widgets = st.container()
-    filters, actions = st.columns([2.5,1],gap="small")
+    filters, actions = st.columns([2.15,1],gap="small")
     with filters:
         find, order, state, size, cap = st.columns([2,1.55,1.2,1,1.2],gap="small")
         local_query = find.text_input("Search",placeholder="Filter sectors…",key="sector_dir_search")
         sort_by = order.selectbox("Sort by", ["Strength Score","Constituent Count","1D Return","5D Return","20D Return"])
-        state_filter = state.selectbox("Flow state", ["All Flow States","LEADING","ACCUMULATION","IMPROVING","WEAKENING","LAGGING"])
+        state_filter = state.selectbox("Flow state", ["All Flow States","LEADING","ACCUMULATION","IMPROVING","WEAKENING","LAGGING"],format_func=lambda v: "All" if v == "All Flow States" else v.title())
         minimum = size.selectbox("Equities", [1,5,10,25,50],format_func=lambda n:"All" if n==1 else f"{n}+")
-        band = cap.selectbox("Market cap", list(CAP_BANDS),key="directory_cap")
-    with actions:
+        band = cap.selectbox("Market cap", list(CAP_BANDS),key="directory_cap",format_func=lambda v: "All caps" if v == "All market caps" else v)
+    with actions.container(key="directory_actions",gap="small"):
         sec_view_mode = st.segmented_control("View", ["Directory","Heatmap","Breadth"],default="Directory",
                                             label_visibility="collapsed") or "Directory"
         tools = st.container(horizontal=True, vertical_alignment="center")
@@ -238,7 +238,7 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
             sec_view_mode = st.selectbox("Layout", ["Directory","Cards","Table"], label_visibility="collapsed", width=105)
         st.download_button("Excel", excel_bytes(df_filtered), file_name=f"northflow-sectors-{selected_date}.xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", icon=":material/download:")
-        if st.button("Refresh", icon=":material/refresh:"):
+        if st.button("", icon=":material/refresh:", help="Refresh directory"):
             load_sector_overview_data.clear()
             from dashboard.components.sector_directory import sector_history
             sector_history.clear()
