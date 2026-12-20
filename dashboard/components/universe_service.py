@@ -237,6 +237,12 @@ def resolve_user_universe(
 
     # 2. Market Cap Filtering
     lower, upper = CAP_BANDS[cap_band]
+    if lower is not None or min_mcap_cr > 0:
+        from analytics.session_caps import session_caps
+        verified = session_caps(selected_date)
+        filtered_df["market_cap_cr"] = filtered_df.symbol.map(verified)
+        if verified.empty:
+            st.warning("NSE market caps are unavailable for this session. Select another session to use a cap filter.")
     if lower is not None:
         cap = filtered_df["market_cap_cr"]
         in_band = cap.gt(0) & cap.ge(lower)

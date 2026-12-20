@@ -84,6 +84,7 @@ def render_intra(end, universe):
         defaults=ranked.loc[ranked.symbol.isin(pool) & ranked.return_1d.gt(0)].nlargest(12,"volume_ratio").symbol.drop_duplicates().tolist() if not ranked.empty else []
         symbols=st.multiselect("Stocks to scan",pool,default=defaults,max_selections=40,
             help="Default shortlist is up to 12 advancing relative-volume leaders. Select up to 40 stocks; results cover these symbols only.")
+        missing=[]
         frames=[]
         with ThreadPoolExecutor(max_workers=4) as executor:
             tasks={executor.submit(recent,symbol,minutes):(symbol,minutes) for symbol in symbols for minutes in periods}
@@ -92,7 +93,10 @@ def render_intra(end, universe):
                 try:
                     frames.append(future.result())
                 except (requests.RequestException,ValueError,KeyError,TypeError,IndexError):
-                    st.warning(f"No {minutes}-minute data for {symbol}.")
+                    missing.append(f"{symbol} ({minutes}m)")
+        if missing:
+            with st.expander(f"Intraday coverage: {len(frames)} requests succeeded, {len(missing)} unavailable"):
+                st.write(", ".join(sorted(missing)))
         if not frames:
             st.info("No intraday bars available. Choose another source or retry later.")
             return
