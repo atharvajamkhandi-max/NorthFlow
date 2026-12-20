@@ -55,7 +55,11 @@ def render_stock_screener(db: Database, selected_date: str):
     from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
-    mode = st.segmented_control("Screener workspace", ["Model screen", "Setup groups", "Swing momentum", "INTRA", "Historical EMA scan", "Breakout scan", "Custom screen"], key="screen_strategy", default="Model screen", label_visibility="collapsed")
+    mode = st.segmented_control("Screener workspace", ["Model screen", "Setup groups", "Swing momentum", "INTRA", "Historical EMA scan", "Breakout scan", "Custom screen", "Research radar"], key="screen_strategy", default="Model screen", label_visibility="collapsed")
+    if mode == "Research radar":
+        from dashboard.components.research_radar import render
+        render(selected_date, u_ctx)
+        return
     if mode == "INTRA":
         from dashboard.components.intra_scan import render_intra
         render_intra(selected_date, u_ctx)

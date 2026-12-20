@@ -207,6 +207,8 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
     from dashboard.components.topbar import render_topbar
     render_topbar(selected_date, "Early sector radar")
     st.caption("EARLY SECTOR RADAR · Shadow research · synchronisation, delivery and volatility signals")
+    from dashboard.components.research_radar import ignition
+    ignition(selected_date)
     # 1. Fetch Radar scores (reusing precalculated instance or cached pipeline)
     if precalculated_radar is not None and not precalculated_radar.empty:
         ind_scored = precalculated_radar
