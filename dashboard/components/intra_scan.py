@@ -19,7 +19,7 @@ def recent(symbol, minutes):
     finish = start.normalize()+pd.Timedelta(hours=15,minutes=30)
     bars = pd.DataFrame({"bar_end":(start+pd.Timedelta(minutes=minutes)).where(start+pd.Timedelta(minutes=minutes)<finish,finish),
                          "symbol":symbol,"minutes":minutes,"close":data["indicators"]["quote"][0]["close"]})
-    for col in ("high","low"):
+    for col in ("open","high","low","volume"):
         bars[col] = data["indicators"]["quote"][0][col]
     return bars.loc[start<finish].dropna()
 
@@ -63,79 +63,109 @@ def support_test(bars, threshold):
 
 
 def render_intra(end, universe):
-    timeframe = st.segmented_control("Bar length", ["15 minutes", "1 hour"], default="15 minutes") or "15 minutes"
-    st.caption("Wilder RSI 9 on completed bars.")
-    setup = st.selectbox("Intraday setup", ["RSI 40–45 after buying","Hidden divergence","RSI at support"])
-    threshold = st.slider("Maximum RSI at support",5,60,40) if setup=="RSI at support" else 40
-    if setup=="RSI at support":
-        st.caption("Checks the latest two bars for a momentum pullback closing inside an unfilled bullish three-candle gap or within 0.5% of a completed 1h or 3h EMA 9. CSV gaps require high and low columns.")
-    if setup=="RSI 40–45 after buying":
-        st.caption("Fresh arrival: the previous RSI was above 45 and the latest is 40–45. Buying proxy: in the prior 20 bars RSI reached 70+, held at or above 40 for at least 16 bars, and price advanced from the start of that window to the RSI peak.")
-    source = st.radio("Bar source", ["Archived examples","Recent NSE symbols","Upload CSV"], horizontal=True)
+    from analytics.intraday_watch import watch
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    timeframe = st.segmented_control("Bar length", ["Both", "15 minutes", "1 hour"], default="Both") or "Both"
+    periods = [15,60] if timeframe=="Both" else [15 if timeframe=="15 minutes" else 60]
+    setup = st.selectbox("Intraday setup", ["North Reset watchlist","Fresh RSI 40–45 arrival","Hidden divergence","RSI at support"])
+    with st.popover("Watch zone & confirmation"):
+        zone=st.slider("RSI 9 watch zone",min_value=20,max_value=65,value=(38,48))
+        recovering=st.checkbox("Include early recovery from the zone",value=True)
+        threshold=st.slider("Maximum RSI for support tests",5,60,45)
+    st.caption("RSI 9 on completed bars. Prior buying requires RSI 70+, at least 60% of the previous 20 readings at 40+, and a 3% price advance within that window. A candidate can arrive, hold, or begin recovering. These are next-session review candidates, not automatic entries.")
+    source = st.radio("Bar source", ["Recent NSE symbols","Archived examples","Upload CSV"], horizontal=True)
     if source == "Archived examples":
         file = DATA_DIR / "intra_examples.csv"
-        st.caption("Aurionpro, Hubtown, Parag Milk and Quick Heal · archived Yahoo Finance bars · select a session within the archive.")
+        st.caption("Four archived example stocks only. Select a session in their archive; this is not a market-wide scan.")
     elif source == "Recent NSE symbols":
         from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
-        ranked = get_canonical_stock_quant_score(end)
-        pool = sorted(universe["eligible_symbols"])
-        defaults = ranked.loc[ranked.symbol.isin(pool) & ranked.return_1d.gt(0)].nlargest(12,"volume_ratio").symbol.drop_duplicates().tolist() if not ranked.empty else []
-        symbols = st.multiselect("Stocks to scan", pool, default=defaults, max_selections=12, help="Prefilled with up to 12 advancing stocks ranked by relative volume for the selected session.")
-        frames = []
-        for symbol in symbols:
-            try:
-                frames.append(recent(symbol,15 if timeframe=="15 minutes" else 60))
-            except (requests.RequestException, ValueError, KeyError, TypeError, IndexError):
-                st.warning(f"Intraday data unavailable for {symbol}.")
+        ranked=get_canonical_stock_quant_score(end)
+        pool=sorted(universe["eligible_symbols"])
+        defaults=ranked.loc[ranked.symbol.isin(pool) & ranked.return_1d.gt(0)].nlargest(12,"volume_ratio").symbol.drop_duplicates().tolist() if not ranked.empty else []
+        symbols=st.multiselect("Stocks to scan",pool,default=defaults,max_selections=40,
+            help="Default shortlist is up to 12 advancing relative-volume leaders. Select up to 40 stocks; results cover these symbols only.")
+        frames=[]
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            tasks={executor.submit(recent,symbol,minutes):(symbol,minutes) for symbol in symbols for minutes in periods}
+            for future in as_completed(tasks):
+                symbol,minutes=tasks[future]
+                try:
+                    frames.append(future.result())
+                except (requests.RequestException,ValueError,KeyError,TypeError,IndexError):
+                    st.warning(f"No {minutes}-minute data for {symbol}.")
         if not frames:
+            st.info("No intraday bars available. Choose another source or retry later.")
             return
-        file = io.StringIO(pd.concat(frames).to_csv(index=False))
+        file=io.StringIO(pd.concat(frames).to_csv(index=False))
     else:
-        file = st.file_uploader("Completed intraday bars (CSV)", type=["csv"])
-        st.caption("Columns: symbol, bar_end, minutes, close. Use exchange-local Indian time and 15 or 60 for minutes. Supply at least 44 completed bars per symbol.")
+        file=st.file_uploader("Completed intraday bars (CSV)",type=["csv"])
+        st.caption("Required: symbol, bar_end, minutes, close. Optional: open, high, low, volume. Use exchange-local bar-end times and minutes 15 or 60, with at least 44 bars per symbol/timeframe.")
         if file is None:
             return
     try:
-        data = pd.read_csv(file)
+        data=pd.read_csv(file)
         if not {"symbol","bar_end","minutes","close"}.issubset(data.columns):
             raise ValueError("Required columns: symbol, bar_end, minutes, close.")
-        for col in {"high","low"}.intersection(data.columns):
-            data[col] = pd.to_numeric(data[col], errors="raise")
-        data["bar_end"] = pd.to_datetime(data.bar_end, errors="raise")
+        data["symbol"]=data.symbol.astype(str).str.strip().str.upper()
+        data["minutes"]=pd.to_numeric(data.minutes,errors="raise")
+        for col in {"close","high","low","open","volume"}.intersection(data.columns):
+            data[col]=pd.to_numeric(data[col],errors="raise")
+        data["bar_end"]=pd.to_datetime(data.bar_end,errors="raise")
         if data.bar_end.dt.tz is not None:
-            data["bar_end"] = data.bar_end.dt.tz_convert("Asia/Kolkata").dt.tz_localize(None)
-        cutoff = min(pd.Timestamp(end)+pd.Timedelta(days=1)-pd.Timedelta(seconds=1),
-                     pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None))
-        data = data[data.minutes.eq(15 if timeframe=="15 minutes" else 60) & data.bar_end.le(cutoff)].copy()
-        data["close"] = pd.to_numeric(data.close, errors="raise")
-        if data.duplicated(["symbol","bar_end"]).any() or not data.close.gt(0).all():
-            raise ValueError("Each symbol needs unique bar times and positive closes.")
-    except (ValueError, AttributeError) as exc:
+            data["bar_end"]=data.bar_end.dt.tz_convert("Asia/Kolkata").dt.tz_localize(None)
+        cutoff=min(pd.Timestamp(end).normalize()+pd.Timedelta(hours=15,minutes=30),
+                   pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None))
+        data=data[data.minutes.isin(periods) & data.bar_end.le(cutoff)].copy()
+        if data.duplicated(["symbol","minutes","bar_end"]).any() or not data.close.gt(0).all():
+            raise ValueError("Unique bar-end timestamps and positive closes required.")
+        clock=data.bar_end.dt.hour*60+data.bar_end.dt.minute
+        data=data[clock.gt(555) & clock.le(930)]
+    except (OSError,ValueError,AttributeError) as exc:
         st.error(str(exc))
         return
-    if universe["is_filtered"]:
-        data = data[data.symbol.isin(universe["eligible_symbols"])]
-    found = []
-    eligible = 0
-    for symbol, group in data.groupby("symbol"):
-        bars = group.set_index("bar_end").sort_index()
+    data=data[data.symbol.isin(universe["eligible_symbols"])]
+    found=[]
+    eligible=0
+    for (symbol,minutes),group in data.groupby(["symbol","minutes"]):
+        bars=group.set_index("bar_end").sort_index()
+        # Do not silently bridge long missing-history gaps.
+        gaps=bars.index.to_series().diff().dt.total_seconds().gt(4*86400)
+        if gaps.any():
+            bars=bars.loc[gaps[gaps].index[-1]:]
         if len(bars)<44 or bars.index[-1].date()!=pd.Timestamp(end).date():
             continue
-        eligible += 1
-        rsi = oscillator(bars[["close"]],9)
-        if setup=="RSI at support":
-            hit = support_test(bars, threshold)
-            if hit:
-                found.append({"Symbol":symbol,"Bar end":bars.index[-1],"Support":hit[0],"Status":hit[1],"Tested at":hit[2],"RSI 9":rsi.close.iloc[-1]})
-        elif setup=="RSI 40–45 after buying":
-            prior = rsi.close.iloc[-21:-1]
-            current = rsi.close.iloc[-1]
-            if (40 <= current <= 45 and prior.iloc[-1] > 45 and prior.max() >= 70
-                    and prior.ge(40).sum() >= 16 and bars.close.at[prior.idxmax()] > bars.close.at[prior.index[0]]):
-                found.append({"Symbol": symbol, "Bar end": bars.index[-1], "Close": bars.close.iloc[-1],
-                              "RSI 9": current, "Previous RSI": prior.iloc[-1], "Prior peak RSI": prior.max()})
-        elif hidden(bars[["close"]],rsi).iloc[0]:
-            found.append({"Symbol":symbol,"Bar end":bars.index[-1],"Close":bars.close.iloc[-1],"RSI 9":rsi.close.iloc[-1]})
-    st.caption(f"{eligible} symbols with sufficient bars on the selected date · {len(found)} matches")
-    if found:
-        st.dataframe(pd.DataFrame(found).sort_values("Bar end",ascending=False), hide_index=True)
+        # For an end-of-day watchlist, require the session's closing bar.
+        if cutoff >= cutoff.normalize()+pd.Timedelta(hours=15,minutes=30) and bars.index[-1].time()!=pd.Timestamp("15:30").time():
+            continue
+        eligible+=1
+        strength=oscillator(bars[["close"]],9)
+        hit=None
+        if setup=="North Reset watchlist":
+            hit=watch(bars,zone,recovering)
+        elif setup=="RSI at support":
+            tested=support_test(bars,threshold)
+            if tested:
+                hit={"Bar end":bars.index[-1],"Support":tested[0],"Status":tested[1],
+                     "Tested at":tested[2],"RSI 9":strength.close.iloc[-1]}
+        elif setup=="Fresh RSI 40–45 arrival":
+            previous=strength.close.iloc[-21:-1]
+            current=strength.close.iloc[-1]
+            if (40<=current<=45 and previous.iloc[-1]>45 and previous.max()>=70 and
+                previous.ge(40).sum()>=16 and bars.close.at[previous.idxmax()]>bars.close.at[previous.index[0]]):
+                hit={"Bar end":bars.index[-1],"RSI 9":current,"Status":"Fresh arrival","Close":bars.close.iloc[-1]}
+        elif hidden(bars[["close"]],strength).iloc[0]:
+            hit={"Bar end":bars.index[-1],"Close":bars.close.iloc[-1],"RSI 9":strength.close.iloc[-1],"Status":"Divergence watch"}
+        if hit:
+            found.append({"Symbol":symbol,"Timeframe":"15m" if minutes==15 else "1h",**hit})
+    st.caption(f"{eligible} symbol/timeframe pairs with sufficient current-session bars · {len(found)} matches · Selected session {end}")
+    if not found:
+        st.info("No matches in this data source and watch zone. Missing/stale bars are excluded.")
+        return
+    result=pd.DataFrame(found).sort_values(["Symbol","Timeframe"])
+    if timeframe=="Both":
+        st.dataframe(result.pivot(index="Symbol",columns="Timeframe",values="RSI 9").round(2))
+        st.caption("Blank cells mean that timeframe did not qualify or lacked data; they are not zero RSI.")
+    st.dataframe(result.round(2),hide_index=True)
+    st.download_button("Export next-session watchlist",result.to_csv(index=False),
+                       file_name=f"northflow-intra-watch-{end}.csv",mime="text/csv")
+    st.caption("Recheck the next session's opening gap, support and liquidity before considering entry. Data coverage is the selected symbols only. Archived examples have no volume confirmation.")

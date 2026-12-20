@@ -25,3 +25,7 @@ For calibration, record two timestamps per setup: first eligible daily close and
 ## Entry preference
 
 After a daily setup qualifies, sector conditions guide the author's hourly entry choice. In a hot sector, the author looks for an aggressive entry at support. Otherwise, the author waits for the more conservative resistance clearance. A trader who prefers to scale in can split entries across those two triggers. Position fractions are unspecified. Record sector evidence as it stood at the decision time. The author recognised heat when Laurus, Morepen and Sai Life rose together on volume. The screen uses two other advancing industry peers at 1.5× relative volume as an initial proxy. Theme peers can span official classifications. Support identification and timing still need hourly evidence.
+
+## Batch 2 and scanner integration
+
+See [31-chart case register and versioned setup rules](setup_learning_2026_12_20.md) and [measured setup validation](setup_validation.md). Owner reconfirmed RSI9 intraday and RSI14 swing. Stock screener now separates research setup groups from the original model and legacy swing studies.

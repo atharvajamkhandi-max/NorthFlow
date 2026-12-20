@@ -25,7 +25,7 @@ def render_stock_screener(db: Database, selected_date: str):
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
     toolbar = st.container(horizontal=True, vertical_alignment="bottom")
-    mode = toolbar.segmented_control("Screener workspace", ["Model screen", "Swing momentum", "INTRA", "Historical EMA scan"], default="Model screen", label_visibility="collapsed")
+    mode = toolbar.segmented_control("Screener workspace", ["Model screen", "Setup groups", "Swing momentum", "INTRA", "Historical EMA scan"], default="Model screen", label_visibility="collapsed")
     if mode == "INTRA":
         from dashboard.components.intra_scan import render_intra
         render_intra(selected_date, u_ctx)
@@ -44,6 +44,11 @@ def render_stock_screener(db: Database, selected_date: str):
 
     if df_stocks.empty or u_ctx["eligible_count"] == 0:
         st.warning(f"No eligible equities found in the active market universe ({u_ctx['chip_label']}) for session {selected_date}.")
+        return
+
+    if mode == "Setup groups":
+        from dashboard.components.setup_groups import render_groups
+        render_groups(df_stocks, selected_date)
         return
 
     if mode == "Swing momentum":
@@ -91,7 +96,19 @@ def render_stock_screener(db: Database, selected_date: str):
         min_volume = st.number_input("Minimum relative volume (×)", min_value=0.0, step=0.25,
                                      key="scr_min_volume", help="Use 2 for volume at least twice the stock’s baseline. Zero includes all volumes.")
 
+    from analytics.setup_patterns import ALL_FAMILIES
+    setup_filter = controls.multiselect("Setup type (research)", ALL_FAMILIES, key="scr_setup_types")
     filtered_df = df_stocks[df_stocks['stock_strength_score'] >= min_lead_score].copy()
+    if setup_filter:
+        from dashboard.components.setup_groups import snapshot
+        setups = snapshot(selected_date, "Daily", tuple(sorted(df_stocks.symbol.unique())))
+        if setups.empty:
+            filtered_df = filtered_df.iloc[:0]
+        else:
+            qualified = setups.loc[setups[setup_filter].any(axis=1), "symbol"]
+            filtered_df = filtered_df[filtered_df.symbol.isin(qualified)]
+        st.caption("Daily research setup filter active. Open Setup groups for watch/confirmation states and risk references.")
+
     if quick == "Volume expansion":
         st.caption("Relative volume of at least 2×.")
         filtered_df = filtered_df[filtered_df.volume_ratio.ge(2)]
