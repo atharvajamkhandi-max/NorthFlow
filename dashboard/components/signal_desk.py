@@ -100,7 +100,7 @@ def render_signal_desk(end):
     rising, falling = int(change.gt(0).sum()), int(change.lt(0).sum())
     advancing = rising / max(1, rising + falling)
     breaks = int(ranked.is_breakout_20d.eq(1).sum())
-    title, search, counters = st.columns([1,1.7,2.2],vertical_alignment="center")
+    title, search, counters = st.columns([.9,1.4,2.45],vertical_alignment="center")
     title.html(f"""<div class="nf-heading">Stock Desk<small>{pd.Timestamp(end):%d %b %Y} · NSE close</small></div>""")
     query = search.text_input("Search the desk", placeholder="Search stock, company or sector…",
                               label_visibility="collapsed", key="desk_find").strip()
@@ -123,7 +123,7 @@ def render_signal_desk(end):
     context, shortcuts = st.columns([2,1],gap="small",vertical_alignment="center")
     with context:
         render_context(ranked, end, rising, falling)
-    shortcuts = shortcuts.container(border=True, gap=None)
+    shortcuts = shortcuts.container(border=True, gap=None, key="shortcut_panel")
     shortcuts.html('<small class="scan-title">Custom screener shortcuts</small>')
     choice = shortcuts.segmented_control("Quick scans", list(presets),
         format_func=lambda label: f"{label} ({int(presets[label].sum())})",
