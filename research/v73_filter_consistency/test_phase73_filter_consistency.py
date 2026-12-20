@@ -69,7 +69,8 @@ def latest_trade_date(conn):
 
 @pytest.fixture(scope="module")
 def master_df(conn, latest_trade_date):
-    return pd.read_sql(f"""
+    from analytics.session_caps import session_caps
+    frame = pd.read_sql(f"""
     SELECT 
         s.symbol, s.company_name, s.series, s.sme_status, s.macro_sector, s.industry, s.basic_industry,
         COALESCE(scm.market_cap, 100.0) as market_cap_cr,
@@ -79,6 +80,8 @@ def master_df(conn, latest_trade_date):
     LEFT JOIN stock_metrics m ON s.symbol = m.symbol AND m.date = '{latest_trade_date}'
     WHERE s.active = 1
     """, conn)
+    frame["market_cap_cr"] = frame.symbol.map(session_caps(latest_trade_date)).fillna(0)
+    return frame
 
 # ─────────────────────────────────────────────────────────
 # 1. PRODUCTION ARTIFACT IMMUTABILITY
@@ -241,7 +244,7 @@ class TestOriginalBugResolution50k:
         u = resolve_user_universe(latest_trade_date, include_sme=False, min_mcap_cr=50000.0, min_turnover_lakhs=0.0)
         eligible_set = u["eligible_symbols"]
         
-        assert u["eligible_count"] == 440
+        assert eligible_set == set(master_df.loc[master_df.sme_status.eq("NON_SME") & master_df.market_cap_cr.ge(50000), "symbol"])
         
         sme_stocks_in_50k = set(master_df[master_df['sme_status'] == 'SME']['symbol']).intersection(eligible_set)
         assert len(sme_stocks_in_50k) == 0
