@@ -51,6 +51,16 @@ h1{font-size:clamp(23px,2.4vw,32px);font-weight:640;letter-spacing:-.075em}.date
 #ohlc{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center}
 #ohlc span,#fitChart{white-space:nowrap}
 #ohlc strong{color:var(--ink)}
+.stock strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quote h2{font:700 18px system-ui;letter-spacing:-.4px}.quote{padding:10px 14px}
+.metrics{gap:7px;padding:9px;background:var(--bg);align-items:stretch}
+.metrics>div,.metrics>div:last-child{border-radius:10px;background:var(--panel);border:1px solid var(--rule);padding:11px}
+.metrics b{font:650 clamp(12px,1.1vw,17px) system-ui;letter-spacing:-.2px}
+.metrics small{display:block;font:600 10px system-ui;letter-spacing:.04em}
+.gauge{float:left;width:32px;height:32px;border-radius:50%;margin:0 9px 0 0;background:radial-gradient(closest-side,var(--panel) 72%,transparent 75%),conic-gradient(var(--up) var(--score),var(--rule) 0)}
+.reason{display:flex;flex-wrap:wrap;gap:6px 16px;font:12px system-ui}
+@media(max-width:1050px){.gauge{display:none}.stock canvas{display:none}.metrics>div{padding:7px}}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><!-- CHART_ENGINE --></head><body>
 <header><h1><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span id="title"></span></h1><span id="date" class="date"></span></header>
 <div class="shell"><button id="railSwitch" class="rail-switch" aria-controls="stockRail" aria-expanded="false">Stocks ☰</button>

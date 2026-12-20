@@ -112,7 +112,13 @@ jobs:
           assert u_all['eligible_count'] == 3028, f'Universal count expected 3028, got {u_all["eligible_count"]}'
 
           u_50k = resolve_user_universe(latest, False, 50000.0, 0.0)
-          assert u_50k['eligible_count'] == 440, f'Mega-cap count expected 440, got {u_50k["eligible_count"]}'
+          from analytics.session_caps import session_caps
+          caps = session_caps(latest)
+          mainboard = resolve_user_universe(latest, False, 0.0, 0.0)['eligible_symbols']
+          expected = mainboard.intersection(caps[caps >= 50000].index)
+          assert expected and u_50k['eligible_symbols'] == expected, 'NSE session cap membership mismatch'
+          if latest == '2026-12-18':
+              assert len(expected) == 202, 'December 18 exchange snapshot changed'
 
           print('Gate 4 (Application & Universe Invariants): PASSED')
           PY
