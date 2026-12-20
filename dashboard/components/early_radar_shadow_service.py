@@ -255,7 +255,7 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
         status_label = "🟢 EARLY ACCUMULATION" if top_score >= 65 else "🟡 WATCH"
 
         st.markdown(f"""
-        <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.7) 100%); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 18px 22px; margin-bottom: 20px;">
+        <div style="background: var(--nf-panel); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 18px 22px; margin-bottom: 20px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
                 <div>
                     <div style="font-size: 0.75rem; color: var(--nf-accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
@@ -277,11 +277,11 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
                     </div>
                 </div>
                 <div style="display: flex; gap: 16px; align-items: center;">
-                    <div style="text-align: right; background: rgba(0, 0, 0, 0.3); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+                    <div style="text-align: right; background: var(--nf-inset); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
                         <div style="font-size: 0.70rem; color: var(--nf-muted); text-transform: uppercase;">Early Radar Score</div>
                         <div style="font-size: 1.3rem; font-weight: 800; color: var(--nf-accent); font-family: 'JetBrains Mono';">{top_score:.1f}<span style="font-size: 0.75rem; color: var(--nf-muted);">/100</span></div>
                     </div>
-                    <div style="text-align: right; background: rgba(0, 0, 0, 0.3); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+                    <div style="text-align: right; background: var(--nf-inset); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
                         <div style="font-size: 0.70rem; color: var(--nf-muted); text-transform: uppercase;">Current V3.2 Strength</div>
                         <div style="font-size: 1.3rem; font-weight: 800; color: #F59E0B; font-family: 'JetBrains Mono';">{v32_score:.1f}<span style="font-size: 0.75rem; color: var(--nf-muted);">/100</span></div>
                     </div>

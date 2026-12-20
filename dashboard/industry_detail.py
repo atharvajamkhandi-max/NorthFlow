@@ -192,13 +192,13 @@ def render_industry_detail(db: Database, selected_date: str):
                 </div>
             </div>
             <div style="display: flex; gap: 12px; align-items: center;">
-                <div style="text-align: right; background-color: #0A0D14; border: 1px solid var(--nf-rule); padding: 6px 14px; border-radius: 4px;">
+                <div style="text-align: right; background-color: var(--nf-panel); border: 1px solid var(--nf-rule); padding: 6px 14px; border-radius: 4px;">
                     <div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 600;">MONEY FLOW V2 (RESEARCH)</div>
                     <div style="font-size: 1.25rem; font-weight: 800; color: #00D084; font-family: 'JetBrains Mono', monospace;">
                         {score_v2:.1f} <span style="font-size: 0.75rem; color: {'#00D084' if score_change_5d >= 0 else '#EF4444'};">({score_change_5d:+.1f})</span>
                     </div>
                 </div>
-                <div style="text-align: right; background-color: #0A0D14; border: 1px solid var(--nf-rule); padding: 6px 14px; border-radius: 4px;">
+                <div style="text-align: right; background-color: var(--nf-panel); border: 1px solid var(--nf-rule); padding: 6px 14px; border-radius: 4px;">
                     <div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 600;">PRODUCTION V1</div>
                     <div style="font-size: 1.25rem; font-weight: 800; color: var(--nf-muted); font-family: 'JetBrains Mono', monospace;">
                         {score_v1:.1f}
@@ -212,7 +212,7 @@ def render_industry_detail(db: Database, selected_date: str):
     # If active conflict flags exist, show warning banner
     if conflicts != "NONE":
         st.markdown(f"""
-        <div style="background-color: #1E1611; border-left: 3px solid #EF4444; border-top: 1px solid #3B2117; border-right: 1px solid #3B2117; border-bottom: 1px solid #3B2117; border-radius: 4px; padding: 8px 14px; margin-bottom: 12px; font-size: 0.8rem; color: #FCA5A5;">
+        <div style="background-color: var(--nf-panel); border-left: 3px solid #EF4444; border-top: 1px solid #3B2117; border-right: 1px solid #3B2117; border-bottom: 1px solid #3B2117; border-radius: 4px; padding: 8px 14px; margin-bottom: 12px; font-size: 0.8rem; color: #FCA5A5;">
             ⚠️ <b>Divergence Detected:</b> <code>{conflicts}</code> (Exercise caution: price or volume is diverging from broader constituent breadth).
         </div>
         """, unsafe_allow_html=True)

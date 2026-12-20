@@ -10,15 +10,15 @@ from typing import Dict, Any
 
 THEME_TOKENS: Dict[str, Dict[str, str]] = {
     "dark": {
-        "canvas": "#080808",
-        "card_bg": "#131c27",
+        "canvas": "#000000",
+        "card_bg": "#000000",
         "card_bg_hover": "#202020",
-        "card_border": "#2d3948",
-        "card_border_hover": "#334155",
-        "secondary_bg": "#1b2634",
-        "header_bg": "rgba(8, 8, 8, 0.96)",
-        "sidebar_bg": "#0e151f",
-        "sidebar_border": "#253140",
+        "card_border": "#303030",
+        "card_border_hover": "#555555",
+        "secondary_bg": "#000000",
+        "header_bg": "#000000",
+        "sidebar_bg": "#000000",
+        "sidebar_border": "#303030",
         "text_primary": "#F8FAFC",
         "text_secondary": "#CBD5E1",
         "text_muted": "#94A3B8",
@@ -38,14 +38,14 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "rank_bg": "rgba(180, 180, 180, 0.08)",
         "rank_border": "rgba(180, 180, 180, 0.25)",
         "rank_text": "#A5DABB",
-        "input_bg": "#080808",
+        "input_bg": "#000000",
         "input_border": "#353535",
         "input_text": "#F8FAFC",
-        "button_bg": "#080808",
+        "button_bg": "#000000",
         "button_border": "#353535",
         "button_text": "#F8FAFC",
-        "table_bg": "#080808",
-        "table_border": "#2d3948"
+        "table_bg": "#000000",
+        "table_border": "#303030"
     },
     "light": {
         "canvas": "#F6F8FB",

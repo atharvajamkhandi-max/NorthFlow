@@ -175,6 +175,6 @@ class TestLiveInteractionAndDrilldown:
         assert u_50k_1["eligible_symbols"] == u_50k_2["eligible_symbols"]
 
     def test_theme_system_separation(self):
-        assert THEME_TOKENS["dark"]["canvas"] == "#080808"
+        assert THEME_TOKENS["dark"]["canvas"] == "#000000"
         assert THEME_TOKENS["light"]["canvas"] == "#F6F8FB"
         assert THEME_TOKENS["dark"]["card_bg"] != THEME_TOKENS["light"]["card_bg"]

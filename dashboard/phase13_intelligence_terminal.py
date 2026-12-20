@@ -122,7 +122,7 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
             v32_sc = float(top_radar.get('v3_2_strength', 48.0))
             conf = "HIGH" if r_sc >= 75.0 else ("MODERATE" if r_sc >= 65.0 else "WATCH")
             
-            st.markdown(f"""<div class="flow-card" style="border: 1px solid rgba(14, 165, 233, 0.4); background: rgba(14, 165, 233, 0.04); margin-bottom: 16px; padding: 16px 20px;">
+            st.markdown(f"""<div class="flow-card" style="border: 1px solid rgba(14, 165, 233, 0.4); background: var(--nf-panel); margin-bottom: 16px; padding: 16px 20px;">
 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
     <div>
         <div style="font-size: 0.72rem; color: var(--nf-accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;">
@@ -136,11 +136,11 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
         </div>
     </div>
     <div style="display: flex; gap: 12px;">
-        <div style="background: rgba(0,0,0,0.35); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); text-align: right;">
+        <div style="background: var(--nf-panel); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); text-align: right;">
             <div style="font-size: 0.68rem; color: var(--nf-muted); text-transform: uppercase;">Radar Score</div>
             <div style="font-size: 1.2rem; font-weight: 800; color: var(--nf-accent); font-family: 'JetBrains Mono';">{r_sc:.1f}<span style="font-size: 0.70rem; color: var(--nf-muted);">/100</span></div>
         </div>
-        <div style="background: rgba(0,0,0,0.35); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); text-align: right;">
+        <div style="background: var(--nf-panel); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); text-align: right;">
             <div style="font-size: 0.68rem; color: var(--nf-muted); text-transform: uppercase;">Current Strength</div>
             <div style="font-size: 1.2rem; font-weight: 800; color: #F59E0B; font-family: 'JetBrains Mono';">{v32_sc:.1f}<span style="font-size: 0.70rem; color: var(--nf-muted);">/100</span></div>
         </div>
@@ -177,7 +177,7 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
             render_chart(fig_rot, use_container_width=True, config={'displayModeBar': False})
 
         # Plain English 4-Phase How-To-Read Guide
-        st.markdown(textwrap.dedent("""<div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 16px; margin-top: 6px;">
+        st.markdown(textwrap.dedent("""<div style="background: var(--nf-panel); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 16px; margin-top: 6px;">
 <div style="font-size: 0.78rem; font-weight: 800; color: var(--nf-accent); margin-bottom: 6px;">
 💡 HOW TO READ THIS ROTATION WHEEL:
 </div>
@@ -353,7 +353,7 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
         st.markdown("### 📚 Institutional Methodology & Model Validation Playbook")
         
         # MODEL VALIDATION PANEL (PHASE 10 & 14)
-        st.markdown(textwrap.dedent(f"""<div class="flow-card" style="border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.04); margin-bottom: 16px;">
+        st.markdown(textwrap.dedent(f"""<div class="flow-card" style="border: 1px solid rgba(16, 185, 129, 0.4); background: var(--nf-panel); margin-bottom: 16px;">
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
 <div>
 <span style="font-weight: 800; font-size: 1.05rem; color: #10B981; letter-spacing: 0.03em;">🛡️ QUANTITATIVE MODEL VALIDATION PANEL</span>
@@ -363,22 +363,22 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px;">
-<div style="background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+<div style="background: var(--nf-panel); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
 <div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 700;">OUT-OF-SAMPLE RANK IC</div>
 <div style="font-size: 1.15rem; font-weight: 900; color: #10B981; font-family: 'JetBrains Mono';">+{MODEL_V3_2_FINGERPRINT['verified_rank_ic']:.4f}</div>
 <div style="font-size: 0.62rem; color: var(--nf-muted);">95% CI: [{MODEL_V3_2_FINGERPRINT['confidence_interval_95'][0]:.4f}, {MODEL_V3_2_FINGERPRINT['confidence_interval_95'][1]:.4f}]</div>
 </div>
-<div style="background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+<div style="background: var(--nf-panel); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
 <div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 700;">HAC t-STATISTIC</div>
 <div style="font-size: 1.15rem; font-weight: 900; color: #0EA5E9; font-family: 'JetBrains Mono';">{MODEL_V3_2_FINGERPRINT['hac_t_statistic']:.2f}</div>
 <div style="font-size: 0.62rem; color: var(--nf-muted);">p-value: {MODEL_V3_2_FINGERPRINT['p_value']}</div>
 </div>
-<div style="background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+<div style="background: var(--nf-panel); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
 <div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 700;">DECILE SPREAD (20D)</div>
 <div style="font-size: 1.15rem; font-weight: 900; color: #10B981; font-family: 'JetBrains Mono';">{MODEL_V3_2_FINGERPRINT['top_bottom_decile_spread_20d']}</div>
 <div style="font-size: 0.62rem; color: var(--nf-muted);">Top Decile vs Bottom Decile</div>
 </div>
-<div style="background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+<div style="background: var(--nf-panel); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
 <div style="font-size: 0.68rem; color: var(--nf-muted); font-weight: 700;">IC INFO RATIO</div>
 <div style="font-size: 1.15rem; font-weight: 900; color: #F59E0B; font-family: 'JetBrains Mono';">{MODEL_V3_2_FINGERPRINT['ic_information_ratio']:.2f}</div>
 <div style="font-size: 0.62rem; color: var(--nf-muted);">Profit Factor: {MODEL_V3_2_FINGERPRINT['profit_factor']:.2f}</div>
