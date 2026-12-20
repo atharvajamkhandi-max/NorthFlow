@@ -171,7 +171,7 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     with filters:
         find, order, state, size, cap = st.columns([2,1.55,1.2,1,1.2],gap="small")
         local_query = find.text_input("Search",placeholder="Filter sectors…",key="sector_dir_search")
-        sort_by = order.selectbox("Sort by", ["Strength Score","Constituent Count","1D Return","5D Return","20D Return"])
+        sort_by = order.selectbox("Sort by", ["Strength Score","Constituent Count","1D Return","5D Return","20D Return"], format_func=lambda v: v.split(" Score")[0].replace("Constituent Count","Equities"))
         state_filter = state.selectbox("Flow state", ["All Flow States","LEADING","ACCUMULATION","IMPROVING","WEAKENING","LAGGING"],format_func=lambda v: "All" if v == "All Flow States" else v.title())
         minimum = size.selectbox("Equities", [1,5,10,25,50],format_func=lambda n:"All" if n==1 else f"{n}+")
         band = cap.selectbox("Market cap", list(CAP_BANDS),key="directory_cap",format_func=lambda v: "All caps" if v == "All market caps" else v)
@@ -235,10 +235,10 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     from dashboard.components.excel_export import excel_bytes
     with tools:
         if sec_view_mode == "Directory":
-            sec_view_mode = st.selectbox("Layout", ["Directory","Cards","Table"], label_visibility="collapsed", width=105)
+            sec_view_mode = st.selectbox("Layout", ["Directory","Cards","Table"], label_visibility="collapsed", width=100, format_func=lambda v: "Rows" if v=="Directory" else v)
         st.download_button("Excel", excel_bytes(df_filtered), file_name=f"northflow-sectors-{selected_date}.xlsx",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", icon=":material/download:")
-        if st.button("", icon=":material/refresh:", help="Refresh directory"):
+        if st.button("Refresh", help="Refresh directory"):
             load_sector_overview_data.clear()
             from dashboard.components.sector_directory import sector_history
             sector_history.clear()

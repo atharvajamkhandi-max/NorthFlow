@@ -45,7 +45,8 @@ def chart_bars(symbols, end):
 
 
 @st.cache_resource(show_spinner=False)
-def template():
+def template(asset_versions):
+    """Invalidate the cached document when a deployed chart asset changes."""
     return (ASSETS / "signal_desk.html").read_text(encoding="utf-8").replace(
         "<!-- CHART_ENGINE -->", _load_lwc_script_tag()).replace(
         "/* DESK_SCRIPT */", (ASSETS / "company_mark.js").read_text(encoding="utf-8") + "\n" + (ASSETS / "watch_store.js").read_text(encoding="utf-8") + "\n" +
@@ -62,7 +63,9 @@ def draw_desk(rows, lists, end, title, inline_heading=True):
     records = json.loads(metadata.reindex(columns=fields).to_json(orient="index"))
     payload = {"names": records, "lists": lists, "bars": history, "date": end, "inlineHeading": inline_heading,
                "title": title, "mode": get_theme_mode()}
-    content = template().replace("/* DESK_DATA */", json.dumps(payload, allow_nan=False).replace("<", "\\u003c"))
+    assets = ("signal_desk.html", "signal_desk.js", "company_mark.js", "watch_store.js")
+    versions = tuple((ASSETS / name).stat().st_mtime_ns for name in assets)
+    content = template(versions).replace("/* DESK_DATA */", json.dumps(payload, allow_nan=False).replace("<", "\\u003c"))
     with st.container(key="stock_workspace"):
         st.iframe(content, height=808)
 

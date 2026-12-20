@@ -83,3 +83,13 @@
 .stApp .st-key-directory_actions [data-testid=stHorizontalBlock]{gap:5px!important}
 @media(min-width:860px){.stApp section[data-testid=stSidebar][aria-expanded=true]{width:225px!important;min-width:225px!important;max-width:225px!important}}
 @media(max-width:760px){.stApp .desk-widgets{grid-template-columns:1fr}.stApp .desk-widgets>div{height:auto}}
+@media(min-width:861px){
+ .stApp [data-testid=stSidebar]:has([data-testid=stSidebarContent]){width:228px!important;min-width:228px!important;max-width:228px!important}
+ .stApp [data-testid=stSidebar] [data-testid=stSidebarContent]{width:100%!important;box-sizing:border-box;padding-inline:0!important}
+ .stApp [data-testid=stSidebar] [data-testid=stSidebarUserContent]{width:100%!important;box-sizing:border-box;padding-inline:14px!important}
+ .stApp [data-testid=stSidebar] [class*="st-key-navitem_"] button p{white-space:nowrap;font-size:13px!important}
+}
+.stApp .st-key-directory_actions button:not([role=radio]){background:var(--nf-panel)!important;color:var(--nf-ink)!important;border-color:var(--nf-rule)!important}
+.stApp .st-key-shortcut_panel{background:var(--nf-panel);border-radius:10px;padding:9px 12px!important}
+.stApp .st-key-shortcut_panel [data-testid=stVerticalBlock]{gap:4px!important}
+.stApp .st-key-shortcut_panel button[role=radio]{min-height:23px!important}
