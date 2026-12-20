@@ -105,7 +105,7 @@ def render_stock_screener(db: Database, selected_date: str):
         for saved in active.saved_screens:
             st.button(f"Load {saved}", key=f"load_screen_{saved}",
                       on_click=restore_screen, args=(saved,))
-    rules_bar = st.container(horizontal=True, gap="small")
+    rules_bar = st.container(horizontal=True, gap="small", key="rule_chips")
     toolbar = st.container(horizontal=True, vertical_alignment="center", gap="small")
     request = st.session_state.pop("screener_group", None)
     if request:
@@ -116,8 +116,8 @@ def render_stock_screener(db: Database, selected_date: str):
                                 scr_min_score=0.0, scr_search="", scr_act_sel="All Actions",
                                 scr_trend_sel="All Trends", scr_ema_rule="Any", scr_min_volume=0.0,
                                 scr_quick_scan="All matches")
-    search_sym = toolbar.text_input("Find a stock", placeholder="Search symbol, company or sector…", key="scr_search", label_visibility="collapsed", width=300)
-    controls = toolbar.popover("Filters & sort")
+    search_sym = toolbar.text_input("Find a stock", placeholder="Search symbol, company or sector…", key="scr_search", label_visibility="collapsed", width=220)
+    controls = toolbar.popover("Filters")
     quick = controls.segmented_control("Quick scan", ["All matches", "Volume expansion", "Trend leaders", "Fresh breakouts"],
                                  default="All matches",key="scr_quick_scan")
 
@@ -159,6 +159,20 @@ def render_stock_screener(db: Database, selected_date: str):
     if mode == "Breakout scan":
         df_stocks = df_stocks[df_stocks.is_breakout_20d.eq(1)]
     with rules_bar:
+        for field_key, current, default in [
+            ("scr_sec_sel", sel_sec, "All Macro Sectors"),
+            ("scr_hier_sel", sel_hier, f"All {meta['plural']}"),
+            ("scr_act_sel", sel_action, "All Actions"),
+            ("scr_trend_sel", sel_trend, "All Trends"),
+            ("scr_quick_scan", quick, "All matches"),
+            ("scr_ema_rule", rule, "Any"),
+            ("scr_setup_types", setup_filter, []),
+        ]:
+            if current and current != default:
+                label = ", ".join(current) if isinstance(current, list) else current
+                if field_key == "scr_ema_rule":
+                    label = f"{current} EMA {period}"
+                st.button(f"{label} ×", key=f"chip_{field_key}", on_click=reset_filter, args=(field_key,default))
         if min_lead_score:
             st.button(f"Score ≥ {min_lead_score:g}  ×", on_click=reset_filter, args=("scr_min_score",0.0))
         if min_volume:
@@ -241,14 +255,14 @@ def render_stock_screener(db: Database, selected_date: str):
 
     order = {"Model score": "stock_strength_score", "Relative volume": "volume_ratio",
              "20D relative strength": "rs_20d", "1D gain": "return_1d", "1D decline": "return_1d"}
-    sort_by = toolbar.selectbox("Rank matches by", list(order), key="scr_rank_by", label_visibility="collapsed", width=155)
+    sort_by = toolbar.selectbox("Rank matches by", list(order), key="scr_rank_by", label_visibility="collapsed", width=145)
     filtered_df = filtered_df.sort_values([order[sort_by], "symbol"],
                                          ascending=[sort_by == "1D decline", True]).reset_index(drop=True)
     filtered_df['Rank'] = np.arange(1, len(filtered_df) + 1)
 
     with telemetry:
         summary(filtered_df, u_ctx["eligible_count"])
-    display = toolbar.selectbox("View", ["Split desk","Classic views"], label_visibility="collapsed", width=125)
+    display = toolbar.selectbox("View", ["Split desk","Classic views"], label_visibility="collapsed", width=115)
     if filtered_df.empty:
         st.info("No equities match the selected criteria.")
         return
@@ -301,8 +315,10 @@ def render_stock_screener(db: Database, selected_date: str):
     action_bar.download_button("Export CSV", df_disp.to_csv(index=False).encode("utf-8-sig"),
                                file_name=f"screen-{selected_date}.csv", mime="text/csv", on_click="ignore")
     symbols = df_disp["Symbol"].drop_duplicates().tolist()
-    with toolbar.popover("Compare / export"):
+    with toolbar.popover("Compare"):
         shortlist = st.multiselect("Chart shortlist", symbols, key="scr_shortlist")
+        if len(shortlist) > 1:
+            st.dataframe(df_disp[df_disp.Symbol.isin(shortlist)].set_index("Symbol").T, height=260)
         review, export = st.columns(2)
         if review.button("Review shortlist", disabled=not shortlist):
             st.session_state["scr_open_chart"] = shortlist[0]

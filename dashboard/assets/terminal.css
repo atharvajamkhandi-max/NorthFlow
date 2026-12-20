@@ -93,3 +93,6 @@
 .stApp .st-key-shortcut_panel{background:var(--nf-panel);border-radius:10px;padding:9px 12px!important}
 .stApp .st-key-shortcut_panel [data-testid=stVerticalBlock]{gap:4px!important}
 .stApp .st-key-shortcut_panel button[role=radio]{min-height:23px!important}
+.stApp .st-key-rule_chips button{padding:4px 9px!important;min-height:27px!important;border-radius:6px!important;background:var(--nf-inset)!important}
+.stApp .st-key-rule_chips button p{font:500 12px system-ui!important}
+.stApp .st-key-rule_chips{border:1px solid var(--nf-rule);padding:6px 9px;border-radius:9px;background:var(--nf-panel)}
