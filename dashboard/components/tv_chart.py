@@ -365,7 +365,7 @@ def render_tv_candlestick_chart(
             has_benchmark = False
 
     script_tag = _load_lwc_script_tag()
-    comp_height = height + (195 if has_benchmark else 42)
+    comp_height = height + (235 if has_benchmark else 82)
     chart_config = {
         "symbol": symbol,
         "isDark": is_dark,
@@ -436,6 +436,10 @@ def render_tv_candlestick_chart(
     cursor: pointer;
   }}
   .nf-btn-fit:hover {{ border-color: {t['accent']}; color: {t['accent']}; }}
+  .nf-hud-left {{ flex: 1; min-width: 0; gap: 5px; }}
+  .nf-ohlc {{ gap: 3px 8px; }}
+  .nf-ohlc span {{ white-space: nowrap; }}
+  .nf-hud-bar {{ flex-wrap: nowrap; padding: 5px 8px; }}
   #tv-main-container {{ width: 100%; height: {height}px; position: relative; }}
   #tv-bench-header {{
     padding: 5px 12px;
@@ -638,17 +642,7 @@ def render_tv_candlestick_chart(
     if (m.deliv !== null && m.deliv !== undefined) {{
       html += `<span>Deliv <b>${{m.deliv.toFixed(1)}}%</b></span>`;
     }}
-    if (cfg.payload.rsi.length) {{
-    const rsi = chart.addSeries(LWC.LineSeries, {{
-      title: 'RSI (14)', color: '#A78BFA', lineWidth: 2, priceLineVisible: false,
-    }}, 1);
-    rsi.setData(cfg.payload.rsi);
-    chart.panes()[1].setHeight(115);
-    for (const price of [30, 70]) {{
-      rsi.createPriceLine({{price, color: '#64748B', lineWidth: 1, lineStyle: 2}});
-    }}
-  }}
-  if (cfg.showEma20 && m.ema20) html += `<span style="color:var(--nf-accent,#a5dabb)">E20 <b>${{m.ema20.toFixed(1)}}</b></span>`;
+    if (cfg.showEma20 && m.ema20) html += `<span style="color:#38BDF8">E20 <b>${{m.ema20.toFixed(1)}}</b></span>`;
     if (cfg.showEma50 && m.ema50) html += `<span style="color:#F59E0B">E50 <b>${{m.ema50.toFixed(1)}}</b></span>`;
     if (cfg.showEma200 && m.ema200) html += `<span style="color:#A855F7">E200 <b>${{m.ema200.toFixed(1)}}</b></span>`;
     hudEl.innerHTML = html;
@@ -731,6 +725,14 @@ def render_tv_candlestick_chart(
       }}
     }});
     ro.observe(mainEl);
+    const header = document.querySelector(".nf-hud-bar");
+    const sizeChart = () => {{
+      const height = Math.max(130, cfg.height + 76 - header.offsetHeight);
+      mainEl.style.height = height + "px";
+      chart.applyOptions({{height}});
+    }};
+    new ResizeObserver(sizeChart).observe(header);
+    sizeChart();
   }}
 }})();
 </script>

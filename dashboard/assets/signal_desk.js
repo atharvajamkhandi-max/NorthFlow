@@ -12,10 +12,10 @@
     return node;
   };
   const periods = [9,20,21,50,100,200];
-  const colors = ["#efbb57","#64baff","#af94fa","#ed839c","#6dc6bb","#a9aa75"];
+  const colors = ["#efbb57","#38BDF8","#af94fa","#F59E0B","#6dc6bb","#a9aa75"];
   let list = Object.keys(data.lists)[0], symbol = "", interval = "Daily", range = "3M";
   let chart, observer;
-  const enabled = new Set(["EMA 20","Volume"]);
+  const enabled = new Set(["EMA 20","EMA 50","Volume"]);
   const watch = document.createElement("button");
   watch.className = "study-btn";
   watch.textContent = "＋ Watch";
@@ -53,14 +53,14 @@
   function intervalBars(rows) {
     const result = [];
     let previousKey;
-    for (const [time,open,high,low,close,volume] of rows) {
+    for (const [time,open,high,low,close,volume,delivery] of rows) {
       const day = new Date(time + "T00:00:00Z");
       let key = time;
       if (interval === "Weekly") {
         day.setUTCDate(day.getUTCDate() - (day.getUTCDay()+6)%7);
         key = day.toISOString().slice(0,10);
       } else if (interval === "Monthly") key = time.slice(0,7);
-      if (key !== previousKey) result.push({time,open,high,low,close,volume:volume || 0});
+      if (key !== previousKey) result.push({time,open,high,low,close,delivery:interval==="Daily"?delivery:null,volume:volume || 0});
       else {
         const bar = result[result.length-1];
         bar.high = Math.max(bar.high,high);
@@ -138,11 +138,25 @@
   function showOhlc(bar) {
     const node=el("ohlc"); node.replaceChildren();
     if (!bar) return;
-    node.append(text("span",bar.time));
-    for (const [label,k] of [["O","open"],["H","high"],["L","low"],["C","close"]]) {
-      const cell=text("span",label+" ");cell.append(text("b",fmt(bar[k])));node.append(cell);
+    node.append(text("strong",symbol),text("span",bar.time));
+    function field(label,value,color) {
+      const cell=text("span",label+" ");
+      cell.append(text("b",value));
+      if(color) cell.style.color=color;
+      node.append(cell);
     }
+    field("O","\u20b9"+fmt(bar.open));
+    field("H","\u20b9"+fmt(bar.high));
+    field("L","\u20b9"+fmt(bar.low));
+    field("C","\u20b9"+fmt(bar.close)+" ("+signed(bar.change)+")",bar.change>=0?upColor():downColor());
+    field("Vol",new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(bar.volume));
+    if(Number.isFinite(bar.delivery)) field("Deliv",bar.delivery.toFixed(1)+"%");
+    periods.forEach((n,i)=>{
+      if(Number.isFinite(bar["ema"+n])) field("E"+n,bar["ema"+n].toFixed(1),colors[i]);
+    });
   }
+  const upColor=()=>data.mode==="light"?"#059669":"#10B981";
+  const downColor=()=>data.mode==="light"?"#DC2626":"#EF4444";
   function destroyChart(){
     if(observer) observer.disconnect();
     if(chart) {chart.remove();chart=null;}
@@ -152,16 +166,16 @@
     destroyChart();
     const bars=intervalBars(data.bars[symbol] || []);
     const box=el("plot"), last=bars.at(-1);
-    showOhlc(last);
+    showOhlc(null);
     if(!last){box.append(text("p","No price bars through this session.","empty"));return;}
     const lw=LightweightCharts;
     chart=lw.createChart(box,{width:box.clientWidth,height:box.clientHeight,
       layout:{background:{type:"solid",color:css("panel")},textColor:css("soft"),attributionLogo:false,fontSize:10},
-      grid:{vertLines:{color:css("inset")},horzLines:{color:css("inset")}},
+      grid:{vertLines:{color:css("rule")},horzLines:{color:css("rule")}},
       crosshair:{mode:lw.CrosshairMode.Normal},rightPriceScale:{borderColor:css("rule")},
       timeScale:{borderColor:css("rule"),rightOffset:3,minBarSpacing:.3}});
     const close=bars.map(b=>b.close);
-    const up=css("up"),down=css("down");
+    const up=upColor(),down=downColor();
     const candles=el("style").value==="Candles";
     const main=chart.addSeries(candles?lw.CandlestickSeries:lw.LineSeries,candles?
       {upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false}:
@@ -174,7 +188,15 @@
       return true;
     }
     const unavailable=[];
-    periods.forEach((n,i)=>{if(enabled.has("EMA "+n) && !line(ema(close,n),colors[i])) unavailable.push("EMA "+n);});
+    bars.forEach((b,i)=>{b.change=(b.close/(i?close[i-1]:b.open)-1)*100;});
+    periods.forEach((n,i)=>{
+      if(!enabled.has("EMA "+n)) return;
+      const values=ema(close,n);
+      if(!line(values,colors[i])) unavailable.push("EMA "+n);
+      bars.forEach((bar,j)=>{bar["ema"+n]=values[j];});
+    });
+    showOhlc(last);
+    el("fitChart").onclick=()=>{range="All";renderPlot();chart.timeScale().fitContent();};
     if(enabled.has("Volume")) {
       const volume=chart.addSeries(lw.HistogramSeries,{priceScaleId:"vol",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});
       volume.setData(bars.map(b=>({time:b.time,value:b.volume,color:b.close>=b.open?up+"55":down+"55"})));

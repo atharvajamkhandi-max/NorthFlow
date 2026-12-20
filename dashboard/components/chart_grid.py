@@ -2,21 +2,9 @@
 import math
 
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
-from dashboard.components.carbon_chart import render_chart
-
-from database.db import Database
-from dashboard.components.theme import get_theme_tokens
-
-
-@st.cache_data(ttl=300, max_entries=128, show_spinner=False)
-def price_bars(symbols, end):
-    marks = ",".join("?" for _ in symbols)
-    with Database().get_connection() as conn:
-        return pd.read_sql_query(
-            f"SELECT symbol,date,open,high,low,close FROM daily_prices WHERE symbol IN ({marks}) AND date<=? ORDER BY symbol,date",
-            conn, params=[*symbols, end])
+from dashboard.components.signal_desk import chart_bars
+from dashboard.components.tv_chart import render_tv_candlestick_chart
 
 
 def open_chart(symbol):
@@ -36,8 +24,7 @@ def chart_grid(rows, end, key):
     start = (page - 1) * 4
     visible = rows.iloc[start:start + 4]
     st.caption(f"{start + 1}–{start + len(visible)} of {len(rows):,} stocks · daily candles through {end}")
-    bars = price_bars(tuple(visible.symbol), end)
-    t = get_theme_tokens()
+    bars = chart_bars(tuple(visible.symbol), end)
     for i, row in enumerate(visible.itertuples()):
         if i % 2 == 0:
             columns = st.columns(2)
@@ -47,29 +34,16 @@ def chart_grid(rows, end, key):
             group = getattr(row, "basic_industry", None) or getattr(row, "industry", None)
             if pd.notna(group) and group:
                 st.caption(str(group))
-            stock = bars[bars.symbol == row.symbol]
+            stock = pd.DataFrame(bars.get(row.symbol, []), columns=[
+                "date", "open", "high", "low", "close", "volume", "delivery_percentage"])
             if stock.empty:
                 st.caption("No candles available for this period.")
             else:
-                last = stock.iloc[-1]
-                st.markdown(f"₹{last.close:,.2f}  ·  {last.date}")
-                fig = go.Figure(go.Candlestick(x=stock.date, open=stock.open, high=stock.high,
-                    low=stock.low, close=stock.close, increasing_line_color=t["positive"],
-                    decreasing_line_color=t["negative"], name=row.symbol))
-                fig.update_layout(height=180, margin=dict(l=0,r=4,t=4,b=3),
-                    xaxis_rangeslider_visible=False, xaxis_type="category", xaxis_nticks=3,
-                    yaxis_side="right", showlegend=False, paper_bgcolor=t["card_bg"],
-                    plot_bgcolor=t["card_bg"], font_color=t["text_muted"])
-                if hasattr(row, "buy_zone_min"):
-                    fig.add_hrect(y0=row.buy_zone_min, y1=row.buy_zone_max, fillcolor=t["positive"],
-                                  opacity=.14, line_width=0)
-                    for label, price, color in [("Stop", row.stop_loss_price, t["negative"]),
-                                                ("T1", row.target_1_price, t["positive"]),
-                                                ("T2", row.target_2_price, t["positive"])]:
-                        fig.add_hline(y=price, line_color=color, line_dash="dot",
-                                      annotation_text=label)
-                    st.caption(f"{row.pattern} · Entry ₹{row.buy_zone_min:.2f}–{row.buy_zone_max:.2f} · Target 1 reward/risk {row.rr_ratio:.1f}×")
-                render_chart(fig, key=f"{key}_bar_{row.symbol}", config={"displayModeBar":False})
+                for period in (20, 50):
+                    stock[f"ema{period}"] = stock.close.ewm(
+                        span=period, adjust=False, min_periods=period).mean()
+                render_tv_candlestick_chart(stock.tail(100).reset_index(drop=True),
+                                            row.symbol, height=275)
             st.button("Open " + row.symbol + " chart", key=f"{key}_open_{row.symbol}",
                       on_click=open_chart, args=(row.symbol,))
 

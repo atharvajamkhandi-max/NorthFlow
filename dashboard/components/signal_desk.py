@@ -29,7 +29,7 @@ def chart_bars(symbols, end):
                 filters=[("symbol", "in", list(symbols)), ("date", "<=", pd.Timestamp(end))]))
     marks = ",".join("?" for _ in symbols)
     with closing(Database().get_connection()) as conn:
-        recent = pd.read_sql_query(f"SELECT {','.join(FIELDS)} FROM daily_prices WHERE symbol IN ({marks}) AND date<=?",
+        recent = pd.read_sql_query(f"SELECT {','.join(FIELDS)}, delivery_percentage FROM daily_prices WHERE symbol IN ({marks}) AND date<=?",
                                    conn, params=[*symbols, end], parse_dates=["date"])
     frames.append(recent)
     frame = pd.concat(frames, ignore_index=True).drop_duplicates(["symbol", "date"], keep="last")
@@ -38,7 +38,8 @@ def chart_bars(symbols, end):
                   (frame.low <= frame[["close","open"]].min(axis=1))]
     frame["volume"] = frame.volume.fillna(0)
     frame["date"] = frame.date.dt.strftime("%Y-%m-%d")
-    return {symbol: group[["date","open","high","low","close","volume"]].to_numpy().tolist()
+    frame["delivery_percentage"] = frame.delivery_percentage.astype(object).where(frame.delivery_percentage.notna(), None)
+    return {symbol: group[["date","open","high","low","close","volume","delivery_percentage"]].to_numpy().tolist()
             for symbol, group in frame.groupby("symbol")}
 
 

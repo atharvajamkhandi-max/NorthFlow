@@ -47,13 +47,17 @@ h1{font-size:clamp(23px,2.4vw,32px);font-weight:640;letter-spacing:-.075em}.date
 .shell{border-radius:18px}.quote{padding:18px}.tools,.colhead,.foot{background:var(--inset)}
 .stock{gap:5px}.stock .name{min-width:0}.stock[aria-pressed=true]{background:var(--inset)}
 #symbol{display:flex;align-items:center}.quote .company{margin-top:4px}
+.market{flex-wrap:nowrap;justify-content:space-between;padding:4px 8px}
+#ohlc{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center}
+#ohlc span,#fitChart{white-space:nowrap}
+#ohlc strong{color:var(--ink)}
 </style><!-- CHART_ENGINE --></head><body>
 <header><h1><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span id="title"></span></h1><span id="date" class="date"></span></header>
 <div class="shell"><button id="railSwitch" class="rail-switch" aria-controls="stockRail" aria-expanded="false">Stocks ☰</button>
 <div class="workspace"><aside class="listpane" id="stockRail" aria-label="Stock list"><div class="toolbar"><div id="filters" class="filters" role="group" aria-label="Stock lists"></div></div><div class="colhead"><span id="count"></span><span>1D %</span></div><div class="stocklist" id="stocklist" aria-label="Stocks"></div></aside>
 <main id="detail"><div class="quote"><div><h2 id="symbol"></h2><p class="company" id="company"></p></div><div class="price"><span id="price"></span><small id="change"></small></div></div>
 <div class="tools"><span>Bars</span><div id="intervals" class="choice" role="group" aria-label="Candle interval"></div><select id="style" aria-label="Chart style"><option>Candles</option><option>Line</option></select><div class="studybox"><button id="studybtn" class="study-btn" aria-expanded="false">Studies ▾</button><div class="studies" id="studies" hidden></div></div></div>
-<div class="market" id="ohlc" aria-label="Bar values"></div><div id="plot"></div><div class="range"><div id="ranges" role="group" aria-label="Chart range"></div><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>
+<div class="market"><div id="ohlc" aria-label="Bar values"></div><button id="fitChart" class="study-btn">Fit Chart</button></div><div id="plot"></div><div class="range"><div id="ranges" role="group" aria-label="Chart range"></div><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>
 <div class="metrics" id="metrics"></div><div class="reason" id="reason"></div></main><div class="empty" id="empty" hidden></div></div>
 <div class="foot"><span id="group"></span><span>NSE · End of day</span></div></div>
 <script id="desk-data" type="application/json">/* DESK_DATA */</script><script>/* DESK_SCRIPT */</script>
