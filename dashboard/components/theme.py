@@ -522,6 +522,7 @@ def apply_terminal_theme():
     .sector-result small{{color:var(--nf-muted);font:500 .72rem system-ui;margin-bottom:4px}}
     .sector-result strong{{font-size:1rem}}.sector-result b{{font-variant-numeric:tabular-nums}}
     .flow-pill{{width:fit-content;border-radius:999px;background:var(--nf-inset);border:1px solid var(--nf-rule);padding:3px 10px;font-size:.76rem;font-weight:600}}
+    .sector-result meter{{display:block;width:60px;height:7px;accent-color:var(--nf-accent)}}
     .sector-result .gain{{color:var(--nf-up)}}.sector-result .loss{{color:var(--nf-down)}}
     [data-testid="stVerticalBlockBorderWrapper"]:has(.sector-result){{background:var(--nf-panel);border-color:var(--nf-rule);border-radius:14px}}
     @media(max-width:850px){{.sector-result{{grid-template-columns:1fr 1fr}}.nf-title{{padding:14px!important}}}}
