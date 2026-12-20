@@ -142,7 +142,7 @@ N ≥ {min_constituents}
         leaders = filtered.head(8).iloc[::-1]
         fig = go.Figure(go.Bar(x=leaders[measure], y=leaders.entity_name, orientation="h",
                                marker_color=t["accent"], hovertemplate="%{y}<br>%{x:.2f}<extra></extra>"))
-        fig.update_layout(height=70+26*len(leaders), margin=dict(t=5,b=10,l=0,r=12),
+        fig.update_layout(height=100+31*len(leaders), bargap=.43, margin=dict(t=18,b=48,l=12,r=24),
                           xaxis_title=units[focus], yaxis=dict(automargin=True), showlegend=False,
                           paper_bgcolor=t["card_bg"],plot_bgcolor=t["card_bg"],font_color=t["text_primary"])
         render_chart(fig,config={"displayModeBar":False})
@@ -218,6 +218,8 @@ N ≥ {min_constituents}
                 'breadth_qualification': 'Breadth Status'
             }
             df_disp = filtered[[c for c in disp_cols if c in filtered.columns]].rename(columns=rename_map)
+            from dashboard.components.excel_export import excel_bytes
+            st.download_button("Download Excel", excel_bytes(df_disp), file_name=f"northflow-industry-rankings-{selected_date}.xlsx", key="xlsx_industry-rankings")
             st.dataframe(
                 df_disp,
                 use_container_width=True,
@@ -308,6 +310,8 @@ N ≥ {min_constituents}
             })
             from dashboard.components.chart_grid import show_gallery
             if not show_gallery(df_stk_view, selected_date, "flow"):
+                from dashboard.components.excel_export import excel_bytes
+                st.download_button("Download Excel", excel_bytes(df_stk_disp), file_name=f"northflow-industry-constituents-{selected_date}.xlsx", key="xlsx_industry-constituents")
                 st.dataframe(
                     df_stk_disp,
                     use_container_width=True,

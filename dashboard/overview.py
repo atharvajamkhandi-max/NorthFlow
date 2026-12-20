@@ -340,6 +340,8 @@ Multiplier: <b style="color: {regime_color};">{regime_mult:.2f}x</b>
             })
             from dashboard.components.chart_grid import show_gallery
             if not show_gallery(df_drill_stk, selected_date, "overview_group"):
+                from dashboard.components.excel_export import excel_bytes
+                st.download_button("Download Excel", excel_bytes(table_df), file_name=f"northflow-group-constituents-{selected_date}.xlsx", key="xlsx_group-constituents")
                 st.dataframe(table_df, use_container_width=True, hide_index=True)
         else:
             st.info(f"No eligible constituents found for '{active_drill_entity}' under current active market universe filter.")
@@ -501,4 +503,6 @@ Multiplier: <b style="color: {regime_color};">{regime_mult:.2f}x</b>
             'rs_20d_disp': '20D RS',
             'vol_disp': 'Vol Ratio'
         })
+        from dashboard.components.excel_export import excel_bytes
+        st.download_button("Download Excel", excel_bytes(table_stock_view), file_name=f"northflow-market-rankings-{selected_date}.xlsx", key="xlsx_market-rankings")
         st.dataframe(table_stock_view, use_container_width=True, hide_index=True)

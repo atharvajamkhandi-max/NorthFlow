@@ -167,7 +167,7 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     with c_state:
         state_filter = st.selectbox("Flow State Filter", ["All Flow States", "LEADING", "ACCUMULATION", "IMPROVING", "WEAKENING", "LAGGING"], index=0, key="sector_dir_state_filter")
     with c_view:
-        sec_view_mode = st.radio("View", ["Directory", "Heatmap", "Cards"], horizontal=True, key="sec_view_mode_select")
+        sec_view_mode = st.radio("View", ["Directory", "Heatmap", "Cards", "Table"], horizontal=True, key="sec_view_mode_select")
 
     df_filtered = sector_summary.copy()
     if search_query:
@@ -200,6 +200,13 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
         st.info(f"No sectors found matching search query '{search_query}'.")
         return
 
+    from dashboard.components.excel_export import excel_bytes
+    st.download_button("Download Excel", excel_bytes(df_filtered), file_name=f"northflow-sectors-{selected_date}.xlsx",
+                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", icon=":material/download:")
+    if sec_view_mode == "Directory":
+        from dashboard.components.sector_directory import render_directory
+        render_directory(df_filtered)
+        return
     if sec_view_mode == "Heatmap":
         import plotly.graph_objects as go
         metric = st.segmented_control("Colour by return", ["1D","5D","20D"],default="5D") or "5D"

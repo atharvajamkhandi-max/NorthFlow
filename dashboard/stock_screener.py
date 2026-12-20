@@ -199,6 +199,9 @@ def render_stock_screener(db: Database, selected_date: str):
         review, export = st.columns(2)
         if review.button("Review shortlist", disabled=not shortlist):
             st.session_state["scr_open_chart"] = shortlist[0]
+        from dashboard.components.excel_export import excel_bytes
+        export.download_button("Download Excel", excel_bytes(df_disp), file_name=f"northflow-screen-{selected_date}.xlsx",
+                               mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         export.download_button("Export filtered results", df_disp.to_csv(index=False).encode("utf-8-sig"),
                                file_name=f"northflow-screen-{selected_date}.csv", mime="text/csv")
 

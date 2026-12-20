@@ -32,7 +32,7 @@ def render_northflow_sidebar_header():
     t = get_theme_tokens()
     raw_html = f"""<div style="padding: 2px 0 10px 0; border-bottom: 1px solid {t['sidebar_border']}; margin-bottom: 8px;">
 <div style="display: flex; align-items: center; gap: 8px;">
-<div style="width: 26px; height: 26px; border-radius: 5px; background: {t['accent_muted']}; border: 1px solid {t['accent']}; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+<div style="width: 38px; height: 38px; border-radius: 12px; color: #082b1a; background: #96e6b9; border: 1px solid {t['accent']}; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
 ↗
 </div>
 <div>
