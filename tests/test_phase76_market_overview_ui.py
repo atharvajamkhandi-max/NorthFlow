@@ -70,7 +70,8 @@ def latest_trade_date(conn):
 
 @pytest.fixture(scope="module")
 def master_df(conn, latest_trade_date):
-    return pd.read_sql(f"""
+    from analytics.session_caps import session_caps
+    frame = pd.read_sql(f"""
     SELECT 
         s.symbol, s.company_name, s.series, s.sme_status, s.macro_sector, s.industry, s.basic_industry,
         COALESCE(scm.market_cap, 100.0) as market_cap_cr,
@@ -80,6 +81,8 @@ def master_df(conn, latest_trade_date):
     LEFT JOIN stock_metrics m ON s.symbol = m.symbol AND m.date = '{latest_trade_date}'
     WHERE s.active = 1
     """, conn)
+    frame["market_cap_cr"] = frame.symbol.map(session_caps(latest_trade_date)).fillna(0)
+    return frame
 
 # ─────────────────────────────────────────────────────────
 # 1. PRODUCTION IMMUTABILITY VERIFICATION

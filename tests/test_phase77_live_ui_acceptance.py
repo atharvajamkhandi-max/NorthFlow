@@ -65,7 +65,8 @@ def latest_trade_date(conn):
 
 @pytest.fixture(scope="module")
 def master_df(conn, latest_trade_date):
-    return pd.read_sql(f"""
+    from analytics.session_caps import session_caps
+    frame = pd.read_sql(f"""
     SELECT 
         s.symbol, s.company_name, s.series, s.sme_status, s.macro_sector, s.industry, s.basic_industry,
         COALESCE(scm.market_cap, 100.0) as market_cap_cr,
@@ -75,6 +76,8 @@ def master_df(conn, latest_trade_date):
     LEFT JOIN stock_metrics m ON s.symbol = m.symbol AND m.date = '{latest_trade_date}'
     WHERE s.active = 1
     """, conn)
+    frame["market_cap_cr"] = frame.symbol.map(session_caps(latest_trade_date)).fillna(0)
+    return frame
 
 # 1. PRODUCTION IMMUTABILITY
 class TestProductionImmutability:
@@ -106,10 +109,15 @@ class TestLiveAppHealth:
             pytest.skip(f"Streamlit server not reachable on localhost:8501 ({e})")
 
 # 3. INTERACTION AUDIT & DRILLDOWN
+def expected_symbols(frame, threshold):
+    eligible = frame.sme_status.eq("NON_SME") & frame.market_cap_cr.ge(threshold)
+    return set(frame.loc[eligible, "symbol"])
+
+
 class TestLiveInteractionAndDrilldown:
     def test_50k_megacap_drilldown_zero_leakage(self, conn, latest_trade_date, master_df):
         u_50k = resolve_user_universe(latest_trade_date, include_sme=False, min_mcap_cr=50000.0, min_turnover_lakhs=0.0)
-        assert u_50k["eligible_count"] == 440
+        assert u_50k["eligible_symbols"] == expected_symbols(master_df, 50000)
         
         test_inds = [
             "Finished Formulations",
@@ -137,7 +145,7 @@ class TestLiveInteractionAndDrilldown:
         df_stk_raw = get_canonical_stock_quant_score(latest_trade_date)
         df_stk_50k = df_stk_raw[df_stk_raw['symbol'].isin(u_50k['eligible_symbols'])].copy()
         
-        assert len(df_stk_50k) == 440
+        assert set(df_stk_50k.symbol) == expected_symbols(master_df, 50000)
         mcap_map = dict(zip(master_df['symbol'], master_df['market_cap_cr']))
         sme_map = dict(zip(master_df['symbol'], master_df['sme_status']))
         for sym in df_stk_50k['symbol']:
@@ -155,15 +163,15 @@ class TestLiveInteractionAndDrilldown:
         df_stk_filt = df_stk[df_stk['symbol'].isin(u_empty['eligible_symbols'])] if not df_stk.empty else pd.DataFrame()
         assert df_stk_filt.empty
 
-    def test_filter_transition_reversibility(self, latest_trade_date):
+    def test_filter_transition_reversibility(self, latest_trade_date, master_df):
         # 50k -> 1k -> 50k
         u_50k_1 = resolve_user_universe(latest_trade_date, include_sme=False, min_mcap_cr=50000.0, min_turnover_lakhs=0.0)
         u_1k = resolve_user_universe(latest_trade_date, include_sme=False, min_mcap_cr=1000.0, min_turnover_lakhs=0.0)
         u_50k_2 = resolve_user_universe(latest_trade_date, include_sme=False, min_mcap_cr=50000.0, min_turnover_lakhs=0.0)
         
-        assert u_50k_1["eligible_count"] == 440
-        assert u_1k["eligible_count"] == 1594
-        assert u_50k_2["eligible_count"] == 440
+        assert u_50k_1["eligible_symbols"] == expected_symbols(master_df, 50000)
+        assert u_1k["eligible_symbols"] == expected_symbols(master_df, 1000)
+        assert u_50k_2["eligible_symbols"] == expected_symbols(master_df, 50000)
         assert u_50k_1["eligible_symbols"] == u_50k_2["eligible_symbols"]
 
     def test_theme_system_separation(self):
