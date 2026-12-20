@@ -45,6 +45,11 @@ def render_grouped_navigation():
         st.session_state["sidebar_destination"] = current if current in pages else None
         st.selectbox("Go to page", list(pages), format_func=pages.get, index=None,
                      placeholder="Choose a trading page", key="sidebar_destination", on_change=change_page)
+        with st.container(gap=None):
+            for route, label, icon in WORKSPACE:
+                st.button(label, key=f"navitem_{icon}", icon=f":material/{icon}:",
+                          type="primary" if current == route else "tertiary",
+                          on_click=set_page, args=(route,), width="stretch")
         with st.popover("Research & tools"):
             for group in ("Model research", "System"):
                 st.caption(group)

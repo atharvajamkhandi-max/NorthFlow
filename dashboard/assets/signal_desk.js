@@ -119,7 +119,7 @@
       button.setAttribute("aria-pressed",String(symbol===ticker));
       name.append(text("strong",ticker),text("small",meta.company_name || ticker));
       const canvas=document.createElement("canvas");canvas.width=70;canvas.height=42;canvas.setAttribute("aria-hidden","true");
-      button.append(name,canvas,text("span",signed(change),"move "+(change<0?"down":"up")));
+      button.append(companyMark(ticker),name,canvas,text("span",signed(change),"move "+(change<0?"down":"up")));
       spark(canvas,bars,css(change<0?"down":"up"));
       button.onclick=()=>{
         symbol=ticker;
@@ -213,7 +213,7 @@
     catch {watch.textContent="＋ Watch";}
     const m=data.names[symbol];el("detail").hidden=!m;el("empty").hidden=!!m;
     if(!m){destroyChart();el("empty").textContent="No qualifying stocks for this list on "+data.date+".";el("group").textContent="";return;}
-    el("symbol").textContent=symbol;el("company").textContent=m.company_name || symbol;
+    el("symbol").replaceChildren(companyMark(symbol),document.createTextNode(symbol));el("company").textContent=m.company_name || symbol;
     const bars=data.bars[symbol] || [], move=dailyMove(bars), last=bars.at(-1);
     el("price").textContent="₹"+fmt(last?.[4]);
     el("change").textContent=signed(move)+" · "+(last?.[0] || data.date);

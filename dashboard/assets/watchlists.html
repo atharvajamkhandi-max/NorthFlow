@@ -7,6 +7,13 @@ form,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:gri
 input,select,button{max-width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 button{cursor:pointer;color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
 h2{margin:0 0 12px;font-size:18px}.scroll{overflow:auto;max-height:290px}table{width:100%;border-collapse:collapse}td,th{white-space:nowrap;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th,small{color:var(--dim)}#notice{min-height:1.4em;color:var(--accent)}.hit{font-weight:700;color:var(--accent)}
+
+.company-mark{display:inline-grid;place-items:center;vertical-align:middle;width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:#e4f2e9;color:#215a46;font:700 10px system-ui;overflow:hidden;margin-right:6px}
+.company-mark:has(img){background:#fff}.company-mark img{width:100%;height:100%;object-fit:contain;padding:3px}
+
+html{--panel:#101715;--line:#2c3932;--accent:#96e6b9}html.light{--panel:white;--line:#d8e5dc;--accent:#17674e}
+section{border-radius:18px}button[type=submit],form button{background:var(--accent);color:var(--panel);font-weight:650}
+th{background:var(--bg);font-size:12px}tbody tr:hover{background:var(--bg)}
 </style><body><section><div class="row"><label>Watchlist<select id="lists"></select></label><form id="create"><label>New list name<input id="listName" maxlength="50" required></label><button>Create list</button></form></div></section>
 <section><h2>Track a stock</h2><form id="entry"><label>Symbol or company<input id="ticker" list="names" placeholder="Find a stock" required></label><datalist id="names"></datalist><label>Closing price alert<select id="direction"><option value="">Track only</option><option value="above">At or above</option><option value="below">At or below</option></select></label><label>Level (₹)<input id="level" type="number" step="any" min="0.0001" disabled></label><button>Save stock</button></form><p id="notice" role="status"></p><div id="results" class="scroll"></div></section>
 <script>/*STORE*/
@@ -27,6 +34,7 @@ function render(){
  const price=q[item.symbol]||{}, has=Number.isFinite(price.close), hit=has&&item.direction&&(item.direction==="above"?price.close>=item.level:price.close<=item.level);
  const tr=table.insertRow();for(const value of [item.symbol,fmt(price.close),fmt(price.return_1d),fmt(price.delivery_percentage),fmt(price.volume_ratio),item.direction?(item.direction==="above"?"≥ ₹":"≤ ₹")+fmt(item.level):"—",!has?"No session close":hit?"Level met":item.direction?"Watching":"Tracked"]){tr.insertCell().textContent=value}
  if(hit)tr.cells[6].className="hit";
+ tr.cells[0].prepend(companyMark(item.symbol));
  const cell=tr.insertCell();for(const label of ["Edit","Remove"]){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-label",label+" "+item.symbol);b.onclick=()=>{
  if(label==="Remove"){transact(all=>{const l=all.find(l=>l.name===selected);l.items=l.items.filter(x=>x.symbol!==item.symbol)});return}
  $("ticker").value=item.symbol;$("direction").value=item.direction||"";updateLevel();$("level").value=item.level||"";$("ticker").focus()};cell.append(b)}}
