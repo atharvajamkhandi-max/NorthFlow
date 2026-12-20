@@ -3,6 +3,8 @@ Database manager and query helper methods for SQLite using standard library sqli
 Supports batch inserts, transactions, upserts, and safe concurrency.
 """
 
+from contextvars import ContextVar
+
 import sqlite3
 import logging
 from pathlib import Path
@@ -17,17 +19,25 @@ from database.schema import ALL_TABLE_DDLS, INDEXES
 logger = logging.getLogger(__name__)
 
 
+dashboard_snapshot = ContextVar("dashboard_snapshot", default=None)
+
+
 class Database:
     """
     Thread-safe Database connection and repository manager.
     """
 
     def __init__(self, db_path: Optional[Union[str, Path]] = None):
-        self.db_path = Path(db_path) if db_path else DATABASE_PATH
+        self.read_only = db_path is None and dashboard_snapshot.get() is not None
+        self.db_path = Path(db_path or dashboard_snapshot.get() or DATABASE_PATH)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
     def get_connection(self) -> sqlite3.Connection:
         """Returns a configured SQLite connection with WAL mode and timeout."""
+        if self.read_only:
+            conn = sqlite3.connect(self.db_path.as_uri() + "?mode=ro&immutable=1", uri=True)
+            conn.row_factory = sqlite3.Row
+            return conn
         conn = sqlite3.connect(self.db_path, timeout=SQLITE_TIMEOUT)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL;")

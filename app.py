@@ -7,6 +7,8 @@ Coverage Universe: 3,363 Equities & SMEs (Active Market Universe).
 Phase 71.3: Institutional Light Theme Polish & Grouped Sidebar Navigation Rail.
 """
 
+import logging
+import sqlite3
 import sys
 from pathlib import Path
 import streamlit as st
@@ -22,7 +24,8 @@ st.set_page_config(
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from database.db import Database
+from database.db import Database, dashboard_snapshot
+from database.dashboard_snapshot import published_snapshot
 from dashboard.components.theme import apply_terminal_theme
 from dashboard.components.branding import render_northflow_sidebar_header, render_northflow_trust_footer
 from dashboard.components.global_state import (
@@ -46,24 +49,43 @@ from dashboard.stock_screener import render_stock_screener
 from dashboard.data_quality import render_data_quality
 from dashboard.settings_view import render_settings_view
 
+@st.cache_resource(ttl=120, show_spinner=False)
+def cached_published_snapshot():
+    return published_snapshot()
+
+
 def main():
+    dashboard_snapshot.set(None)
     # Initialize global state & inject NorthFlow theme
     init_global_state()
     apply_terminal_theme()
 
-    db = Database()
-    dates = db.get_existing_price_dates()
-
-    if not dates:
-        st.warning("⚠️ Database is empty. Please run initial setup first:")
-        st.code("python scripts/initial_setup.py --days 30", language="bash")
+    render_northflow_sidebar_header()
+    page = render_grouped_navigation()
+    if page == "Private quotes":
+        from dashboard.private_quotes import render_private_quotes
+        render_private_quotes()
+        render_northflow_trust_footer()
         return
 
-    # NorthFlow Sidebar Header
-    render_northflow_sidebar_header()
+    db = Database()
+    try:
+        dates = db.get_existing_price_dates()
+    except sqlite3.DatabaseError:
+        logging.exception("Could not read deployed market database")
+        try:
+            dashboard_snapshot.set(cached_published_snapshot())
+            db = Database()
+            dates = db.get_existing_price_dates()
+        except Exception:
+            logging.exception("Could not load published market database")
+            st.error("End-of-day data is temporarily unavailable. Private Upstox quotes are available from Go to page.")
+            return
+    if not dates:
+        st.warning("No end-of-day sessions are available.")
+        return
 
     from dashboard.components.universe_service import CAP_BANDS
-    page = render_grouped_navigation()
     with st.sidebar.expander("Stock filters"):
         st.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
                          help="Baseline market capitalization in ₹ crore. Applies alongside the classification filters.")
@@ -100,9 +122,6 @@ def main():
             @media(max-width:680px){.st-key-desk_heading {gap:.25rem .8rem!important}.st-key-stock_workspace iframe{height:720px!important}}
         """ + focus_style + "</style>")
         render_signal_desk(selected_date)
-    elif page == "Private quotes":
-        from dashboard.private_quotes import render_private_quotes
-        render_private_quotes()
     elif page == "Watchlists":
         from dashboard.components.watchlists import render_watchlists
         render_watchlists(selected_date)
