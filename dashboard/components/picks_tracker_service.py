@@ -32,6 +32,14 @@ def session_liquidity(selected_date):
 @st.cache_data(ttl=300, max_entries=8, show_spinner=False)
 def quality_scan(selected_date):
     """Evaluate all active symbols before applying user filters or holding periods."""
+    from dashboard.components.scan_cache import read_scan
+    saved = read_scan(str(selected_date))
+    if saved is not None:
+        return saved
+    return calculate_scan(selected_date)
+
+
+def calculate_scan(selected_date):
     with Database().get_connection() as conn:
         stocks = pd.read_sql("""SELECT s.symbol,s.company_name,s.industry,s.macro_sector,
             m.rs_5d,m.rs_20d,m.leadership_score

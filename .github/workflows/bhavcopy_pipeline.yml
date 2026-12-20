@@ -138,12 +138,16 @@ jobs:
           python -m pytest tests/test_canonical_v3_2_unification.py -q --tb=short
 
       # ── 8. Commit & Push validated DB back to repo ────────────────────────
+      - name: Prepare Stock Desk setup results
+        if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
+        run: python -m dashboard.components.scan_cache
+
       - name: Commit & Push Updated Database
         if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/overview_indices.csv data/market_flow.db data/archived_closes.parquet data/chart_history/
+          git add data/quality_scan.parquet data/overview_indices.csv data/market_flow.db data/archived_closes.parquet data/chart_history/
           if git diff --staged --quiet; then
             echo "ℹ️  No database changes to commit (pipeline was idempotent / no new data)."
           else
