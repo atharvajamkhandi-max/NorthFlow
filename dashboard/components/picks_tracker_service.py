@@ -1,10 +1,4 @@
-"""
-Institutional Pre-Breakout Support & Resistance Trade Strategy Engine.
-NorthFlow Quantitative Trading & Accountability Terminal.
-Ultra-Fast Vectorized & On-Demand Segmented Implementation (Sub-300ms Page Load).
-"""
-
-import sqlite3
+"""Daily OHLCV setup qualification and retrospective tracking."""
 import pandas as pd
 import numpy as np
 import streamlit as st
@@ -13,186 +7,140 @@ from typing import Dict, Any, List, Optional
 from database.db import Database
 from dashboard.components.theme import get_theme_tokens
 
-@st.cache_data(ttl=300)
-def structural_candidates(selected_date: str, horizon: str) -> pd.DataFrame:
-    """
-    Computes high-conviction pre-breakout setups with dynamic Support/Resistance geometry.
-    Fast vectorized implementation with up-front candidate filtering and caching.
-    """
-    db = Database()
-    conn = db.get_connection()
-    
-    # 1. Fast Candidate Filter (Only evaluate stocks in uptrend with liquidity)
-    df_metrics = pd.read_sql("""
-        SELECT 
-            m.symbol, s.company_name, s.macro_sector, s.industry,
-            m.close, m.rs_5d, m.rs_20d, m.volume_ratio, m.above_20ema, m.above_50ema
-        FROM stock_metrics m
-        JOIN stocks s ON m.symbol = s.symbol
-        WHERE m.date = ? AND s.active = 1 AND m.above_50ema = 1 AND m.close >= 25.0
-    """, conn, params=[selected_date])
-    
-    if df_metrics.empty:
-        return pd.DataFrame()
-        
-    candidate_symbols = df_metrics['symbol'].tolist()
-    if not candidate_symbols:
-        return pd.DataFrame()
-        
-    # 2. Fetch price bars for only candidate symbols for the last 60 sessions
-    recent_dates = pd.read_sql("""
-        SELECT DISTINCT date FROM daily_prices WHERE date <= ? ORDER BY date DESC LIMIT 60
-    """, conn, params=[selected_date])['date'].tolist()
-    
-    if len(recent_dates) < 20:
-        return pd.DataFrame()
-        
-    start_d = recent_dates[-1]
-    
-    # Fast in-memory query
-    placeholders = ",".join(["?"] * len(candidate_symbols))
-    sql = f"""
-        SELECT symbol, date, open, high, low, close, volume
-        FROM daily_prices
-        WHERE date >= ? AND date <= ? AND symbol IN ({placeholders})
-        ORDER BY symbol, date ASC
-    """
-    df_prices = pd.read_sql(sql, conn, params=[start_d, selected_date] + candidate_symbols)
-    if df_prices.empty:
-        return pd.DataFrame()
+from analytics.setup_patterns import evaluate, FAMILIES
+from dashboard.components.setup_groups import history, listing_dates
 
-    metrics_map = df_metrics.set_index('symbol').to_dict('index')
-    setups = []
-    if horizon == "MONTHLY":
-        from dashboard.components.technical_history import prices, continuous_window
-        history = continuous_window(prices(), selected_date).tail(64)
-        if len(history) < 64 or history.index[-1] != pd.Timestamp(selected_date):
-            return pd.DataFrame()
-        position_history = history.dropna(axis=1)
-        quarter_return = position_history.iloc[-1].div(position_history.iloc[0]).sub(1)
 
-    for sym, group in df_prices.groupby('symbol'):
-        if len(group) < 20:
+@st.cache_data(ttl=300, max_entries=8, show_spinner=False)
+def quality_scan(selected_date):
+    """Evaluate all active symbols before applying user filters or holding periods."""
+    with Database().get_connection() as conn:
+        stocks = pd.read_sql("""SELECT s.symbol,s.company_name,s.industry,s.macro_sector,
+            m.rs_5d,m.rs_20d,m.leadership_score
+            FROM stocks s LEFT JOIN stock_metrics m ON m.symbol=s.symbol AND m.date=?
+            WHERE s.active=1""", conn, params=[selected_date]).set_index("symbol")
+    data = history()
+    end = pd.Timestamp(selected_date)
+    dates = pd.DatetimeIndex(data.date.unique()).sort_values()
+    dates = dates[dates <= end][-180:]
+    bars = data[data.date.isin(dates)]
+    stocks["reason"] = "Missing current session or insufficient history"
+    if len(dates)<30 or dates[-1]!=end:
+        return stocks.reset_index()
+    recent = bars[bars.date.isin(dates[-21:])].copy()
+    recent["value"] = recent.close * recent.volume / 1e7
+    previous = recent[recent.date < end].groupby("symbol")
+    stocks["median_cr"] = previous.value.median()
+    stocks["days_5cr"] = previous.value.apply(lambda x: x.ge(5).sum())
+    stocks["shares"] = previous.volume.median()
+    liquid = stocks.median_cr.ge(10) & stocks.days_5cr.ge(16) & stocks.shares.ge(50000)
+    stocks.loc[~liquid,"reason"] = "Liquidity below minimum"
+    rising = stocks.rs_5d.gt(0) & liquid
+    peers = rising.groupby(stocks.industry)
+    stocks["peer_count"] = liquid.groupby(stocks.industry).transform("sum") - liquid.astype(int)
+    stocks["breadth"] = (peers.transform("sum") - rising.astype(int)) / stocks.peer_count.clip(lower=1)
+    listings = listing_dates()
+    for sym,g in bars[bars.symbol.isin(stocks.index[liquid])].groupby("symbol"):
+        b = g.set_index("date").sort_index()
+        ipo = sym in listings and 14 <= (end-listings[sym]).days <= 365
+        minimum = 30 if ipo else 65
+        if len(b)<minimum or not b.index[-minimum:].equals(dates[-minimum:]):
             continue
-            
-        m_data = metrics_map.get(sym, None)
-        if not m_data:
+        gaps = np.flatnonzero(b.index.to_series().diff().dt.days.gt(10))
+        if gaps.size:
+            b = b.iloc[gaps[-1]:]
+        if len(b)<minimum:
             continue
-            
-        curr_close = float(group['close'].iloc[-1])
-        highs = group['high'].values
-        lows = group['low'].values
-        closes = group['close'].values
-        
-        # S/R Calculations
-        res_1 = float(np.max(highs[-21:-1])) if len(highs) >= 21 else float(np.max(highs[:-1]))
-        res_2 = float(np.max(highs))
-        supp_10d = float(np.min(lows[-10:]))
-        
-        ema_20 = float(pd.Series(closes).ewm(span=20, adjust=False).mean().iloc[-1])
-        ema_50 = float(pd.Series(closes).ewm(span=50, adjust=False).mean().iloc[-1])
-        if horizon == "DAILY":
-            res_1 = float(np.max(highs[-11:-1]))
-            supp_10d = float(np.min(lows[-5:]))
-        elif horizon == "MONTHLY":
-            if sym not in quarter_return or quarter_return[sym] <= 0:
-                continue
-            position_closes = position_history[sym]
-            if position_closes.iloc[-1] <= position_closes.tail(50).mean():
-                continue
-            res_1 = max(res_1, float(position_closes.iloc[:-1].max()))
-            res_2 = max(res_2, res_1)
-            supp_10d = float(np.min(lows[-20:]))
-        
-        structural_stop = min(supp_10d * 0.992, ema_20 * 0.99)
-        risk_pct = ((curr_close - structural_stop) / curr_close) * 100.0
-        
-        reward_t1_pct = ((res_1 - curr_close) / curr_close) * 100.0
-        target_2 = max(res_2, res_1 * 1.08)
-        reward_t2_pct = ((target_2 - curr_close) / curr_close) * 100.0
-        
-        max_risk = {"DAILY": 4.0, "MONTHLY": 10.0}.get(horizon, 5.5)
-        if risk_pct < 0.6 or risk_pct > max_risk or reward_t1_pct < 2.0:
+        c = b.close
+        price = c.iloc[-1]
+        # Measure the advance preceding the pullback, excluding the trigger candle.
+        leg = c.iloc[-26:-5]
+        travel = leg.diff().abs().sum()
+        efficiency = (leg.iloc[-1]-leg.iloc[0])/travel if travel else 0
+        quarter = price/c.iloc[-64]-1 if len(c)>=64 else np.nan
+        stocks.loc[sym,["efficiency","quarter_return"]] = [efficiency,quarter]
+        try:
+            study = evaluate(b,14,listing_date=listings.get(sym),latest_only=True)
+        except ValueError:
+            stocks.at[sym,"reason"] = "Invalid price history"
             continue
-            
-        rr_ratio = reward_t1_pct / risk_pct
-        if rr_ratio < 1.8:
+        r = study.iloc[-1]
+        patterns = [key for key in FAMILIES if r[key]]
+        quiet = b.volume.iloc[-6:-1].median() < .85*b.volume.iloc[-21:-6].median()
+        rebound = price > b.high.iloc[-2] and r.RSI > study.RSI.iloc[-2]
+        if quiet and rebound and efficiency>.2 and b.low.iloc[-4:].min() <= r["EMA 21"]*1.015 and price>r["EMA 21"]:
+            patterns.append("EMA 21 pullback")
+        if r["Base-to-Boost"] and price <= r["Resistance reference"] and not quiet:
+            patterns.remove("Base-to-Boost")
+        stocks.loc[sym,["rsi14","volume_ratio","pattern","current_price"]] = [
+            r.RSI,r["Relative volume"]," + ".join(patterns),price]
+        row = stocks.loc[sym]
+        if not patterns or r["Hidden Bearish"]:
+            reason = "No qualifying pattern or bearish conflict"
+        elif not (rebound and 40<=r.RSI<=78 and price>r["EMA 21"]):
+            reason = "Await price and RSI reclaim"
+        elif not (efficiency>=.12 or (quiet and quarter>.10) or ipo):
+            reason = "Choppy or declining prior advance"
+        elif not (r["Relative volume"]>=1.2 or (quiet and r["Relative volume"]>=.9)):
+            reason = "Insufficient demand volume"
+        elif not (row.rs_20d>0 and row.leadership_score>=50):
+            reason = "Weak relative strength or leadership"
+        elif row.peer_count>=3 and row.breadth<.35:
+            reason = "Weak industry participation"
+        else:
+            reason = "Qualified"
+        stocks.at[sym,"reason"] = reason
+        if reason!="Qualified":
             continue
-
-        range_5d = (np.max(highs[-5:]) - np.min(lows[-5:])) / curr_close
-        range_20d = (np.max(highs[-20:]) - np.min(lows[-20:])) / curr_close
-        is_vcp = range_5d < (range_20d * 0.65)
-        is_ema_pullback = abs(curr_close - ema_20) / ema_20 < 0.025 and curr_close >= ema_20
-        is_pre_breakout_coil = 1.2 <= reward_t1_pct <= 6.0 and curr_close > ema_20
-        
-        if not (is_vcp or is_ema_pullback or is_pre_breakout_coil):
+        stop = min(r["Stop reference"],b.low.iloc[-1]-.25*r.ATR)
+        entry = price*1.003
+        risk = entry-stop
+        highs = b.high.iloc[-64:-1]
+        pivots = highs[highs.eq(highs.rolling(5,center=True).max())]
+        supply = pivots[pivots>entry].min()
+        if highs.max()>entry:
+            supply = min(highs.max(),supply)
+        target = min(entry+2*risk,supply)
+        if risk<=0 or target-entry<1.8*risk:
+            stocks.at[sym,"reason"] = "Overhead supply too close"
             continue
+        score = (.35*row.leadership_score + 20*max(0,efficiency) +
+                 15*min(r["Relative volume"]/2,1) + 15*float(quiet) +
+                 15*(row.breadth if row.peer_count>=3 else .5))
+        levels = dict(buy_zone_min=price,buy_zone_max=entry,stop_loss_price=stop,
+                      stop_loss_pct=100*risk/entry,target_1_price=target,
+                      target_1_pct=100*(target/entry-1),target_2_price=entry+3*risk,
+                      target_2_pct=300*risk/entry,rr_ratio=(target-entry)/risk,
+                      rank_score=score,quiet=bool(quiet))
+        for key,value in levels.items():
+            stocks.at[sym,key]=value
+    return stocks.reset_index()
 
-        if horizon == "DAILY":
-            if m_data['volume_ratio'] < 1.4 and not is_vcp:
-                continue
-            horizon_title = "⚡ Daily Momentum (1-3 Days)"
-            strategy_rule = "Ranked by relative volume and five-session relative strength. The first target is the prior ten-session high."
-            
-        elif horizon == "WEEKLY":
-            if m_data['rs_20d'] < 1.0 or not m_data['above_20ema']:
-                continue
-            horizon_title = "📅 Weekly Swing (1-2 Weeks)"
-            strategy_rule = "Swing setup near 20-EMA demand confluence. Book 50% at Target 1 (Overhead Resistance), trail remaining 50% along 20-EMA to Target 2."
-            
-        elif horizon == "MONTHLY":
-            if m_data['rs_20d'] < 4.0:
-                continue
-            horizon_title = "🗓️ Monthly Position (1-3 Months)"
-            strategy_rule = "Requires a positive 63-session return and a close above the 50-session average. The first target uses prior quarterly closing resistance or the prior 20-session high, whichever is higher."
-            
-        else:  # LONG_TERM
-            if m_data['rs_20d'] < 6.0:
-                continue
-            horizon_title = "💎 Long-Term Compounder (6-12 Months)"
-            strategy_rule = "Institutional core leader. Trail stop under 50-EMA structural weekly base for multi-quarter compounding."
 
-        pattern_name = "VCP Contraction Base" if is_vcp else ("20-EMA Demand Confluence" if is_ema_pullback else "Pre-Breakout Resistance Coil")
+def horizon_review(selected_date,horizon):
+    rows=quality_scan(selected_date).copy()
+    if "stop_loss_pct" not in rows:
+        return rows
+    limit={"DAILY":4,"WEEKLY":5.5,"MONTHLY":10,"LONG_TERM":10}[horizon]
+    fits=rows.stop_loss_pct.between(.6,limit) & rows.target_1_pct.ge(2)
+    if horizon=="DAILY":
+        fits &= rows.rs_5d.gt(0) & rows.volume_ratio.ge(1.4)
+    elif horizon=="WEEKLY":
+        fits &= rows.rs_20d.ge(1)
+    else:
+        fits &= rows.quarter_return.gt(.1) & rows.rs_20d.ge(4 if horizon=="MONTHLY" else 6)
+    rows.loc[rows.reason.eq("Qualified") & ~fits,"reason"]="Outside horizon risk or strength limits"
+    return rows
 
-        setups.append({
-            "symbol": sym,
-            "company_name": m_data['company_name'],
-            "industry": m_data['industry'],
-            "macro_sector": m_data['macro_sector'],
-            "current_price": curr_close,
-            "buy_zone_min": curr_close * 0.993,
-            "buy_zone_max": curr_close * 1.008,
-            "target_1_price": res_1,
-            "target_1_pct": reward_t1_pct,
-            "target_2_price": target_2,
-            "target_2_pct": reward_t2_pct,
-            "stop_loss_price": structural_stop,
-            "stop_loss_pct": risk_pct,
-            "rr_ratio": rr_ratio,
-            "pattern": pattern_name,
-            "volume_ratio": m_data['volume_ratio'],
-            "rs_20d": m_data['rs_20d'],
-            "horizon_label": horizon_title,
-            "strategy_rule": strategy_rule,
-            "short_strength": m_data["rs_5d"],
-            "pullback_fit": -abs(curr_close / ema_20 - 1),
-            "quarter_return": quarter_return[sym] if horizon == "MONTHLY" else None,
-            "rank_score": (rr_ratio * 10.0) + (m_data['rs_20d'] * 0.5) + (m_data['volume_ratio'] * 5.0)
-        })
 
-    if not setups:
-        return pd.DataFrame()
-        
-    df_res = pd.DataFrame(setups)
-    weights = {
-        "DAILY": {"volume_ratio": .45, "short_strength": .40, "rr_ratio": .15},
-        "WEEKLY": {"rs_20d": .40, "pullback_fit": .35, "rr_ratio": .25},
-        "MONTHLY": {"quarter_return": .65, "rs_20d": .20, "rr_ratio": .15},
-    }
-    if horizon in weights:
-        df_res["rank_score"] = 100 * sum(df_res[col].rank(pct=True).fillna(0) * weight
-                                         for col, weight in weights[horizon].items())
-    return df_res.sort_values(["rank_score", "symbol"], ascending=[False, True])
+def structural_candidates(selected_date,horizon):
+    rows=horizon_review(selected_date,horizon)
+    picks=rows[rows.reason.eq("Qualified")].copy()
+    if picks.empty:
+        return picks
+    picks["horizon_label"]=horizon
+    picks["strategy_rule"]="Review the reclaim near the signal close. Recheck risk above the entry range. Targets use 2R and 3R projections with the first capped at observed supply."
+    return picks.sort_values(["rank_score","symbol"],ascending=[False,True])
 
 
 def compute_structural_quality_picks(selected_date, horizon="DAILY", eligible_symbols=None):
@@ -201,7 +149,7 @@ def compute_structural_quality_picks(selected_date, horizon="DAILY", eligible_sy
         return ranked
     if eligible_symbols is not None:
         ranked = ranked[ranked.symbol.isin(eligible_symbols)]
-    df_res = ranked.head(6).reset_index(drop=True)
+    df_res = ranked.reset_index(drop=True)
     df_res['rank'] = np.arange(1, len(df_res) + 1)
     return df_res
 
@@ -244,7 +192,7 @@ def compute_structural_trade_lifecycle_ledger(selected_date: str) -> pd.DataFram
         try:
             d_setups = compute_structural_quality_picks(d, horizon="DAILY")
             w_setups = compute_structural_quality_picks(d, horizon="WEEKLY")
-            session_setups = pd.concat([d_setups.head(2), w_setups.head(2)], ignore_index=True) if not d_setups.empty or not w_setups.empty else pd.DataFrame()
+            session_setups = pd.concat([d_setups, w_setups], ignore_index=True).drop_duplicates("symbol") if not d_setups.empty or not w_setups.empty else pd.DataFrame()
         except Exception:
             session_setups = pd.DataFrame()
             
@@ -328,8 +276,8 @@ def render_quality_picks_dashboard(db: Database, selected_date: str):
     from dashboard.components.topbar import render_topbar
     render_topbar(selected_date, page_title="Swing setups")
     with st.expander("How stocks qualify"):
-        st.write("The engine looks for a contraction base, a pullback to the 20 EMA, or a coil below resistance. Candidates close above the 50 EMA at ₹25 or more.")
-        st.write("The minimum stop distance is 0.6%. The maximum is 4% for daily, 10% for monthly and 5.5% for the other horizons. The first target must offer at least 2% upside and 1.8 times the risk. The entry zone spans 99.3–100.8% of the signal close.")
+        st.write("Prior 20 sessions require median daily close times volume of INR 10 crore, at least 16 days above or at 5 crore and median volume of 50,000 shares. Daily RSI 14 must rise through a price reclaim above yesterday's high and EMA 21. Relative strength, leadership, prior trend and industry peers also count.")
+        st.write("Maximum entry is 0.3% above close. Risk limits are 0.6% to 4% daily, 5.5% weekly or 10% longer. The first objective needs 2% upside and 1.8R. Scores rank evidence and have no probability interpretation.")
         st.caption("The setup chart shows proposed levels. The lifecycle ledger assumes entry at the signal close and checks subsequent daily highs and lows against the targets and stop.")
 
     # Segmented Control for instantaneous tab loading
@@ -356,18 +304,23 @@ def render_structural_horizon_view(selected_date: str, horizon: str, t: Dict[str
     universe = get_current_universe_context(selected_date)
     picks_df = compute_structural_quality_picks(selected_date, horizon,
                  universe["eligible_symbols"] if universe["is_filtered"] else None)
-    descriptions = {"DAILY": "1–3 days · Relative volume and five-session strength · Prior ten-session high",
-                    "WEEKLY": "1–2 weeks · Twenty-session relative strength and proximity to EMA 20",
-                    "MONTHLY": "1–3 months · Quarterly trend and overhead resistance"}
-    if horizon in descriptions:
-        st.caption(descriptions[horizon])
-    
+    audit=horizon_review(selected_date,horizon)
+    audit=audit[audit.symbol.isin(universe["eligible_symbols"])]
+    st.caption(f"{len(audit):,} active symbols in scope · {len(picks_df)} matches · Daily candles through {selected_date}")
+    with st.expander("Check any stock"):
+        query=st.text_input("Symbol or company",key="audit_"+horizon).strip()
+        if query:
+            audit=audit[audit.symbol.str.contains(query,case=False,regex=False) | audit.company_name.str.contains(query,case=False,regex=False)]
+        fields=["symbol","reason","pattern","median_cr","days_5cr","shares","rsi14","efficiency","volume_ratio","breadth","leadership_score","rank_score"]
+        st.dataframe(audit.reindex(columns=fields).round(2),hide_index=True)
+        st.caption("Median value in crore and median shares use 20 prior sessions. Efficiency measures net advance divided by total price movement. Breadth measures liquid industry peers with positive five-day relative strength.")
     if picks_df.empty:
-        st.info(f"🛡️ **No High-Conviction Pre-Breakout {horizon} Setups Today.** (Quality Filter is Active — Zero Compulsion. Market geometry does not offer asymmetric R:R today, preserving capital).")
+        st.info("No setups passed all checks for this holding period.")
         return
 
-    st.markdown(f"<div style='font-size: 0.85rem; color: {t['text_muted']}; margin-bottom: 12px;'>Displaying <b>{len(picks_df)}</b> high-asymmetry structural setups for session <b>{selected_date}</b>:</div>", unsafe_allow_html=True)
-
+    with st.expander("Compare evidence for all matches"):
+        st.dataframe(picks_df[["rank","symbol","pattern","median_cr","rsi14","efficiency","quiet","volume_ratio","breadth","rr_ratio","rank_score"]].round(2),hide_index=True)
+        st.caption("Quiet means median volume contracted by more than 15% before the signal. The ranking score combines leadership, trend efficiency, demand volume, contraction and peer strength.")
     review = st.segmented_control("Setup display", ["Stock desk", "Compare setups", "Trade details"], default="Stock desk", key=f"setup_view_{horizon}")
     if review in (None, "Stock desk"):
         from dashboard.components.signal_desk import inline_results
@@ -453,7 +406,7 @@ def render_structural_horizon_view(selected_date: str, horizon: str, t: Dict[str
         <!-- TRADE STRATEGY & EXECUTION PLAYBOOK -->
         <div style="background: {t['card_bg']}; border-left: 3px solid {t['accent']}; padding: 8px 12px; border-radius: 0 4px 4px 0; font-size: 0.74rem; color: {t['text_secondary']}; line-height: 1.4;">
         <b>🎯 Trade Strategy & Execution Playbook:</b> {r['strategy_rule']}<br>
-        <span style="color: {t['text_muted']};"><b>Execution Rule:</b> Enter in the pre-breakout accumulation zone. If price hits Target 1 (₹{r['target_1_price']:.2f}), lock in 50% profit and immediately shift stop-loss to entry price (Breakeven). Trail remaining quantity for Target 2.</span>
+        <span>Median daily value INR {r['median_cr']:.1f} Cr | RSI 14 {r['rsi14']:.1f} | Relative volume {r['volume_ratio']:.2f}x | Efficiency {r['efficiency']:.2f}</span>
         </div>
         </div>
         """
