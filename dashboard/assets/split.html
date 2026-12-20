@@ -12,7 +12,7 @@ header{height:40px;border-bottom:1px solid var(--line)}
 button,input,select,.view{font:inherit;color:var(--ink);background:var(--alt);border:1px solid var(--line);padding:5px 8px;border-radius:6px;cursor:pointer}
 button:hover,.chosen,.row:hover{background:var(--active);color:var(--ink)}
 .row,.head{display:grid;grid-template-columns:1.85fr .88fr .9fr .83fr .68fr .75fr 1.25fr .67fr;align-items:center;gap:6px;text-align:left;padding:6px 9px;width:100%;font-size:11px}
-.row{height:54px;border:0;border-bottom:1px solid var(--line);background:var(--bg);border-radius:0}
+.row{height:48px;border:0;border-bottom:1px solid var(--line);background:var(--bg);border-radius:0}
 .head{color:var(--muted);background:var(--alt);font-size:10px}
 .row.chosen{box-shadow:inset 3px 0 var(--accent);background:var(--active)}
 .row>span,.row strong,small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -32,8 +32,11 @@ main.wide,main.closed{display:block}.wide #list,.closed #preview{display:none}.w
 .grid .row,.heat .row{height:100px;grid-template-columns:2fr 1fr 1fr;border:1px solid var(--line);border-radius:6px}
 .grid .head,.heat .head,.grid .row span:nth-child(n+7),.heat .row span:nth-child(n+7){display:none}
 .heat .row{background:color-mix(in srgb,var(--move) var(--weight),var(--bg))}
-@media(max-width:1060px){.row,.head{grid-template-columns:1.7fr 1fr 1fr .9fr .8fr .8fr 1.2fr}.row>.view,.head>:last-child{display:none}.row>.badge{font-size:9px}.company-mark{display:none}}
+@media(max-width:960px){.row,.head{grid-template-columns:1.7fr 1fr 1fr .9fr .8fr .8fr 1.2fr}.row>.view,.head>:last-child{display:none}.row>.badge{font-size:9px}.company-mark{display:none}}
 @media(max-width:850px){main{display:flex;flex-direction:column}#rows{max-height:190px;overflow:auto}#preview{order:-1}#plot{height:150px}.row,.head{grid-template-columns:1.7fr 1fr 1fr 1fr}.row>span:nth-child(n+5),.head>span:nth-child(n+5){display:none}}
+.row .view{padding:4px 2px;text-align:center}
+.row .badge{font-size:9px}
+@media(min-width:961px) and (max-width:1150px){.row,.head{grid-template-columns:1.9fr 1fr 1fr .87fr .71fr .8fr 1.25fr .58fr;gap:4px}.company-mark{width:20px;height:20px;margin-right:4px}.company-mark img{width:18px;height:18px}}
 </style><!--engine--></head><body>
 <main><section id="list"><header><b id="total"></b><div id="views"></div></header>
 <div class="head"><span>Equity</span><span>Close</span><span>Score</span><span>20D RS</span><span>Rel vol</span><span>Delivery</span><span>Setup</span><span>Action</span></div>

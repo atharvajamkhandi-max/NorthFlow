@@ -44,7 +44,7 @@ function draw(row){
   if(row.is_breakout_20d && bars.at(-1).time===screenData.day){
     lw.createSeriesMarkers(price,[{time:screenData.day,position:"aboveBar",shape:"arrowUp",color:up,text:"20D breakout"}]);
   }
-  chart.timeScale().setVisibleLogicalRange({from:Math.max(0,bars.length-60),to:bars.length+2});
+  chart.timeScale().setVisibleLogicalRange({from:Math.max(0,bars.length-60),to:bars.length+10});
   return averages;
 }
 function select(row,button){
@@ -57,8 +57,8 @@ function select(row,button){
   byId("message").textContent="";
   byId("selected").textContent="SELECTED STOCK · "+row.symbol;
   const name=tag("div","");
-  name.append(tag("small",row.company_name+" · NSE"),tag("strong","₹"+fmt(row.close)),tag("span"," "+pct(row.return_1d),tone(row.return_1d)));
-  const verdict=tag("div",row.final_action||"—");
+  name.append(tag("small",row.company_name+" · NSE"+(Number.isFinite(row.cap)?" · ₹"+fmt(row.cap,0)+" Cr":"")),tag("strong","₹"+fmt(row.close)),tag("span"," "+pct(row.return_1d),tone(row.return_1d)));
+  const verdict=tag("div",row.final_action||"—",row.final_action?.includes("BUY")?"up":"");
   verdict.append(tag("small",fmt(row.stock_strength_score,1)+" / 100"));
   byId("intro").replaceChildren(name,verdict);
   const [fast,slow]=draw(row)||[];
