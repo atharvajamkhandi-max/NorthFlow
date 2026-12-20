@@ -29,6 +29,7 @@ def load_sector_overview_data(selected_date: str, eligible_symbols: tuple = None
     SELECT 
         v.symbol,
         v.company_name,
+        m.leadership_score,
         v.sector,
         v.industry,
         s.basic_industry,
@@ -121,13 +122,13 @@ def render_industries_explorer(db: Database, selected_date: str):
     """
     Renders the interactive Sector & Industry Explorer with Deep-Dive and Watchlist Exporters.
     """
-    from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
+    from dashboard.components.universe_service import get_current_universe_context
     u_ctx = get_current_universe_context(selected_date)
-    render_universe_status_chip(u_ctx)
+
 
     active_sector = st.session_state.get("explorer_active_sector", None)
 
-    eligible_syms_tuple = u_ctx["eligible_symbols_tuple"] if u_ctx["is_filtered"] else None
+    eligible_syms_tuple = u_ctx["eligible_symbols_tuple"]
     sector_summary, df_raw = load_sector_overview_data(selected_date, eligible_symbols=eligible_syms_tuple)
     if sector_summary.empty:
         st.warning(f"No sector data available for active market universe on session {selected_date}.")
@@ -136,6 +137,13 @@ def render_industries_explorer(db: Database, selected_date: str):
     all_sectors = sorted(sector_summary['sector'].tolist())
 
     if active_sector and active_sector in all_sectors:
+        if st.session_state.get("directory_subset") and st.session_state.get("directory_date") == selected_date:
+            subset = tuple(sorted(set(eligible_syms_tuple) & set(st.session_state.directory_subset)))
+            sector_summary, df_raw = load_sector_overview_data(selected_date, subset)
+            if sector_summary.empty or active_sector not in set(sector_summary.sector):
+                st.session_state.explorer_active_sector = None
+                st.rerun()
+            all_sectors = sorted(sector_summary.sector.tolist())
         render_sector_deep_dive_page(active_sector, sector_summary, df_raw, all_sectors, selected_date)
     else:
         render_sector_directory_grid(sector_summary, df_raw, selected_date)
@@ -145,32 +153,56 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     Renders high-level Sector Directory with search, filters, and 2-column reference analytical cards.
     """
     t = get_theme_tokens()
-    render_topbar(selected_date, page_title="Sector & Industry Directory")
-
-    total_sectors = len(sector_summary)
-    total_stocks = len(df_raw)
-    leading_count = (sector_summary['flow_state'] == 'LEADING').sum()
-    accum_count = (sector_summary['flow_state'] == 'ACCUMULATION').sum()
-    avg_breadth = sector_summary['breadth_50'].mean()
-
-    for cell, label, value in zip(st.columns(4),
-                                  ["Sectors","Covered equities","Leading or accumulating","Mean sector breadth"],
-                                  [total_sectors, f"{total_stocks:,}", leading_count+accum_count, f"{avg_breadth:.1f}%"]):
-        cell.metric(label,value,border=True)
-
-    # Search & Sorting Controls
-    c_search, c_sort, c_state, c_view = st.columns([3, 2, 2, 1.2])
-    with c_search:
-        search_query = st.text_input("🔍 Search Sector or Industry Name", placeholder="e.g. Rice, Jewellery, EMS, AI, Power, Defence, Finance...", key="sector_dir_search").strip().upper()
-    with c_sort:
-        sort_by = st.selectbox("Sort By", ["Strength Score (High to Low)", "Constituent Count (High to Low)", "1D Return (High to Low)", "5D Return (High to Low)", "20D Return (High to Low)"], index=0, key="sector_dir_sort")
-    with c_state:
-        state_filter = st.selectbox("Flow State Filter", ["All Flow States", "LEADING", "ACCUMULATION", "IMPROVING", "WEAKENING", "LAGGING"], index=0, key="sector_dir_state_filter")
-    with c_view:
-        sec_view_mode = st.radio("View", ["Directory", "Heatmap", "Cards", "Table"], horizontal=True, key="sec_view_mode_select")
-
-    df_filtered = sector_summary.copy()
-    if search_query:
+    from dashboard.components.sector_directory import render_widgets
+    from dashboard.components.signal_desk import index_strip
+    from dashboard.components.universe_service import CAP_BANDS
+    from analytics.session_caps import session_caps
+    heading, search = st.columns([1, 1.15], vertical_alignment="center")
+    heading.html(f'<div class="nf-heading">Sector &amp; Industry Directory<small>{df_raw.symbol.nunique():,} equities · {pd.Timestamp(selected_date):%d %b %Y}</small></div>')
+    global_query = search.text_input("Search market", placeholder="Search sector, industry, stock or company…",
+                                     key="directory_global", label_visibility="collapsed")
+    ticker, screen = st.columns([8,1])
+    ticker.html(f'<div class="nf-tape">{index_strip(selected_date)}</div>')
+    screen.toggle("Full screen", key="directory_focus")
+    if st.session_state.directory_focus:
+        st.html('<style>[data-testid="stSidebar"],[data-testid="stHeader"]{display:none!important}</style>')
+    widgets = st.container()
+    filters, actions = st.columns([2.5,1],gap="small")
+    with filters:
+        find, order, state, size, cap = st.columns([2,1.55,1.2,1,1.2],gap="small")
+        local_query = find.text_input("Search",placeholder="Filter sectors…",key="sector_dir_search")
+        sort_by = order.selectbox("Sort by", ["Strength Score","Constituent Count","1D Return","5D Return","20D Return"])
+        state_filter = state.selectbox("Flow state", ["All Flow States","LEADING","ACCUMULATION","IMPROVING","WEAKENING","LAGGING"])
+        minimum = size.selectbox("Equities", [1,5,10,25,50],format_func=lambda n:"All" if n==1 else f"{n}+")
+        band = cap.selectbox("Market cap", list(CAP_BANDS),key="directory_cap")
+    with actions:
+        sec_view_mode = st.segmented_control("View", ["Directory","Heatmap","Breadth"],default="Directory",
+                                            label_visibility="collapsed") or "Directory"
+        tools = st.container(horizontal=True, vertical_alignment="center")
+    st.session_state.directory_subset = None
+    if band != "All market caps":
+        lower, upper = CAP_BANDS[band]
+        caps = session_caps(selected_date)
+        valid = caps.ge(lower)
+        if upper is not None:
+            valid &= caps.lt(upper)
+        subset = tuple(sorted(set(df_raw.symbol) & set(caps[valid].index)))
+        st.session_state.directory_subset = subset
+        st.session_state.directory_date = selected_date
+        sector_summary, df_raw = load_sector_overview_data(selected_date, subset)
+        if sector_summary.empty:
+            st.info("No verified equities match the selected market cap.")
+            return
+    with widgets:
+        render_widgets(sector_summary, df_raw, selected_date)
+    leaders = df_raw.dropna(subset=["leadership_score"]).sort_values(
+        ["leadership_score","symbol"],ascending=[False,True]).drop_duplicates("sector")
+    df_filtered = sector_summary[sector_summary.stock_count >= minimum].copy()
+    df_filtered["leader"] = df_filtered.sector.map(leaders.set_index("sector").symbol).fillna("—")
+    for query in (global_query, local_query):
+        search_query = query.strip().upper()
+        if not search_query:
+            continue
         matching_sectors_from_stocks = df_raw[
             df_raw['sector'].str.upper().str.contains(search_query, regex=False, na=False) |
             df_raw['industry'].str.upper().str.contains(search_query, regex=False, na=False) |
@@ -201,8 +233,21 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
         return
 
     from dashboard.components.excel_export import excel_bytes
-    st.download_button("Download Excel", excel_bytes(df_filtered), file_name=f"northflow-sectors-{selected_date}.xlsx",
-                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", icon=":material/download:")
+    with tools:
+        if sec_view_mode == "Directory":
+            sec_view_mode = st.selectbox("Layout", ["Directory","Cards","Table"], label_visibility="collapsed", width=105)
+        st.download_button("Excel", excel_bytes(df_filtered), file_name=f"northflow-sectors-{selected_date}.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", icon=":material/download:")
+        if st.button("Refresh", icon=":material/refresh:"):
+            load_sector_overview_data.clear()
+            from dashboard.components.sector_directory import sector_history
+            sector_history.clear()
+            index_strip.clear()
+            st.rerun()
+    if sec_view_mode == "Breadth":
+        st.bar_chart(df_filtered.set_index("sector")[["breadth_20","breadth_50"]],horizontal=True,stack=False,
+                     height=max(360,32*len(df_filtered)))
+        return
     if sec_view_mode == "Directory":
         from dashboard.components.sector_directory import render_directory
         render_directory(df_filtered)

@@ -61,6 +61,13 @@ h1{font-size:clamp(23px,2.4vw,32px);font-weight:640;letter-spacing:-.075em}.date
 .reason{display:flex;flex-wrap:wrap;gap:6px 16px;font:12px system-ui}
 @media(max-width:1050px){.gauge{display:none}.stock canvas{display:none}.metrics>div{padding:7px}}
 @media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{--bg:#0b111b;--panel:#111a25;--rule:#283546;--inset:#192432;--accent:#50c7b5;--soft:#a3b4c7}
+:root.light{--bg:#f6f8fb;--panel:white;--rule:#dce3ec;--inset:#f4f7fb;--accent:#423ac3;--ink:#111a30;--soft:#526277}
+.shell{border-radius:10px}.workspace{grid-template-columns:minmax(0,1fr) clamp(228px,23%,284px)}
+.stock{padding:7px 9px}.stock strong,.stock .move,.price,.tools,.market,.metrics small{font-family:system-ui,sans-serif}
+.stock strong{font-size:12px}.stock .move{font-weight:600}.filters button{padding:6px 7px;font-size:11px}
+.metrics>div{border-radius:8px}.price{font-size:20px}
+@media(max-width:680px){.workspace{display:block}}
 </style><!-- CHART_ENGINE --></head><body>
 <header><h1><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span id="title"></span></h1><span id="date" class="date"></span></header>
 <div class="shell"><button id="railSwitch" class="rail-switch" aria-controls="stockRail" aria-expanded="false">Stocks ☰</button>

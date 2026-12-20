@@ -111,9 +111,9 @@ def main():
             .st-key-desk_heading {align-items:center!important;gap:.5rem 1.4rem!important}
             .desk-heading strong{font:650 17px system-ui;letter-spacing:-.4px}
             .desk-heading small{display:block;font-size:11px;color:var(--nf-muted)}
-            .breadth,.desk-widgets,.desk-widgets>div,.nf-tape{display:flex;align-items:center;gap:12px}
+            .breadth,.desk-widgets,.desk-widgets>div,.nf-tape{display:flex;align-items:center;gap:7px}
             .breadth{flex-wrap:wrap;font-size:12px;font-variant-numeric:tabular-nums}
-            .breadth>div,.desk-widgets>div{padding:8px 14px;background:var(--nf-panel);border:1px solid var(--nf-rule);border-radius:12px}
+            .breadth>div,.desk-widgets>div{padding:6px 9px;background:var(--nf-panel);border:1px solid var(--nf-rule);border-radius:12px}
             .breadth b{font-size:16px;margin-right:4px}
             .advance span,.desk-widgets .up,.nf-tape .up{color:var(--nf-up)}
             .advance em,.desk-widgets .down,.nf-tape .down{color:var(--nf-down)}
@@ -124,7 +124,7 @@ def main():
             .nf-tape b{color:var(--nf-ink)}
             .desk-widgets{flex-wrap:wrap;font-size:13px}
             .desk-widgets>div{min-height:72px;flex-wrap:wrap}
-            .desk-widgets>div:last-child{flex:1 1 310px;gap:5px 20px}
+            .desk-widgets>div:last-child{flex:1 1 230px;gap:5px 20px}
             .desk-widgets small{font-size:11px;color:var(--nf-muted);width:100%}
             .health-ring{display:grid;place-items:center;border-radius:50%;width:52px;height:52px;background:radial-gradient(closest-side,var(--nf-panel) 78%,transparent 80%),conic-gradient(var(--nf-up) var(--share),var(--nf-rule) 0)}
             .st-key-stock_workspace iframe {display:block;width:100%;height:max(608px,calc(100dvh - 300px))!important}

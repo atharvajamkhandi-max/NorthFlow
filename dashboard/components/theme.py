@@ -4,25 +4,26 @@ NorthFlow - Quantitative Industry Intelligence Terminal
 Phase 71.3: Institutional Light Theme Polish, Comprehensive Dropdown/Control Styling & Theme Engine.
 """
 
+from pathlib import Path
 import streamlit as st
 from typing import Dict, Any
 
 THEME_TOKENS: Dict[str, Dict[str, str]] = {
     "dark": {
         "canvas": "#080808",
-        "card_bg": "#101010",
+        "card_bg": "#131c27",
         "card_bg_hover": "#202020",
-        "card_border": "#303030",
+        "card_border": "#2d3948",
         "card_border_hover": "#334155",
-        "secondary_bg": "#161616",
+        "secondary_bg": "#1b2634",
         "header_bg": "rgba(8, 8, 8, 0.96)",
-        "sidebar_bg": "#090909",
-        "sidebar_border": "#292929",
+        "sidebar_bg": "#0e151f",
+        "sidebar_border": "#253140",
         "text_primary": "#F8FAFC",
         "text_secondary": "#CBD5E1",
         "text_muted": "#94A3B8",
         "text_dim": "#64748B",
-        "accent": "#eeeeee",
+        "accent": "#47c6ab",
         "accent_cyan": "#0891B2",
         "accent_muted": "rgba(180, 180, 180, 0.12)",
         "positive": "#10B981",
@@ -44,23 +45,23 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "button_border": "#353535",
         "button_text": "#F8FAFC",
         "table_bg": "#080808",
-        "table_border": "#303030"
+        "table_border": "#2d3948"
     },
     "light": {
         "canvas": "#F6F8FB",
         "card_bg": "#FFFFFF",
         "card_bg_hover": "#F1F5F9",
-        "card_border": "#D2DDD5",
+        "card_border": "#dbe2eb",
         "card_border_hover": "#CBD5E1",
         "secondary_bg": "#F8FAFC",
         "header_bg": "rgba(246, 248, 251, 0.96)",
         "sidebar_bg": "#FFFFFF",
-        "sidebar_border": "#D2DDD5",
+        "sidebar_border": "#dbe2eb",
         "text_primary": "#0F172A",
         "text_secondary": "#475569",
         "text_muted": "#64748B",
         "text_dim": "#94A3B8",
-        "accent": "#28684D",
+        "accent": "#4246bd",
         "accent_cyan": "#0891B2",
         "accent_muted": "rgba(40, 104, 77, 0.08)",
         "positive": "#059669",
@@ -74,15 +75,15 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "warning_border": "rgba(217, 119, 6, 0.25)",
         "rank_bg": "rgba(40, 104, 77, 0.08)",
         "rank_border": "rgba(40, 104, 77, 0.20)",
-        "rank_text": "#28684D",
+        "rank_text": "#4246bd",
         "input_bg": "#FFFFFF",
         "input_border": "#CBD5E1",
         "input_text": "#0F172A",
         "button_bg": "#FFFFFF",
-        "button_border": "#D2DDD5",
+        "button_border": "#dbe2eb",
         "button_text": "#0F172A",
         "table_bg": "#FFFFFF",
-        "table_border": "#D2DDD5"
+        "table_border": "#dbe2eb"
     }
 }
 
@@ -529,6 +530,7 @@ def apply_terminal_theme():
     </style>
     """
     st.markdown(custom_css, unsafe_allow_html=True)
+    st.html(Path(__file__).resolve().parents[1] / "assets" / "terminal.css")
 
 # Backward compatibility alias
 apply_institutional_theme = apply_terminal_theme

@@ -100,16 +100,19 @@ def render_signal_desk(end):
     rising, falling = int(change.gt(0).sum()), int(change.lt(0).sum())
     advancing = rising / max(1, rising + falling)
     breaks = int(ranked.is_breakout_20d.eq(1).sum())
-    with st.container(horizontal=True, vertical_alignment="center", key="desk_heading"):
-        st.html(f"""<div class="desk-heading"><strong>Stock desk</strong>
-            <small>{pd.Timestamp(end):%d %b %Y} · NSE close</small></div>""", width="content")
+    title, search, counters = st.columns([1,1.7,2.2],vertical_alignment="center")
+    title.html(f"""<div class="nf-heading">Stock Desk<small>{pd.Timestamp(end):%d %b %Y} · NSE close</small></div>""")
+    query = search.text_input("Search the desk", placeholder="Search stock, company or sector…",
+                              label_visibility="collapsed", key="desk_find").strip()
+    with counters:
         st.html(f"""<div class="breadth" aria-label="Filtered universe breadth">
             <div><b>{len(ranked):,}</b> screened</div>
             <div class="advance"><span>↑ {rising:,} rising</span> &nbsp; <em>↓ {falling:,} falling</em>
             <div class="split"><i style="width:{advancing:.2%}"></i></div></div>
             <div><b>{breaks:,}</b> 20D breakouts</div></div>""", width="content")
-        st.toggle("Full screen", key="desk_full_screen")
-    render_context(ranked, end, rising, falling)
+    ticker, screen = st.columns([8,1])
+    ticker.html(f'<div class="nf-tape">{index_strip(end)}</div>')
+    screen.toggle("Full screen", key="desk_full_screen")
     ranked = ranked.sort_values(["stock_strength_score","rs_20d","symbol"], ascending=[False,False,True])
     presets = {
         "20D breakout": ranked.is_breakout_20d.eq(1),
@@ -117,9 +120,11 @@ def render_signal_desk(end):
         "Volume > 2×": ranked.volume_ratio.gt(2),
         "Above EMA 20 & 50": ranked.above_20ema.eq(1) & ranked.above_50ema.eq(1),
     }
-    search, shortcuts = st.columns([1, 2.8], vertical_alignment="center")
-    query = search.text_input("Search the desk", placeholder="Stock, company or sector",
-                              label_visibility="collapsed", key="desk_find").strip()
+    context, shortcuts = st.columns([2,1],gap="small",vertical_alignment="center")
+    with context:
+        render_context(ranked, end, rising, falling)
+    shortcuts = shortcuts.container(border=True, gap=None)
+    shortcuts.html('<small class="scan-title">Custom screener shortcuts</small>')
     choice = shortcuts.segmented_control("Quick scans", list(presets),
         format_func=lambda label: f"{label} ({int(presets[label].sum())})",
         label_visibility="collapsed", key="desk_scan")
@@ -154,13 +159,15 @@ def index_strip(end):
     prices = pd.read_csv(path)
     labels = []
     for name, series in prices[prices.date <= end].sort_values("date").groupby("index_name"):
+        if name not in {"NIFTY 50","NIFTY 500","INDIA VIX","NIFTY BANK"}:
+            continue
         recent = series.drop_duplicates("date").tail(2)
         if len(recent) < 2 or recent.close.iloc[0] <= 0:
             continue
         move = 100 * (recent.close.iloc[1] / recent.close.iloc[0] - 1)
         tone = "up" if move >= 0 else "down"
         labels.append(f'<span>{escape(name)} <b>{recent.close.iloc[1]:,.2f}</b> '
-                      f'<em class="{tone}">{move:+.2f}%</em> · {recent.date.iloc[1]}</span>')
+                      f'<em class="{tone}">{move:+.2f}%</em> {recent.date.iloc[1] if recent.date.iloc[1] != end else ""}</span>')
     return "".join(labels)
 
 
@@ -173,10 +180,9 @@ def render_context(ranked, end, rising, falling):
         f'<span>{escape(str(name))} <b class="{"up" if value >= 0 else "down"}">{value:+.2f}%</b></span>'
         for name, value in top["mean"].items()
     )
-    st.html(f"""<div class="nf-tape">{index_strip(end)}</div>
+    st.html(f"""
         <div class="desk-widgets">
           <div><strong class="health-ring" style="--share:{health:.2f}%">{health:.0f}%</strong>
             <span>Above EMA 50<br><small>Advance / decline {ratio}</small></span></div>
           <div><small>Leading industries · 1D</small>{leaders or 'No eligible industries'}</div>
         </div>""")
-

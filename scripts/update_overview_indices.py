@@ -21,11 +21,11 @@ def fetch(session):
     rows = []
     for row in csv.DictReader(io.StringIO(response.text.lstrip("\ufeff"))):
         name = row["Index Name"].strip().upper()
-        if name in NAMES and row["Index Date"].strip() == day.strftime("%d-%m-%Y"):
+        if name in NAMES | {"NIFTY BANK", "INDIA VIX"} and row["Index Date"].strip() == day.strftime("%d-%m-%Y"):
             close = float(row["Closing Index Value"])
             if close > 0:
                 rows.append((session, name, close))
-    if {row[1] for row in rows} != NAMES:
+    if not NAMES.issubset({row[1] for row in rows}):
         raise ValueError(f"Incomplete index report for {session}")
     return rows
 
