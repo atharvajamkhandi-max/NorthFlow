@@ -214,32 +214,3 @@ pytest tests/ -v
 ```
 
 All calculations strictly enforce **zero look-ahead bias** (today's high/close is excluded when computing historical breakout reference prices and moving average volumes).
-
-## Upstox quote snapshots
-
-Set `UPSTOX_ANALYTICS_TOKEN` in the server environment using your secret manager.
-Run the following from the repository root to check Reliance and Infosys.
-
-```sh
-python -m providers.upstox_quotes "NSE_EQ|INE002A01018" "NSE_EQ|INE009A01021"
-```
-
-The command fetches one REST snapshot with the last traded price, previous close,
-last traded quantity and cumulative volume. Outside trading hours the last trade
-can belong to an earlier session. The dashboard continues to use its EOD pipeline.
-
-The **Private Upstox quotes** page accepts a token for the current browser
-session. Enter one or more equity ISINs and choose **Fetch quotes**. Results
-are on-demand snapshots. The page has no shared quote cache and does not
-use a server-wide credential. Set website viewer permissions separately in
-the hosting account if the entire website should be restricted.
-
-### End-of-day verification
-
-Run `python -m scripts.reconcile_upstox_day YYYY-MM-DD --output /private/path/day.csv`
-after NSE publishes its final cash-market Bhavcopy. The check selects 160 ISINs
-by default, split between the upper and lower halves by traded value. The
-deterministic sample changes each session. It matches ISIN and trading date,
-allows half a paisa for each price and requires exact share volume. A nonzero
-exit indicates a difference, missing data, or an incomplete run. Keep reports
-outside the public checkout. Delivery statistics require a separate source.

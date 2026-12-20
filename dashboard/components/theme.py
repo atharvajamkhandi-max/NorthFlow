@@ -10,19 +10,19 @@ from typing import Dict, Any
 THEME_TOKENS: Dict[str, Dict[str, str]] = {
     "dark": {
         "canvas": "#080808",
-        "card_bg": "#080808",
+        "card_bg": "#101715",
         "card_bg_hover": "#202020",
-        "card_border": "#353535",
+        "card_border": "#2d3932",
         "card_border_hover": "#334155",
-        "secondary_bg": "#101010",
+        "secondary_bg": "#18221d",
         "header_bg": "rgba(8, 8, 8, 0.96)",
-        "sidebar_bg": "#080808",
+        "sidebar_bg": "#0e1512",
         "sidebar_border": "#292929",
         "text_primary": "#F8FAFC",
         "text_secondary": "#CBD5E1",
         "text_muted": "#94A3B8",
         "text_dim": "#64748B",
-        "accent": "#A5DABB",
+        "accent": "#96E6B9",
         "accent_cyan": "#0891B2",
         "accent_muted": "rgba(165, 218, 187, 0.12)",
         "positive": "#10B981",
@@ -44,7 +44,7 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "button_border": "#353535",
         "button_text": "#F8FAFC",
         "table_bg": "#080808",
-        "table_border": "#292929"
+        "table_border": "#26332c"
     },
     "light": {
         "canvas": "#F6F8FB",
@@ -507,6 +507,25 @@ def apply_terminal_theme():
       [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) {{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:.4rem}}
       [data-testid="stMetric"] {{padding:.55rem .7rem}}
     }}
+
+    .nf-title{{background:linear-gradient(108deg,var(--nf-panel) 58%,var(--nf-inset));border:1px solid var(--nf-rule);border-radius:18px;padding:clamp(16px,2vw,30px)!important}}
+    .nf-title time{{border-radius:999px;background:var(--nf-panel);border:1px solid var(--nf-rule);padding:5px 11px}}
+    [data-testid="stMetric"]{{background:linear-gradient(140deg,var(--nf-panel) 60%,var(--nf-inset))!important;border-radius:16px!important;border-top:3px solid var(--nf-accent)!important}}
+    [data-testid="stMetricLabel"]{{color:var(--nf-muted)!important;font-size:.78rem}}
+    [data-testid="stPlotlyChart"]{{background:var(--nf-panel);border:1px solid var(--nf-rule);border-radius:16px;overflow:hidden;padding:6px}}
+    [data-testid="stDataFrame"]{{border-radius:12px;overflow:hidden}}
+    [data-testid="stSidebar"] [class*="st-key-navitem_"] button{{width:100%;border:0!important;border-radius:9px!important;padding:5px 12px!important;min-height:34px!important;background:transparent!important}}
+    [data-testid="stSidebar"] [class*="st-key-navitem_"] button[kind="primary"]{{background:var(--nf-inset)!important;color:var(--nf-accent)!important;box-shadow:inset 3px 0 var(--nf-accent)}}
+    [data-testid="stSidebar"] [class*="st-key-navitem_"] button:hover{{background:var(--nf-inset)!important}}
+    .sector-result{{display:grid;grid-template-columns:minmax(140px,2fr) minmax(100px,1fr) 65px 74px;align-items:center;gap:clamp(8px,2vw,22px);color:var(--nf-ink);padding:3px 0}}
+    .sector-result small,.sector-result strong,.sector-result b{{display:block}}
+    .sector-result small{{color:var(--nf-muted);font:500 .72rem system-ui;margin-bottom:4px}}
+    .sector-result strong{{font-size:1rem}}.sector-result b{{font-variant-numeric:tabular-nums}}
+    .flow-pill{{width:fit-content;border-radius:999px;background:var(--nf-inset);border:1px solid var(--nf-rule);padding:3px 10px;font-size:.76rem;font-weight:600}}
+    .sector-result meter{{display:block;width:60px;height:7px;accent-color:var(--nf-accent)}}
+    .sector-result .gain{{color:var(--nf-up)}}.sector-result .loss{{color:var(--nf-down)}}
+    [data-testid="stVerticalBlockBorderWrapper"]:has(.sector-result){{background:var(--nf-panel);border-color:var(--nf-rule);border-radius:14px}}
+    @media(max-width:850px){{.sector-result{{grid-template-columns:1fr 1fr}}.nf-title{{padding:14px!important}}}}
     </style>
     """
     st.markdown(custom_css, unsafe_allow_html=True)

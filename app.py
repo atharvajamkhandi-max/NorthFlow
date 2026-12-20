@@ -62,12 +62,6 @@ def main():
 
     render_northflow_sidebar_header()
     page = render_grouped_navigation()
-    if page == "Private quotes":
-        from dashboard.private_quotes import render_private_quotes
-        render_private_quotes()
-        render_northflow_trust_footer()
-        return
-
     db = Database()
     try:
         dates = db.get_existing_price_dates()
@@ -79,7 +73,7 @@ def main():
             dates = db.get_existing_price_dates()
         except Exception:
             logging.exception("Could not load published market database")
-            st.error("End-of-day data is temporarily unavailable. Private Upstox quotes are available from Go to page.")
+            st.error("End-of-day data is temporarily unavailable.")
             return
     if not dates:
         st.warning("No end-of-day sessions are available.")

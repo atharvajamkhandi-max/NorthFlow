@@ -30,6 +30,6 @@ def render_watchlists(end):
     st.caption("Personal lists are saved in this browser. Price levels are checked against the selected session’s closing price when you open this page.")
     assets = Path(__file__).resolve().parents[1] / "assets"
     page = (assets / "watchlists.html").read_text(encoding="utf-8")
-    page = page.replace("/*STORE*/", (assets / "watch_store.js").read_text(encoding="utf-8"))
+    page = page.replace("/*STORE*/", (assets / "company_mark.js").read_text(encoding="utf-8") + "\n" + (assets / "watch_store.js").read_text(encoding="utf-8"))
     page = page.replace("/*QUOTES*/",quotes(end).replace("<","\\u003c")).replace("/*MODE*/",json.dumps(get_theme_mode()))
     st.iframe(page,height=570)

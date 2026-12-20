@@ -1,0 +1,123 @@
+// BSE codes matched to NSE symbols by ISIN for images absent from the primary source.
+const crossListedLogos = {
+  "AHLWEST": "533221",
+  "AQYLON": "530943",
+  "AURUS": "534532",
+  "CCAVENUE": "539807",
+  "CEINSYS": "538734",
+  "CLCIND": "521082",
+  "DSKULKARNI": "523890",
+  "EASTSILK": "590022",
+  "GAYAPROJ": "532767",
+  "GUJENERGY": "539336",
+  "GYFTR": "507912",
+  "HALEOSLABS": "540679",
+  "HEALTHX": "533259",
+  "JSWDULUX": "500710",
+  "LANDSMILL": "533090",
+  "LTM": "540005",
+  "NAVKARURB": "531494",
+  "NEUEON": "532887",
+  "ONIDA": "500279",
+  "ONIXSOLAR": "513119",
+  "ORCHPHARMA": "524372",
+  "PANCHMAHQ": "513511",
+  "SEKURITIND": "515043",
+  "SGLRES": "526544",
+  "SHALBY": "540797",
+  "SIGMAADV": "532408",
+  "SINGERIND": "505729",
+  "SMLMAH": "505192",
+  "SPORTKING": "539221",
+  "SRD": "542232",
+  "SREEL": "535601",
+  "SRGHFL": "534680",
+  "SRHHYPOLTD": "532842",
+  "SRIKPRIND": "514442",
+  "SUDARCOLOR": "506390",
+  "SUMEDHA": "530419",
+  "SUNDARAM": "533166",
+  "SUNDRMBRAK": "590072",
+  "SUNLOC": "537253",
+  "SUNRAKSHAK": "539300",
+  "SUNSHIEL": "530845",
+  "SUPERHOUSE": "523283",
+  "SUPERSPIN": "521180",
+  "SUPREME": "530677",
+  "SUPREMEINF": "532904",
+  "SUPTANERY": "523842",
+  "SURAJLTD": "531638",
+  "SURANASOL": "533298",
+  "SURANAT&P": "517530",
+  "SURYALA": "514138",
+  "SURYALAXMI": "521200",
+  "SURYODAY": "543279",
+  "SUVIDHAA": "543281",
+  "SUYOG": "537259",
+  "SVGLOBAL": "535621",
+  "SVPGLOB": "505590",
+  "SWANCORP": "503310",
+  "SWANDEF": "533107",
+  "SWARAJENG": "500407",
+  "SWARNSAR": "526365",
+  "TARAPUR": "533203",
+  "TARC": "543249",
+  "TARMAT": "532869",
+  "TBZ": "534369",
+  "TCC": "512038",
+  "TCIFINANCE": "501242",
+  "TCPLPACK": "523301",
+  "TDPOWERSYS": "533553",
+  "TEAMGTY": "511559",
+  "TECHNVISN": "501421",
+  "TECILCHEM": "506680",
+  "TERAI": "530533",
+  "TERASOFT": "533982",
+  "TEXINFRA": "505400",
+  "TFCILTD": "526650",
+  "TFL": "532812",
+  "TGBHOTELS": "532845",
+  "TGVSL": "507753",
+  "THACKER": "509945",
+  "THAKDEV": "526654",
+  "THEINVEST": "530023",
+  "THEMISMED": "530199",
+  "THOMASCOOK": "500413",
+  "THOMASCOTT": "533941",
+  "TI": "507205",
+  "TICL": "532738",
+  "TIGERLOGS": "536264",
+  "TIIL": "532804",
+  "TIJARIA": "533629",
+  "TIL": "505196",
+  "TIMEX": "500414",
+  "TMPV": "500570",
+  "TRANSWORLD": "520151",
+  "UFBL": "543283",
+  "UMIYA-MRO": "532376",
+  "VEEDOL": "590005",
+  "VGL": "514274",
+  "VISACHROME": "532721",
+  "VIVIMEDLAB": "532660",
+  "VIYASH": "512529",
+};
+
+function companyMark(symbol) {
+  const mark = document.createElement("span");
+  mark.className = "company-mark";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = symbol.slice(0, 2);
+  const image = document.createElement("img");
+  image.alt = "";
+  image.referrerPolicy = "no-referrer";
+  image.onload = () => mark.replaceChildren(image);
+  const bseCode = crossListedLogos[symbol];
+  if (Object.hasOwn(crossListedLogos, symbol)) {
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = "https://assets-netstorage.groww.in/stock-assets/logos/GSTK" + bseCode + ".png";
+    };
+  }
+  image.src = "https://images.dhan.co/symbol/" + encodeURIComponent(symbol) + ".png";
+  return mark;
+}
