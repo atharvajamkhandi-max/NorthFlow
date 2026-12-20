@@ -233,3 +233,13 @@ session. Enter one or more equity ISINs and choose **Fetch quotes**. Results
 are on-demand snapshots. The page has no shared quote cache and does not
 use a server-wide credential. Set website viewer permissions separately in
 the hosting account if the entire website should be restricted.
+
+### End-of-day verification
+
+Run `python -m scripts.reconcile_upstox_day YYYY-MM-DD --output /private/path/day.csv`
+after NSE publishes its final cash-market Bhavcopy. The check selects 160 ISINs
+by default, split between the upper and lower halves by traded value. The
+deterministic sample changes each session. It matches ISIN and trading date,
+allows half a paisa for each price and requires exact share volume. A nonzero
+exit indicates a difference, missing data, or an incomplete run. Keep reports
+outside the public checkout. Delivery statistics require a separate source.
