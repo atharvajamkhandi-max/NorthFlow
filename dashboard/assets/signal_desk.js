@@ -192,7 +192,7 @@
       else unavailable.push("MACD");
     }
     const m=data.names[symbol];
-    if(m.pattern) for(const [key,label,color] of [["buy_zone_min","Entry low",up],["buy_zone_max","Entry high",up],["stop_loss_price","Stop",down],["target_1_price","T1",css("accent")],["target_2_price","T2",css("accent")]]) {
+    if(m.buy_zone_min) for(const [key,label,color] of [["buy_zone_min","Entry low",up],["buy_zone_max","Entry high",up],["stop_loss_price","Stop",down],["target_1_price","T1",css("accent")],["target_2_price","T2",css("accent")]]) {
       if(Number.isFinite(m[key]))main.createPriceLine({price:m[key],title:label,color,lineWidth:1,lineStyle:2});
     }
     const rangeDays={"1M":31,"3M":92,"6M":183,"1Y":365};
@@ -226,7 +226,7 @@
     if(m.volume_ratio!=null)add("Relative volume",m.volume_ratio.toFixed(2)+"×");
     if(m.final_action)add("Model rating",m.final_action);
     const reason=el("reason");reason.replaceChildren();
-    if(m.pattern) reason.append(text("strong",m.pattern+" · "),document.createTextNode("Entry ₹"+fmt(m.buy_zone_min)+"–"+fmt(m.buy_zone_max)+". Stop ₹"+fmt(m.stop_loss_price)+"."));
+    if(m.pattern) reason.append(text("strong",m.pattern));
     else if(m.above_20ema!=null && m.above_50ema!=null) reason.textContent="The session close is "+(m.above_20ema?"above":"at or below")+" EMA 20 and "+(m.above_50ema?"above":"at or below")+" EMA 50.";
     reason.hidden=!reason.textContent;
     renderPlot();

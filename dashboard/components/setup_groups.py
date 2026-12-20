@@ -47,6 +47,9 @@ def snapshot(end, timeframe="Daily", symbols=(), include_all=False):
     data = history()
     if symbols:
         data = data[data.symbol.isin(symbols)]
+    from dashboard.components.picks_tracker_service import session_liquidity
+    stats = session_liquidity(end)
+    data = data[data.symbol.isin(stats.index[stats.eligible])]
     dates = listing_dates()
     rows=[]
     for symbol,g in data.groupby("symbol"):
@@ -58,7 +61,7 @@ def snapshot(end, timeframe="Daily", symbols=(), include_all=False):
         if timeframe=="Weekly" and (pd.Timestamp(end)-b.index[-1]).days>7:
             continue
         try:
-            signal = evaluate(b,14,listing_date=dates.get(symbol),latest_only=True).iloc[-1]
+            signal = evaluate(b,14,listing_date=dates.get(symbol),latest_only=True,levels=False).iloc[-1]
         except ValueError:
             continue
         if not include_all and not signal[ALL_FAMILIES].any():
@@ -75,11 +78,10 @@ def render_groups(rows,end):
     tf = left.segmented_control("Setup timeframe",["Daily","Weekly"],default="Daily") or "Daily"
     chosen = right.multiselect("Setup type",ALL_FAMILIES,placeholder="All setup groups")
     with st.popover("Qualification filters"):
-        min_value = st.number_input("Minimum median daily traded value (₹ crore)",min_value=0.,value=1.,step=.5)
+        st.caption("Seven-session averages above INR 1 crore and at least 40,000 shares.")
         volume_only = st.checkbox("Require price + volume confirmation")
         hot_only = st.checkbox("Require at least two active industry peers")
     st.caption("Research candidates · RSI 14 · completed bars · support watch and confirmation shown separately. Existing model recommendations remain in Model screen.")
-    st.caption("Initial replay did not establish a profitable daily edge. Setup tags are research watches; the original model score is a separate measure.")
     with st.expander("Setup definitions"):
         st.markdown("""- **North Reset** — prior buying, RSI pullback near support.
 - **Hidden Spring** — higher closing-price low with lower confirmed RSI trough.
@@ -97,14 +99,8 @@ def render_groups(rows,end):
         return
     if chosen:
         signals=signals[signals[chosen].any(axis=1)]
-    # Daily liquidity stays comparable when the signal timeframe is weekly.
-    daily=history()
-    daily=daily[daily.date.lt(pd.Timestamp(end))].groupby("symbol").tail(20).copy()
-    daily["value"]=daily.close*daily.volume
-    liquidity=daily.groupby("symbol").value.median()
-    signals["Daily traded value (₹ crore)"]=signals.symbol.map(liquidity)/1e7
-    if min_value>0:
-        signals=signals[signals["Daily traded value (₹ crore)"].ge(min_value)]
+    from dashboard.components.picks_tracker_service import session_liquidity
+    signals["Average INR Cr"]=signals.symbol.map(session_liquidity(end).avg_cr)
     if volume_only:
         signals=signals[signals["Price confirmed"] & signals["Volume confirmed"]]
     active=rows.loc[rows.return_1d.gt(0) & rows.volume_ratio.ge(1.5)]
@@ -117,11 +113,10 @@ def render_groups(rows,end):
     if matches.empty:
         st.info("No candidates pass these filters.")
         return
-    cols=["symbol","Setup","Timeframe","Signal bar","Entry state","RSI","Close","Trigger",
-          "Stop reference","Resistance reference","Relative volume","Daily traded value (₹ crore)","Active peers"]
+    cols=["symbol","Setup","Timeframe","Signal bar","Entry state","RSI","Close",
+          "Relative volume","Average INR Cr","Active peers"]
     st.dataframe(matches[cols].round(2),hide_index=True)
     st.download_button("Export setup watchlist",matches[cols].to_csv(index=False),file_name=f"northflow-setups-{end}.csv",mime="text/csv")
-    st.caption("Trigger = prior two-bar high; stop reference = defended low minus 0.25 ATR. These are review levels, not pending orders. Hidden Bearish is an avoid/review group, not a long entry.")
     show_gallery(matches,end,"setup_groups")
     with st.expander("Backtest and rule status"):
         report=Path("research/setup_validation.md")

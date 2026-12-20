@@ -106,7 +106,7 @@ def render_signal_desk(end):
     if not setups.empty:
         setups = setups[setups.symbol.isin(ranked.symbol)].drop_duplicates("symbol")
         qualifying = setups.symbol.tolist()
-        levels = ["pattern","buy_zone_min","buy_zone_max","stop_loss_price","target_1_price","target_2_price"]
+        levels = ["pattern"]
         ranked = ranked.merge(setups[["symbol",*levels]], on="symbol", how="left", sort=False)
     lists = {"Leaders": ranked.head(DESK_SIZE).symbol.tolist(),
              "Breakouts": ranked[ranked.is_breakout_20d.eq(1)].head(DESK_SIZE).symbol.tolist(),

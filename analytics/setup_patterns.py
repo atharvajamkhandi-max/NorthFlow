@@ -23,7 +23,7 @@ def rsi(close, period):
     return result.mask((gain == 0) & (loss == 0), 50)
 
 
-def evaluate(bars, period=14, zone=(38., 48.), listing_date=None, latest_only=False):
+def evaluate(bars, period=14, zone=(38., 48.), listing_date=None, latest_only=False, levels=True):
     """One result per supplied completed bar. Prefix invariant, including confirmed pivots.
     listing_date must be independently verified; earliest observed data is NOT listing date.
     """
@@ -135,9 +135,10 @@ def evaluate(bars, period=14, zone=(38., 48.), listing_date=None, latest_only=Fa
         ["Arriving","Holding","Recovering"],default="Outside zone")
     result["Buying context"] = buying
     result["Close"] = c
-    result["Trigger"] = trigger
-    result["Stop reference"] = result["Structure support"] - .25*atr
-    result["Resistance reference"] = top
+    if levels:
+        result["Trigger"] = trigger
+        result["Stop reference"] = result["Structure support"] - .25*atr
+        result["Resistance reference"] = top
     result["Relative volume"] = relative_volume
     result["Median traded value"] = baseline
     result["EMA 9"] = e9

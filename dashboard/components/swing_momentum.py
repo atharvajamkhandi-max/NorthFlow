@@ -86,15 +86,12 @@ def render_swing(rows, end):
     if matches.empty:
         st.info("No qualifying setups in the selected universe.")
         return
-    from dashboard.components.setup_groups import snapshot
-    levels = snapshot(end, timeframe, tuple(sorted(matches.symbol.unique())), include_all=True)
-    level_cols = ["Entry state", "Trigger", "Stop reference", "Resistance reference"]
-    if not levels.empty:
-        matches = matches.merge(levels[["symbol", *level_cols]], on="symbol", how="left")
-    else:
-        for column in level_cols:
-            matches[column] = np.nan
-    st.caption("Legacy setup tags retained. Entry review now includes OHLC support, an ATR-buffered stop reference, prior resistance, and a separate price/volume confirmation state. Missing levels mean insufficient OHLCV history.")
+    from dashboard.components.picks_tracker_service import session_liquidity
+    stats=session_liquidity(end)
+    matches=matches[matches.symbol.isin(stats.index[stats.eligible])].copy()
+    if matches.empty:
+        st.info("No matches passed the seven-session liquidity filter.")
+        return
     # Measure participation among same-industry peers, excluding the candidate.
     active = rows.loc[rows.return_1d.gt(0) & rows.volume_ratio.ge(1.5)]
     leaders = active.groupby("industry").symbol.agg(set).to_dict()
@@ -103,14 +100,11 @@ def render_swing(rows, end):
     matches["Active peers"] = [len(names) for names in peers]
     matches["Sector heat"] = ["Hot" if len(names) >= 2 else "Unconfirmed" for names in peers]
     matches["Volume leaders"] = [", ".join(names) or "—" for names in peers]
-    matches["Entry to review"] = matches["Sector heat"].map({
-        "Hot": "Aggressive · inspect support", "Unconfirmed": "Conservative · await clearance"})
-    st.caption("Heat requires two other stocks in the same industry and selected universe to rise on the same session at 1.5× relative volume or higher. Entry labels describe what to inspect on the hourly chart.")
     breadth = rows.groupby("macro_sector").above_50ema.mean().mul(100)
     matches["Sector above EMA 50 (%)"] = matches.macro_sector.map(breadth)
     matches["Setup"] = matches.apply(lambda r: " + ".join(k for k in SETUPS if r[k]),axis=1)
     matches = matches.sort_values(["Active peers","Sector above EMA 50 (%)","rs_20d"],ascending=False)
     st.caption(f"{len(matches)} {timeframe.lower()} candidates · Sector participation measured within the selected universe")
-    st.dataframe(matches[["symbol","Setup","Sector heat","Volume leaders","Entry to review","Entry state","Trigger","Stop reference","Resistance reference","RSI 14","Recent RSI low","macro_sector","Sector above EMA 50 (%)"]].round(1),hide_index=True)
+    st.dataframe(matches[["symbol","Setup","Sector heat","Volume leaders","RSI 14","Recent RSI low","macro_sector","Sector above EMA 50 (%)"]].round(1),hide_index=True)
     if not show_gallery(matches,end,"swing_momentum"):
         st.dataframe(matches[["symbol","company_name","close_price","rs_20d","volume_ratio"]],hide_index=True)

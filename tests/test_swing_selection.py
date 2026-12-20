@@ -10,18 +10,12 @@ def test_selection_keeps_all_qualifiers_in_universe(monkeypatch):
     assert result["rank"].tolist() == list(range(1, 9))
 
 
-def test_scan_uses_sustained_liquidity_and_entry_risk():
-    day = picks.Database().get_existing_price_dates()[-1]
-    rows = picks.quality_scan(day)
-    assert rows.symbol.is_unique
-    selected = picks.compute_structural_quality_picks(day, "WEEKLY")
-    assert len(rows) > 0
-    if selected.empty:
-        assert not picks.horizon_review(day, "WEEKLY").reason.eq("Qualified").any()
-        return
-    assert selected.median_cr.ge(10).all()
-    assert selected.days_5cr.ge(16).all()
-    assert selected.shares.ge(50000).all()
-    assert selected.rsi14.between(40,78).all()
-    assert ((selected.target_1_price-selected.buy_zone_max) /
-            (selected.buy_zone_max-selected.stop_loss_price)).ge(1.8).all()
+def test_seven_session_average_includes_spikes_and_strict_boundary():
+    bars = pd.DataFrame({"date": range(7), "symbol":"ABC", "volume":40000,
+                         "turnover":[0]*6+[70000000]})
+    means = picks.seven_day_means(bars)
+    assert means.loc["ABC","avg_cr"] == 1
+    assert means.loc["ABC","shares"] == 40000
+    bars.loc[6,"turnover"] += 1
+    assert picks.seven_day_means(bars).loc["ABC","avg_cr"] > 1
+    assert pd.isna(picks.seven_day_means(bars.iloc[:-1]).loc["ABC","avg_cr"])
