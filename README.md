@@ -214,3 +214,16 @@ pytest tests/ -v
 ```
 
 All calculations strictly enforce **zero look-ahead bias** (today's high/close is excluded when computing historical breakout reference prices and moving average volumes).
+
+## Upstox quote snapshots
+
+Set `UPSTOX_ANALYTICS_TOKEN` in the server environment using your secret manager.
+Run the following from the repository root to check Reliance and Infosys.
+
+```sh
+python -m providers.upstox_quotes "NSE_EQ|INE002A01018" "NSE_EQ|INE009A01021"
+```
+
+The command fetches one REST snapshot with the last traded price, previous close,
+last traded quantity and cumulative volume. Outside trading hours the last trade
+can belong to an earlier session. The dashboard continues to use its EOD pipeline.
