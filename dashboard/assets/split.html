@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101823;--alt:#182230;--line:#2a3748;--ink:#f3f6fb;--muted:#a3b2c6;--up:#42c69f;--down:#ff7777;--gold:#efb250;--active:#143532;--accent:#2bc29b}
+.light{color-scheme:light;--bg:white;--alt:#f7f9fd;--line:#d9e2ed;--ink:#142134;--muted:#526174;--up:#087c60;--down:#c33749;--gold:#975600;--active:#edf3ff;--accent:#534bdd}
+body{margin:0;color:var(--ink);font:12px/1.35 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(345px,1fr);gap:12px}
+section,dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+header,footer,.tools,.intro,.stats{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px}
+header,footer{background:var(--alt);color:var(--muted);font-size:11px}
+header{height:40px;border-bottom:1px solid var(--line)}
+button,input,select,.view{font:inherit;color:var(--ink);background:var(--alt);border:1px solid var(--line);padding:5px 8px;border-radius:6px;cursor:pointer}
+button:hover,.chosen,.row:hover{background:var(--active);color:var(--ink)}
+.row,.head{display:grid;grid-template-columns:1.85fr .88fr .9fr .83fr .68fr .75fr 1.25fr .67fr;align-items:center;gap:6px;text-align:left;padding:6px 9px;width:100%;font-size:11px}
+.row{height:54px;border:0;border-bottom:1px solid var(--line);background:var(--bg);border-radius:0}
+.head{color:var(--muted);background:var(--alt);font-size:10px}
+.row.chosen{box-shadow:inset 3px 0 var(--accent);background:var(--active)}
+.row>span,.row strong,small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+small{color:var(--muted);font-size:10px;margin-top:3px}
+.up{color:var(--up)}.down{color:var(--down)}
+.badge{color:var(--gold);background:color-mix(in srgb,currentColor 11%,transparent);font-size:10px;padding:3px;border-radius:4px;width:fit-content;max-width:100%}
+.bar{display:block;height:4px;background:var(--line);border-radius:5px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--up)}
+.company-mark{float:left;margin:3px 6px 0 0;display:grid;place-items:center;width:24px;height:24px;background:white;border-radius:6px;color:#294738;font-weight:700}
+.company-mark img{width:22px;height:22px;object-fit:contain}
+.intro>div:first-child{min-width:0;flex:1}.intro strong{font-size:17px}.intro>div{white-space:nowrap}
+.stats{margin:0 10px;background:var(--alt);border:1px solid var(--line);border-radius:7px;font-size:11px;padding:7px}
+#plot{height:208px;margin:8px 6px 0}#checks{line-height:1.7;padding:4px 12px;font-size:11px}
+.tools{border-top:1px solid var(--line);flex-wrap:wrap;font-size:11px}
+a{color:var(--muted);font-size:10px}#message{padding:0 10px;color:var(--up)}
+main.wide,main.closed{display:block}.wide #list,.closed #preview{display:none}.wide #plot{height:295px}
+.grid #rows,.heat #rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+.grid .row,.heat .row{height:100px;grid-template-columns:2fr 1fr 1fr;border:1px solid var(--line);border-radius:6px}
+.grid .head,.heat .head,.grid .row span:nth-child(n+7),.heat .row span:nth-child(n+7){display:none}
+.heat .row{background:color-mix(in srgb,var(--move) var(--weight),var(--bg))}
+@media(max-width:1060px){.row,.head{grid-template-columns:1.7fr 1fr 1fr .9fr .8fr .8fr 1.2fr}.row>.view,.head>:last-child{display:none}.row>.badge{font-size:9px}.company-mark{display:none}}
+@media(max-width:850px){main{display:flex;flex-direction:column}#rows{max-height:190px;overflow:auto}#preview{order:-1}#plot{height:150px}.row,.head{grid-template-columns:1.7fr 1fr 1fr 1fr}.row>span:nth-child(n+5),.head>span:nth-child(n+5){display:none}}
+</style><!--engine--></head><body>
+<main><section id="list"><header><b id="total"></b><div id="views"></div></header>
+<div class="head"><span>Equity</span><span>Close</span><span>Score</span><span>20D RS</span><span>Rel vol</span><span>Delivery</span><span>Setup</span><span>Action</span></div>
+<div id="rows"></div><footer id="range"></footer></section>
+<section id="preview"><header><b id="selected"></b><button id="hide" aria-label="Close preview">×</button></header>
+<div class="intro" id="intro"></div><div class="stats" id="stats"></div><div id="plot"></div>
+<div id="checks"></div><div class="tools"><button id="expand">Full chart</button><button id="watch">+ Watchlist</button><button id="alert">Create alert</button><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>
+<div id="message" role="status"></div></section></main>
+<dialog><form><h3>Closing price alert</h3><select id="side"><option value="above">At or above</option><option value="below">At or below</option></select>
+<input id="level" type="number" required min=".01" step=".01" aria-label="Price in rupees"><p>Checked when you open Watchlists &amp; alerts.</p><button>Save alert</button> <button type="button" id="cancel">Cancel</button></form></dialog>
+<script type="application/json" id="payload">/*payload*/</script><script>/*scripts*/</script></body></html>

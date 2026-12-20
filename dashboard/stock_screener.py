@@ -12,6 +12,24 @@ from dashboard.components.topbar import render_topbar
 from dashboard.components.global_state import get_hierarchy_metadata, render_hierarchy_badge_inline
 from dashboard.components.theme import get_theme_tokens, get_theme_mode
 
+RULE_FIELDS = {"Model score":"stock_strength_score", "20D RS %":"rs_20d", "Rel volume":"volume_ratio",
+               "Delivery %":"delivery_percentage", "5D return %":"return_5d", "Setup":"setup",
+               "20D breakout (1=yes)":"is_breakout_20d"}
+
+
+def restore_screen(name):
+    st.session_state.update(st.session_state.saved_screens[name])
+    st.session_state.last_screen_mode = st.session_state.screen_strategy
+
+
+def reset_filter(key, value):
+    st.session_state[key] = value
+
+
+def remove_rule(index):
+    st.session_state.extra_rules = [rule for i,rule in enumerate(st.session_state.extra_rules) if i != index]
+
+
 def render_stock_screener(db: Database, selected_date: str):
     t = get_theme_tokens()
     meta = get_hierarchy_metadata()
@@ -19,13 +37,25 @@ def render_stock_screener(db: Database, selected_date: str):
     level_col = meta["col"]
     badge_html = render_hierarchy_badge_inline()
 
-    render_topbar(selected_date, page_title="Stock screener")
+    from dashboard.components.split_screen import observations, render_split, summary
+    from dashboard.components.signal_desk import index_strip
+    title, actions = st.columns([1, 1.45], vertical_alignment="center")
+    title.html(f'<div class="nf-heading">Stock Screener<small>Indian markets · {selected_date} · NSE close</small></div>')
+    action_bar = actions.container(horizontal=True, horizontal_alignment="right", gap="small")
+    if action_bar.button("Refresh", icon=":material/refresh:"):
+        observations.clear()
+        index_strip.clear()
+        st.rerun()
+    telemetry = st.container()
+    indices, fullscreen = st.columns([8,1])
+    indices.html(f'<div class="nf-tape">{index_strip(selected_date)}</div>')
+    if fullscreen.toggle("Full screen", key="screen_focus"):
+        st.html("<style>[data-testid=stSidebar],[data-testid=stHeader]{display:none!important}</style>")
 
     from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
-    toolbar = st.container(horizontal=True, vertical_alignment="bottom")
-    mode = toolbar.segmented_control("Screener workspace", ["Model screen", "Setup groups", "Swing momentum", "INTRA", "Historical EMA scan"], default="Model screen", label_visibility="collapsed")
+    mode = st.segmented_control("Screener workspace", ["Model screen", "Setup groups", "Swing momentum", "INTRA", "Historical EMA scan", "Breakout scan", "Custom screen"], key="screen_strategy", default="Model screen", label_visibility="collapsed")
     if mode == "INTRA":
         from dashboard.components.intra_scan import render_intra
         render_intra(selected_date, u_ctx)
@@ -56,15 +86,37 @@ def render_stock_screener(db: Database, selected_date: str):
         render_swing(df_stocks, selected_date)
         return
 
+    active = st.session_state
+    if active.get("last_screen_mode") != mode:
+        active.last_screen_mode = mode
+        if mode == "Custom screen":
+            active.scr_min_score = 0.0
+            active.extra_rules = []
+    active.setdefault("extra_rules", [])
+    active.setdefault("saved_screens", {})
+    with action_bar.popover("Save screen", icon=":material/bookmark:"):
+        name = st.text_input("Screen name", placeholder="My momentum scan")
+        if st.button("Save for this session", disabled=not name.strip()):
+            active.saved_screens[name.strip()] = {
+                key: active[key] for key in active if key.startswith("scr_") and key not in
+                ("scr_open_chart", "scr_equities", "scr_shortlist", "scr_chart_active")}
+            active.saved_screens[name.strip()]["extra_rules"] = list(active.extra_rules)
+            active.saved_screens[name.strip()]["screen_strategy"] = mode
+        for saved in active.saved_screens:
+            st.button(f"Load {saved}", key=f"load_screen_{saved}",
+                      on_click=restore_screen, args=(saved,))
+    rules_bar = st.container(horizontal=True, gap="small")
+    toolbar = st.container(horizontal=True, vertical_alignment="center", gap="small")
     request = st.session_state.pop("screener_group", None)
     if request:
+        active.extra_rules = []
         field, group = request
         st.session_state.update(scr_sec_sel=group if field == "macro_sector" else "All Macro Sectors",
                                 scr_hier_sel=group if field != "macro_sector" else f"All {meta['plural']}",
                                 scr_min_score=0.0, scr_search="", scr_act_sel="All Actions",
                                 scr_trend_sel="All Trends", scr_ema_rule="Any", scr_min_volume=0.0,
                                 scr_quick_scan="All matches")
-    search_sym = toolbar.text_input("Find a stock", placeholder="Symbol or company name", key="scr_search", label_visibility="collapsed", width=225)
+    search_sym = toolbar.text_input("Find a stock", placeholder="Search symbol, company or sector…", key="scr_search", label_visibility="collapsed", width=300)
     controls = toolbar.popover("Filters & sort")
     quick = controls.segmented_control("Quick scan", ["All matches", "Volume expansion", "Trend leaders", "Fresh breakouts"],
                                  default="All matches",key="scr_quick_scan")
@@ -91,13 +143,46 @@ def render_stock_screener(db: Database, selected_date: str):
         with f_c5:
             sel_trend = st.selectbox("Trend Alignment", ["All Trends", "Above 50 EMA (Bullish)", "Below 50 EMA (Bearish)", "20D Breakouts Only"], index=0, key="scr_trend_sel")
         period_col, rule_col = st.columns(2)
-        period = period_col.selectbox("EMA period", [9, 20, 21, 50, 100, 200], index=1)
+        period = period_col.selectbox("EMA period", [9, 20, 21, 50, 100, 200], index=1, key="scr_period")
         rule = rule_col.segmented_control("Close relative to EMA", ["Any", "Above", "Below"], default="Any", key="scr_ema_rule")
         min_volume = st.number_input("Minimum relative volume (×)", min_value=0.0, step=0.25,
                                      key="scr_min_volume", help="Use 2 for volume at least twice the stock’s baseline. Zero includes all volumes.")
 
     from analytics.setup_patterns import ALL_FAMILIES
     setup_filter = controls.multiselect("Setup type (research)", ALL_FAMILIES, key="scr_setup_types")
+    fresh = observations(selected_date)
+    df_stocks = df_stocks.merge(fresh, on="symbol", how="inner", validate="one_to_one")
+    df_stocks["setup"] = np.select([
+        df_stocks.is_breakout_20d.eq(1), df_stocks.volume_ratio.gt(2),
+        df_stocks.low.le(df_stocks.ema20) & df_stocks.close.gt(df_stocks.ema20)
+    ], ["20D breakout", "Vol spike", "EMA 20 reclaim"], default="—")
+    if mode == "Breakout scan":
+        df_stocks = df_stocks[df_stocks.is_breakout_20d.eq(1)]
+    with rules_bar:
+        if min_lead_score:
+            st.button(f"Score ≥ {min_lead_score:g}  ×", on_click=reset_filter, args=("scr_min_score",0.0))
+        if min_volume:
+            st.button(f"Rel vol ≥ {min_volume:g}×  ×", on_click=reset_filter, args=("scr_min_volume",0.0))
+        if mode == "Breakout scan":
+            st.button("20D breakout  ×", on_click=reset_filter, args=("screen_strategy","Model screen"))
+        for i, (field, op, value) in enumerate(active.extra_rules):
+            st.button(f"{field} {op} {value}  ×", key=f"remove_rule_{i}", on_click=remove_rule, args=(i,))
+        with st.popover("＋ Add filter rule"):
+            field = st.selectbox("Field", list(RULE_FIELDS))
+            if field == "Setup":
+                op = "="
+                value = st.selectbox("Pattern", ["20D breakout","Vol spike","EMA 20 reclaim"])
+            else:
+                op = st.selectbox("Operator", [">", "≥", "<", "≤"])
+                value = st.number_input("Threshold", value=0.0, step=0.5)
+            if st.button("Apply rule"):
+                if (field, op, value) not in active.extra_rules:
+                    active.extra_rules = [*active.extra_rules,(field,op,value)]
+                st.rerun()
+    for field, op, value in active.extra_rules:
+        column = df_stocks[RULE_FIELDS[field]]
+        compare = {">":column.gt, "≥":column.ge, "<":column.lt, "≤":column.le, "=":column.eq}
+        df_stocks = df_stocks[compare[op](value)]
     filtered_df = df_stocks[df_stocks['stock_strength_score'] >= min_lead_score].copy()
     if setup_filter:
         from dashboard.components.setup_groups import snapshot
@@ -141,7 +226,9 @@ def render_stock_screener(db: Database, selected_date: str):
         q = search_sym.strip().lower()
         filtered_df = filtered_df[
             filtered_df['symbol'].str.lower().str.contains(q, regex=False, na=False) |
-            filtered_df['company_name'].str.lower().str.contains(q, regex=False, na=False)
+            filtered_df['company_name'].str.lower().str.contains(q, regex=False, na=False) |
+            filtered_df.macro_sector.str.contains(q, case=False, regex=False, na=False) |
+            filtered_df.industry.str.contains(q, case=False, regex=False, na=False)
         ]
 
     if rule in ("Above", "Below"):
@@ -154,16 +241,14 @@ def render_stock_screener(db: Database, selected_date: str):
 
     order = {"Model score": "stock_strength_score", "Relative volume": "volume_ratio",
              "20D relative strength": "rs_20d", "1D gain": "return_1d", "1D decline": "return_1d"}
-    sort_by = controls.selectbox("Rank matches by", list(order), key="scr_rank_by")
+    sort_by = toolbar.selectbox("Rank matches by", list(order), key="scr_rank_by", label_visibility="collapsed", width=155)
     filtered_df = filtered_df.sort_values([order[sort_by], "symbol"],
                                          ascending=[sort_by == "1D decline", True]).reset_index(drop=True)
     filtered_df['Rank'] = np.arange(1, len(filtered_df) + 1)
 
-    sub_html = f"""<div style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0 8px 0;">
-<span style="font-size: 0.9rem; font-weight: 700; color: {t['text_muted']};">MATCHING EQUITIES: <b style="color: {t['accent']};">{len(filtered_df)}</b> / {len(df_stocks)}</span>
-</div>"""
-    st.markdown(textwrap.dedent(sub_html).strip(), unsafe_allow_html=True)
-
+    with telemetry:
+        summary(filtered_df, u_ctx["eligible_count"])
+    display = toolbar.selectbox("View", ["Split desk","Classic views"], label_visibility="collapsed", width=125)
     if filtered_df.empty:
         st.info("No equities match the selected criteria.")
         return
@@ -210,6 +295,11 @@ def render_stock_screener(db: Database, selected_date: str):
 
     df_disp = filtered_df[[c for c in disp_cols if c in filtered_df.columns]].rename(columns=rename_map)
 
+    df_disp["Delivery %"] = filtered_df.delivery_percentage
+    df_disp["Setup"] = filtered_df.setup
+    df_disp["Market cap (Cr)"] = filtered_df.cap
+    action_bar.download_button("Export CSV", df_disp.to_csv(index=False).encode("utf-8-sig"),
+                               file_name=f"screen-{selected_date}.csv", mime="text/csv", on_click="ignore")
     symbols = df_disp["Symbol"].drop_duplicates().tolist()
     with toolbar.popover("Compare / export"):
         shortlist = st.multiselect("Chart shortlist", symbols, key="scr_shortlist")
@@ -223,7 +313,14 @@ def render_stock_screener(db: Database, selected_date: str):
                                file_name=f"northflow-screen-{selected_date}.csv", mime="text/csv")
 
     from dashboard.components.chart_grid import show_gallery
-    gallery = show_gallery(filtered_df, selected_date, "screener")
+    with toolbar.popover("Bulk action"):
+        st.download_button("Download symbols", "\n".join(symbols), "symbols.txt", key="bulk_symbols")
+        st.download_button("TradingView list", ",".join("NSE:"+s for s in symbols), "tradingview.txt", key="bulk_tv")
+    if display == "Split desk":
+        render_split(filtered_df, selected_date)
+        gallery = True
+    else:
+        gallery = show_gallery(filtered_df, selected_date, "screener")
     table_key = "scr_equities"
 
     def select_stock():
