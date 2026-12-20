@@ -1,6 +1,7 @@
 """Inline stock research terminal backed by the canonical ranks and dated NSE bars."""
 from contextlib import closing
 import json
+from html import escape
 from pathlib import Path
 
 import pandas as pd
@@ -43,6 +44,7 @@ def chart_bars(symbols, end):
             for symbol, group in frame.groupby("symbol")}
 
 
+@st.cache_resource(show_spinner=False)
 def template():
     return (ASSETS / "signal_desk.html").read_text(encoding="utf-8").replace(
         "<!-- CHART_ENGINE -->", _load_lwc_script_tag()).replace(
@@ -55,7 +57,7 @@ def draw_desk(rows, lists, end, title, inline_heading=True):
     history = chart_bars(symbols, end)
     metadata = rows.drop_duplicates("symbol").set_index("symbol").reindex(symbols)
     fields = ["company_name","industry","macro_sector","basic_industry","stock_strength_score",
-              "rs_20d","volume_ratio","above_50ema","above_20ema","final_action","pattern",
+              "is_breakout_20d","rs_20d","volume_ratio","above_50ema","above_20ema","final_action","pattern",
               "buy_zone_min","buy_zone_max","stop_loss_price","target_1_price","target_2_price"]
     records = json.loads(metadata.reindex(columns=fields).to_json(orient="index"))
     payload = {"names": records, "lists": lists, "bars": history, "date": end, "inlineHeading": inline_heading,
@@ -71,6 +73,9 @@ def inline_results(rows, end, key):
         st.info("No stocks match these filters.")
         return
     pages = (len(rows) + DESK_SIZE - 1) // DESK_SIZE
+    page_key = f"{key}_desk_page"
+    if st.session_state.get(page_key, 1) > pages:
+        st.session_state[page_key] = 1
     chart = st.container()
     navigation = st.container()
     page = navigation.number_input("Results page", 1, pages, key=f"{key}_desk_page", width=160) if pages > 1 else 1
@@ -87,20 +92,45 @@ def render_signal_desk(end):
     ranked = ranked[ranked.symbol.isin(observed)]
     if universe["is_filtered"]:
         ranked = ranked[ranked.symbol.isin(universe["eligible_symbols"])]
-    with st.container(horizontal=True, vertical_alignment="center", key="desk_heading"):
-        st.html(f'<h1>Stock desk</h1><span class="desk-date">{pd.Timestamp(end):%d %b %Y}</span>', width="content")
-        if not ranked.empty:
-            change = ranked["return_1d"]
-            st.html(f'<div class="breadth" aria-label="Filtered universe breadth">'
-                    f'<span><b>{len(ranked):,}</b> screened</span>'
-                    f'<span>↑ <b>{change.gt(0).sum():,}</b> rising</span>'
-                    f'<span>↓ <b>{change.lt(0).sum():,}</b> falling</span>'
-                    f'<span><b>{ranked.is_breakout_20d.eq(1).sum():,}</b> 20D breakouts</span></div>', width="content")
-        st.toggle("Full screen", key="desk_full_screen")
     if ranked.empty:
+        st.toggle("Full screen", key="desk_full_screen")
         st.info("No scored stocks in this session and universe.")
         return
+    change = ranked["return_1d"]
+    rising, falling = int(change.gt(0).sum()), int(change.lt(0).sum())
+    advancing = rising / max(1, rising + falling)
+    breaks = int(ranked.is_breakout_20d.eq(1).sum())
+    with st.container(horizontal=True, vertical_alignment="center", key="desk_heading"):
+        st.html(f"""<div class="desk-heading"><strong>Stock desk</strong>
+            <small>{pd.Timestamp(end):%d %b %Y} · NSE close</small></div>""", width="content")
+        st.html(f"""<div class="breadth" aria-label="Filtered universe breadth">
+            <div><b>{len(ranked):,}</b> screened</div>
+            <div class="advance"><span>↑ {rising:,} rising</span> &nbsp; <em>↓ {falling:,} falling</em>
+            <div class="split"><i style="width:{advancing:.2%}"></i></div></div>
+            <div><b>{breaks:,}</b> 20D breakouts</div></div>""", width="content")
+        st.toggle("Full screen", key="desk_full_screen")
+    render_context(ranked, end, rising, falling)
     ranked = ranked.sort_values(["stock_strength_score","rs_20d","symbol"], ascending=[False,False,True])
+    presets = {
+        "20D breakout": ranked.is_breakout_20d.eq(1),
+        "RS > 70%": ranked.rs_20d.gt(70),
+        "Volume > 2×": ranked.volume_ratio.gt(2),
+        "Above EMA 20 & 50": ranked.above_20ema.eq(1) & ranked.above_50ema.eq(1),
+    }
+    search, shortcuts = st.columns([1, 2.8], vertical_alignment="center")
+    query = search.text_input("Search the desk", placeholder="Stock, company or sector",
+                              label_visibility="collapsed", key="desk_find").strip()
+    choice = shortcuts.segmented_control("Quick scans", list(presets),
+        format_func=lambda label: f"{label} ({int(presets[label].sum())})",
+        label_visibility="collapsed", key="desk_scan")
+    if query or choice:
+        matches = ranked[presets[choice]] if choice else ranked
+        if query:
+            fields = matches[["symbol", "company_name", "industry", "macro_sector"]].fillna("")
+            found = fields.apply(lambda col: col.str.contains(query, case=False, regex=False)).any(axis=1)
+            matches = matches[found].sort_values("symbol", key=lambda col: col.str.upper().ne(query.upper()), kind="stable")
+        inline_results(matches, end, "filtered_desk")
+        return
     from dashboard.components.picks_tracker_service import compute_structural_quality_picks
     setups = compute_structural_quality_picks(end, eligible_symbols=ranked.symbol)
     qualifying = []
@@ -114,3 +144,39 @@ def render_signal_desk(end):
              "Volume": ranked[ranked.volume_ratio.gt(1)].nlargest(DESK_SIZE,"volume_ratio").symbol.tolist(),
              "Setups": qualifying}
     draw_desk(ranked, lists, end, "Stock desk", inline_heading=False)
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def index_strip(end):
+    path = DATA_DIR / "overview_indices.csv"
+    if not path.exists():
+        return ""
+    prices = pd.read_csv(path)
+    labels = []
+    for name, series in prices[prices.date <= end].sort_values("date").groupby("index_name"):
+        recent = series.drop_duplicates("date").tail(2)
+        if len(recent) < 2 or recent.close.iloc[0] <= 0:
+            continue
+        move = 100 * (recent.close.iloc[1] / recent.close.iloc[0] - 1)
+        tone = "up" if move >= 0 else "down"
+        labels.append(f'<span>{escape(name)} <b>{recent.close.iloc[1]:,.2f}</b> '
+                      f'<em class="{tone}">{move:+.2f}%</em> · {recent.date.iloc[1]}</span>')
+    return "".join(labels)
+
+
+def render_context(ranked, end, rising, falling):
+    health = ranked.above_50ema.eq(1).mean() * 100
+    ratio = f"{rising / falling:.2f}×" if falling else "—"
+    groups = ranked.groupby("industry").return_1d.agg(["size", "mean"])
+    top = groups[groups["size"] >= 5].nlargest(3, "mean")
+    leaders = "".join(
+        f'<span>{escape(str(name))} <b class="{"up" if value >= 0 else "down"}">{value:+.2f}%</b></span>'
+        for name, value in top["mean"].items()
+    )
+    st.html(f"""<div class="nf-tape">{index_strip(end)}</div>
+        <div class="desk-widgets">
+          <div><strong class="health-ring" style="--share:{health:.2f}%">{health:.0f}%</strong>
+            <span>Above EMA 50<br><small>Advance / decline {ratio}</small></span></div>
+          <div><small>Leading industries · 1D</small>{leaders or 'No eligible industries'}</div>
+        </div>""")
+

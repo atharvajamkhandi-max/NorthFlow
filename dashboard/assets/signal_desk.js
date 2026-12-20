@@ -117,7 +117,8 @@
       const button=document.createElement("button"), name=text("span","","name");
       button.className="stock";button.setAttribute("aria-label","Inspect "+ticker);
       button.setAttribute("aria-pressed",String(symbol===ticker));
-      name.append(text("strong",ticker),text("small",meta.company_name || ticker));
+      name.append(text("strong", ticker), text("small", "₹" + fmt(bars.at(-1)?.[4])));
+      button.title = meta.company_name || ticker;
       const canvas=document.createElement("canvas");canvas.width=70;canvas.height=42;canvas.setAttribute("aria-hidden","true");
       button.append(companyMark(ticker),name,canvas,text("span",signed(change),"move "+(change<0?"down":"up")));
       spark(canvas,bars,css(change<0?"down":"up"));
@@ -214,6 +215,9 @@
       else unavailable.push("MACD");
     }
     const m=data.names[symbol];
+    if (m.is_breakout_20d && interval === "Daily" && last.time === data.date && lw.createSeriesMarkers) {
+      lw.createSeriesMarkers(main, [{time:last.time, position:"aboveBar", shape:"arrowUp", color:up, text:"20D breakout"}]);
+    }
     if(m.buy_zone_min) for(const [key,label,color] of [["buy_zone_min","Entry low",up],["buy_zone_max","Entry high",up],["stop_loss_price","Stop",down],["target_1_price","T1",css("accent")],["target_2_price","T2",css("accent")]]) {
       if(Number.isFinite(m[key]))main.createPriceLine({price:m[key],title:label,color,lineWidth:1,lineStyle:2});
     }
@@ -243,13 +247,29 @@
     el("group").textContent=[m.macro_sector,m.industry].filter(Boolean).join("  /  ");
     const metrics=el("metrics");metrics.replaceChildren();
     const add=(label,value)=>{const cell=text("div","");cell.append(text("small",label),text("b",value));metrics.append(cell);};
-    if(m.stock_strength_score!=null)add("Model score",m.stock_strength_score.toFixed(1)+" / 100");
+    if (Number.isFinite(m.stock_strength_score)) {
+      add("Model score",m.stock_strength_score.toFixed(1)+" / 100");
+      const gauge = text("span", "", "gauge");
+      gauge.style.setProperty("--score", Math.max(0, Math.min(100, m.stock_strength_score)) + "%");
+      metrics.firstChild.prepend(gauge);
+    }
     if(m.rs_20d!=null)add("20D relative strength",signed(m.rs_20d));
     if(m.volume_ratio!=null)add("Relative volume",m.volume_ratio.toFixed(2)+"×");
     if(m.final_action)add("Model rating",m.final_action);
     const reason=el("reason");reason.replaceChildren();
     if(m.pattern) reason.append(text("strong",m.pattern));
     else if(m.above_20ema!=null && m.above_50ema!=null) reason.textContent="The session close is "+(m.above_20ema?"above":"at or below")+" EMA 20 and "+(m.above_50ema?"above":"at or below")+" EMA 50.";
+    if (m.is_breakout_20d != null) {
+      reason.replaceChildren();
+      if (m.pattern) reason.append(text("strong",m.pattern));
+      const checks = [
+        ["Above EMA 20/50", m.above_20ema && m.above_50ema],
+        ["Positive 20D RS", m.rs_20d > 0],
+        ["Volume > 2×", m.volume_ratio > 2],
+        ["20D breakout", m.is_breakout_20d]
+      ];
+      for (const [label,met] of checks) reason.append(text("span", (met ? "✓ " : "○ ") + label, met ? "up" : ""));
+    }
     reason.hidden=!reason.textContent;
     renderPlot();
   }
