@@ -28,3 +28,17 @@ render_directory(pd.DataFrame(rows))
     assert len(app.button) == 2
     app.button[0].click().run()
     assert app.session_state["explorer_active_sector"] == "Sector 8"
+
+def test_market_directory_session():
+    app = AppTest.from_string("""
+from dashboard.industries_explorer import render_industries_explorer
+from dashboard.components.theme import apply_terminal_theme
+from database.db import Database
+apply_terminal_theme()
+db = Database()
+render_industries_explorer(db, db.get_existing_price_dates()[-1])
+""", default_timeout=35).run()
+    assert not app.exception
+    assert len([b for b in app.button if b.label.startswith("Explore")]) == 8
+    app.text_input(key="sector_dir_search").set_value("RELIANCE").run()
+    assert not app.exception

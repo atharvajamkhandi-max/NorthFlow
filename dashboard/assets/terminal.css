@@ -1,0 +1,55 @@
+.stApp {
+  --LEADING:#159d79; --ACCUMULATION:#119caf; --IMPROVING:#ce8613;
+  --WEAKENING:#c96576; --LAGGING:#77859b;
+}
+.stMainBlockContainer.block-container:has(.nf-heading) {max-width:none!important;padding:2.5rem 1.1rem 1rem!important}
+[data-testid=stMain]:has(.nf-heading) [data-testid=stVerticalBlock] {gap:.55rem}
+.nf-heading{font:700 19px/1.2 system-ui;letter-spacing:-.55px;color:var(--nf-ink)}
+.nf-heading small{display:block;font:400 11px/1.6 system-ui;color:var(--nf-muted);letter-spacing:0}
+.nf-tape{display:flex;gap:20px;overflow:auto;white-space:nowrap;border-block:1px solid var(--nf-rule);font:12px system-ui;padding:7px 0;color:var(--nf-muted)}
+.nf-tape b{color:var(--nf-ink)}.nf-tape em{font-style:normal}
+.positive,.nf-tape .up{color:var(--nf-up)}.negative,.nf-tape .down{color:var(--nf-down)}
+.pulse,.telemetry{display:flex;align-items:stretch;gap:9px}
+.pulse{flex-wrap:wrap;margin:3px 0 12px}
+.pulse>div,.telemetry section,.st-key-rankings{border:1px solid var(--nf-rule);border-radius:9px;background:var(--nf-panel);box-shadow:0 2px 5px #00193508}
+.pulse>div{font:11px system-ui;padding:5px 9px;color:var(--nf-muted)}
+.pulse b{color:var(--nf-ink)}
+.telemetry section{padding:11px 12px;flex:1;min-width:0;font:11px system-ui;color:var(--nf-muted)}
+.telemetry strong{display:block;margin-bottom:6px;color:var(--nf-ink);font-size:12px}
+.heat-row{display:grid;grid-template-columns:31% 1fr auto;align-items:center;gap:8px;line-height:15px}
+.heat-row label,.rankline>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat-row span,.statebar,.legend{display:flex;gap:2px}
+.heat-row i{height:11px;flex:1;background:currentColor;border-radius:2px}
+.statebar{margin:22px 0 9px;border-radius:4px;height:10px;overflow:hidden}
+.legend{justify-content:space-between;font-size:clamp(8px,.7vw,10px);flex-wrap:wrap}
+.legend i{display:inline-block;border-radius:50%;width:6px;height:6px;margin-right:3px}
+.legend b{display:block;font-size:14px;color:var(--nf-ink);margin-top:3px}
+.st-key-rankings{overflow:hidden;font-variant-numeric:tabular-nums}
+.st-key-rankings [data-testid=stVerticalBlock]{gap:0!important}
+.st-key-rankings [data-testid=stHorizontalBlock]{border-top:1px solid var(--nf-rule);padding-right:7px;gap:0!important}
+.st-key-rankings [data-testid=stHorizontalBlock]:hover,.rankhead{background:var(--nf-inset)}
+.rankline{display:grid;grid-template-columns:2.6fr .68fr 1.31fr 1.32fr .86fr .85fr 1.55fr 1.05fr;align-items:center;min-height:39px;padding-left:10px;gap:4px;font:12px system-ui;color:var(--nf-ink)}
+.rankhead{width:91.66%;min-height:33px;color:var(--nf-muted);font-size:11px}
+.statepill{font:600 9px system-ui;border:1px solid color-mix(in srgb,var(--tone) 42%,transparent);padding:3px 4px;border-radius:4px;background:color-mix(in srgb,var(--tone) 12%,transparent);color:var(--tone);display:inline-block}
+.scorebar{display:inline-block;border-radius:5px;width:41%;height:6px;margin-left:4px;background:linear-gradient(to right,var(--tone) var(--score),var(--nf-rule) var(--score))}
+.st-key-rankings button{min-height:25px!important;padding:2px 7px!important;border-radius:6px!important}
+.st-key-rankings button p{font-size:11px!important;white-space:nowrap}
+.st-key-rankings [data-testid=stSelectbox]{max-width:330px;padding:4px 9px}
+[data-testid=stMain]:has(.nf-heading) [data-testid=stWidgetLabel] p{font-size:11px!important}
+[data-testid=stMain]:has(.nf-heading) [data-baseweb=select]>div{font-size:12px;min-height:32px!important}
+.st-key-desk_scan button p{font-size:11px!important}
+.st-key-desk_scan button{min-height:24px!important;padding:3px 8px!important;border-radius:12px!important}
+.scan-title{font:600 11px system-ui;color:var(--nf-muted);text-transform:uppercase}
+@media(max-width:1100px){
+ .rankline{grid-template-columns:2fr 1fr 1.2fr 1fr 1fr}
+ .rankline>:nth-child(2),.rankline>:nth-child(7),.rankline>:nth-child(8),.scorebar{display:none}
+ .telemetry{flex-wrap:wrap}.telemetry section{flex:1 1 215px}
+}
+@media(max-width:760px){
+ .rankline{grid-template-columns:1.6fr 1.1fr 1fr;gap:6px;font-size:11px;padding:8px}
+ .rankline>:nth-child(5),.rankline>:nth-child(6){display:none}
+ .rankhead{width:100%}
+ .st-key-rankings [data-testid=stHorizontalBlock]{flex-wrap:nowrap!important}
+ .st-key-rankings [data-testid=stColumn]:first-child{min-width:0!important;flex:1!important}
+ .st-key-rankings [data-testid=stColumn]:last-child{min-width:72px!important;flex:0 0 72px!important}
+}
