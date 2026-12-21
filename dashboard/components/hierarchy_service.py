@@ -84,6 +84,12 @@ def get_aggregated_hierarchy_intelligence(selected_date: str, hierarchy_level_ke
     if df_raw.empty:
         return pd.DataFrame(), {}
 
+    # Match canonical industry and sector scores. Funds are not operating peers.
+    excluded = {"EXCHANGE TRADED FUNDS", "UNCLASSIFIED", "NEEDS_CLASSIFICATION"}
+    df_raw = df_raw[~df_raw["macro_sector"].isin(excluded)]
+    if df_raw.empty:
+        return pd.DataFrame(), {}
+
     # If eligible_symbols provided by user universe context, filter df_raw
     if eligible_symbols is not None:
         df_raw = df_raw[df_raw['symbol'].isin(set(eligible_symbols))].copy()
