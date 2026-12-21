@@ -2,6 +2,7 @@
 import streamlit as st
 
 WORKSPACE = [
+    ("Stock desk", "Stock desk", "show_chart"),
     ("Market mood", "Market mood", "pie_chart_outline"),
     ("🏭 Industries Explorer", "Sector directory", "account_tree"),
     ("⚡ Stock Screener", "Stock screener", "filter_alt"),
