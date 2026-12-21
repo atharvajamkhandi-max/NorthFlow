@@ -194,11 +194,7 @@ def render_stock_screener(db: Database, selected_date: str):
             st.button(f"Score ≥ {min_lead_score:g}  ×", on_click=reset_filter, args=("scr_min_score",0.0))
         if min_volume:
             st.button(f"Rel vol ≥ {min_volume:g}×  ×", on_click=reset_filter, args=("scr_min_volume",0.0))
-        if quick == "Ranked EMA 20":
-        df_stocks = df_stocks[(df_stocks.low<=df_stocks.ema20)&(df_stocks.close>df_stocks.ema20)&(df_stocks.volume>0)].sort_values(
-            ["stock_strength_score","symbol"],ascending=[False,True]).head(20)
-        st.caption("Top 20 EMA 20 reclaims by v3.2 within the universe, before additional filters.")
-    if mode == "Breakout scan":
+        if mode == "Breakout scan":
             st.button("20D breakout  ×", on_click=reset_filter, args=("screen_strategy","Model screen"))
         for i, (field, op, value) in enumerate(active.extra_rules):
             st.button(f"{field} {op} {value}  ×", key=f"remove_rule_{i}", on_click=remove_rule, args=(i,))
