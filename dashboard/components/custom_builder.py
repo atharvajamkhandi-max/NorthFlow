@@ -106,6 +106,12 @@ def render(day,universe):
     try:
         if result.scan:
             spec=json.loads(result.scan)
+        # The component receives its arguments before returning the new rules.
+        # Bind the submitted snapshot before drawing either the editor or results.
+        if spec!=initial:
+            st.session_state.nf_applied=spec
+            st.session_state.nf_page=1
+            st.rerun()
         if "Market cap Cr" in str(spec):
             from analytics.session_caps import session_caps
             meta["Market cap Cr"]=meta.index.map(session_caps(day))
@@ -115,9 +121,6 @@ def render(day,universe):
     except (ValueError,TypeError,KeyError,OverflowError,AttributeError) as exc:
         st.warning(f"Check the scan rules. {exc}")
         return
-    if spec!=initial:
-        st.session_state.nf_applied=spec
-        st.session_state.nf_page=1
     frames=list(dict.fromkeys(k[0] for k in plots)) or ["Daily"]
     matches=matches.sort_values("Model score",ascending=False,kind="stable")
     with st.container(horizontal=True,vertical_alignment="center"):
