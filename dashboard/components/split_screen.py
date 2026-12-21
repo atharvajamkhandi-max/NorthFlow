@@ -60,3 +60,30 @@ def render_split(frame, day):
     page_html = page_html.replace("<!--engine-->", _load_lwc_script_tag()).replace("/*scripts*/",scripts)
     with body:
         st.iframe(page_html.replace("/*payload*/",json.dumps(data,allow_nan=False).replace("<","\\u003c")), height=550)
+
+@st.cache_data(ttl=900, max_entries=4, show_spinner=False)
+def shadow_rows(day):
+    from analytics.screen_shadow import evaluate
+    with closing(Database().get_connection()) as db:
+        return pd.DataFrame(evaluate(db, day))
+
+
+def shadow_panel(day):
+    st.caption("Research only · All active stocks with complete inputs, independent of your filters.")
+    rows = shadow_rows(day)
+    if rows.empty:
+        st.info("Insufficient history for this session.")
+        return
+    st.markdown("**Top 20 at close** · " + rows.day.max())
+    for item in rows[rows.day == rows.day.max()].itertuples():
+        st.caption(f"{item.arm} · {item.symbols}")
+    done = rows[rows.mature]
+    if not done.empty:
+        st.markdown("**Five-session results** · next open to fifth close")
+        for arm, group in done.groupby("arm"):
+            value = group.gross.mean()
+            result = f"{value:+.2f}%" if pd.notna(value) else "—"
+            st.write(f"{arm} · {result} gross · {group.filled.sum()} / {20*len(group)} priced")
+        st.caption(f"{done.day.nunique()} overlapping cohorts. Equal cohort weights. Missing prices excluded. Current membership, raw prices, no costs or corporate action adjustment.")
+    st.caption("v3.2 uses RS, EMA breadth and volume. Technical awards 40 for a breakout and 20 each for closing above EMA 20, above EMA 50 and ≥2× volume. Ties alphabetical. No automatic promotion.")
+    st.download_button("Download comparison", rows.to_csv(index=False), "shadow.csv", "text/csv")
