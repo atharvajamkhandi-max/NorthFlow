@@ -61,29 +61,33 @@ def render_split(frame, day):
     with body:
         st.iframe(page_html.replace("/*payload*/",json.dumps(data,allow_nan=False).replace("<","\\u003c")), height=550)
 
-@st.cache_data(ttl=900, max_entries=4, show_spinner=False)
+@st.cache_data(ttl=900, max_entries=2, show_spinner=False)
 def shadow_rows(day):
     from analytics.screen_shadow import evaluate
-    with closing(Database().get_connection()) as db:
-        return pd.DataFrame(evaluate(db, day))
+    from config.settings import DATA_DIR
+    return evaluate(day, DATA_DIR)
 
 
 def shadow_panel(day):
-    st.caption("Research only · All active stocks with complete inputs, independent of your filters.")
+    from analytics.screen_shadow import scorecard
     rows = shadow_rows(day)
     if rows.empty:
-        st.info("Insufficient history for this session.")
+        st.info("No suggestions archived through this date.")
         return
-    st.markdown("**Top 20 at close** · " + rows.day.max())
-    for item in rows[rows.day == rows.day.max()].itertuples():
-        st.caption(f"{item.arm} · {item.symbols}")
-    done = rows[rows.mature]
-    if not done.empty:
-        st.markdown("**Five-session results** · next open to fifth close")
-        for arm, group in done.groupby("arm"):
-            value = group.gross.mean()
-            result = f"{value:+.2f}%" if pd.notna(value) else "—"
-            st.write(f"{arm} · {result} gross · {group.filled.sum()} / {20*len(group)} priced")
-        st.caption(f"{done.day.nunique()} overlapping cohorts. Equal cohort weights. Missing prices excluded. Current membership, raw prices, no costs or corporate action adjustment.")
-    st.caption("v3.2 uses RS, EMA breadth and volume. Technical awards 40 for a breakout and 20 each for closing above EMA 20, above EMA 50 and ≥2× volume. Ties alphabetical. No automatic promotion.")
-    st.download_button("Download comparison", rows.to_csv(index=False), "shadow.csv", "text/csv")
+    horizon = st.radio("Sessions after suggestion", [15,20],index=1,horizontal=True)
+    source = st.selectbox("Origin",sorted(rows.source.unique()))
+    rows = rows[rows.source==source]
+    sector = st.selectbox("Theme",["All sectors"]+sorted(rows.theme.dropna().unique()))
+    if sector!="All sectors":
+        rows = rows[rows.theme==sector]
+    st.caption("Top 20 for v3.2, Technical and 50/50. Other screens count all matches. Each signal is measured from its closing price to the highest subsequent high.")
+    st.caption("Replay uses current membership, neutral defaults for missing RS and volume, alphabetical ties and raw prices. Repeated picks overlap. Only complete windows count.")
+    status = rows[f"status{horizon}"].value_counts()
+    st.write(f"{status.get('Pending',0):,} pending · {status.get('Incomplete',0):,} incomplete")
+    card = scorecard(rows,horizon).rename(columns={"signals":"Signals","priced":"Complete","hit5":"≥5% hit rate (%)","hit7":"≥7% hit rate (%)","median":"Median peak (%)"})
+    st.dataframe(card,height=330)
+    choice = st.selectbox("Review signals",card.index.tolist())
+    sample = rows[rows.screen==choice].sort_values("date",ascending=False)
+    st.dataframe(sample[["date","symbol","close",f"peak{horizon}",f"status{horizon}"]],hide_index=True)
+    st.download_button("Download scorecard",card.to_csv(),"scorecard.csv","text/csv")
+    st.download_button("Download signals",sample.to_csv(index=False),"signals.csv","text/csv")
