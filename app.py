@@ -80,15 +80,17 @@ def main():
         return
 
     from dashboard.components.universe_service import CAP_BANDS
-    with st.sidebar.expander("Stock filters"):
-        st.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
-                         help="Baseline market capitalization in ₹ crore. Applies alongside the classification filters.")
-        from dashboard.components.universe_service import render_classification_filters
-        render_classification_filters()
-    with st.sidebar.expander("Session & universe"):
-        selected_date = render_trading_session_calendar(db)
-        render_global_hierarchy_selector()
-        render_market_universe_selector(selected_date)
+    with st.sidebar.expander("Filters & session"):
+        filters, session = st.tabs(["Filters", "Session"])
+        with filters:
+            st.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
+                             help="Baseline market capitalization in ₹ crore. Applies alongside the classification filters.")
+            from dashboard.components.universe_service import render_classification_filters
+            render_classification_filters()
+        with session:
+            selected_date = render_trading_session_calendar(db)
+            render_global_hierarchy_selector()
+            render_market_universe_selector(selected_date)
 
     from dashboard.components.theme import get_theme_mode, set_theme_mode
     light = get_theme_mode() == "light"
