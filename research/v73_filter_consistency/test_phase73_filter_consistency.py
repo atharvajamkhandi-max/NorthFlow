@@ -141,16 +141,19 @@ class TestUniverseInvariantsDownstream:
         ("mcap_100000", False, 100000.0, 0.0),
         ("custom_combo", False, 2500.0, 100.0)
     ])
-    def test_hierarchy_aggregation_subset_invariant(self, latest_trade_date, preset_key, inc_sme, mcap, turn):
+    def test_hierarchy_aggregation_subset_invariant(self, master_df, latest_trade_date, preset_key, inc_sme, mcap, turn):
         u = resolve_user_universe(latest_trade_date, include_sme=inc_sme, min_mcap_cr=mcap, min_turnover_lakhs=turn)
         arg_syms = u["eligible_symbols_tuple"] if u["is_filtered"] else None
         
         df_agg, meta = get_aggregated_hierarchy_intelligence(latest_trade_date, "major_industry", eligible_symbols=arg_syms)
-        if not df_agg.empty:
-            total_constituents = df_agg['constituent_count'].sum()
-            assert total_constituents == u["eligible_count"]
-        else:
-            assert u["eligible_count"] == 0
+        # ETFs remain selectable in the screener but are not operating industry peers.
+        eligible = master_df[master_df.symbol.isin(u["eligible_symbols"])]
+        assert len(eligible) == u["eligible_count"]
+        funds = eligible.macro_sector.eq("EXCHANGE TRADED FUNDS")
+        expected = eligible[~funds].groupby("industry").size().to_dict()
+        actual = {} if df_agg.empty else df_agg.set_index("entity_name").constituent_count.to_dict()
+        assert actual == expected
+        assert sum(actual.values()) + funds.sum() == u["eligible_count"]
 
     @pytest.mark.parametrize("mcap", [5000.0, 20000.0, 50000.0])
     def test_screener_subset_invariant(self, latest_trade_date, mcap):
