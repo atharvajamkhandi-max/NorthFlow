@@ -197,6 +197,65 @@ def get_cached_early_radar_scores(selected_date: str) -> pd.DataFrame:
     
     return ind_scored
 
+def industry_stocks(day, industry, eligible):
+    from contextlib import closing
+    from database.db import Database
+    with closing(Database().get_connection()) as db:
+        rows = pd.read_sql_query("""
+            SELECT s.symbol, s.company_name, s.macro_sector, s.industry, s.basic_industry,
+                   p.close, 100.0*(p.close/nullif(p.previous_close,0)-1) AS change_pct,
+                   p.volume, p.delivery_percentage, m.volume_ratio, m.rs_20d
+              FROM stocks s JOIN daily_prices p ON s.symbol=p.symbol AND p.date=?
+              LEFT JOIN stock_metrics m ON m.date=p.date AND m.symbol=s.symbol
+             WHERE s.active=1 AND s.industry=?
+             ORDER BY change_pct DESC, s.symbol
+        """, db, params=[day,industry])
+    return rows[rows.symbol.isin(eligible)].drop_duplicates("symbol")
+
+
+def industry_list(rows, day, panel):
+    from dashboard.components.universe_service import get_current_universe_context
+    key = "radar_selection_" + panel
+    current = st.session_state.get(key)
+    if current not in rows.industry.values:
+        current = None
+    st.caption("Select an industry to see its stocks here. Select it again to close.")
+    for i, row in rows.iterrows():
+        name = row.industry
+        score = row.early_radar_score
+        tier = "Pre-breakout" if score>=75 else "Early accumulation" if score>=65 else "Watch" if score>=55 else "Neutral"
+        label = f"{int(row.Rank):02d}   {name}   /   {score:.1f}  ·  {tier}"
+        if st.button(label, key=f"radar_open_{panel}_{name}", width="stretch",
+                     icon=":material/expand_less:" if current==name else ":material/chevron_right:",
+                     type="secondary"):
+            st.session_state[key] = None if current==name else name
+            st.rerun()
+        if current==name:
+            with st.container(border=True):
+                universe=get_current_universe_context(day)
+                stocks=industry_stocks(day,name,universe["eligible_symbols"])
+                st.markdown(f"**{name}**  ·  {len(stocks)} stocks")
+                st.caption(f"{day}  /  {universe['chip_label']}")
+                if stocks.empty:
+                    st.info("No stocks with session prices match your sidebar filters.")
+                else:
+                    view=st.segmented_control("Stock view",["Table","Charts"],default="Table",
+                                              key=f"radar_view_{panel}_{name}",label_visibility="collapsed")
+                    if view=="Charts":
+                        from dashboard.components.signal_desk import inline_results
+                        inline_results(stocks,day,f"radar_{panel}_{name}")
+                    else:
+                        labels={"symbol":"Symbol","company_name":"Company","close":"Close",
+                                "change_pct":"1D %","volume":"Volume","volume_ratio":"Volume x",
+                                "delivery_percentage":"Delivery %","rs_20d":"20D RS"}
+                        st.dataframe(stocks[list(labels)].rename(columns=labels).round(2),hide_index=True)
+        details = (f"Strength {row.v3_2_strength:.1f}   ·   Sync {row.cross_stock_synchronization:.1f}%"
+                   f"   ·   Estimated lead {row.expected_lead_days:.1f} sessions")
+        if panel=="Turnarounds":
+            details += f"   ·   3D {row.prob_3d:.1%}   ·   5D {row.prob_5d:.1%}"
+        st.caption(details)
+
+
 def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculated_radar: pd.DataFrame = None):
     """
     Renders the Early Sector Radar UI section in Streamlit with Progressive Disclosure:
@@ -238,7 +297,7 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
         st.info("No industry radar signals available for this session.")
         return
 
-    panel = st.segmented_control("Radar view", ["Spotlight", "Opportunity list", "Turnarounds"], default="Spotlight") or "Spotlight"
+    panel = st.segmented_control("Radar view", ["Spotlight", "Opportunity list", "Turnarounds"], default="Spotlight", label_visibility="collapsed") or "Spotlight"
     if panel == "Spotlight":
         # --- LEVEL 1: SIMPLE HUMAN-READABLE CONCLUSION / SPOTLIGHT ---
         top1 = df_radar_top.iloc[0]
@@ -252,90 +311,23 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
         sync_score = float(top1.get('cross_stock_synchronization', 50.0)) if pd.notna(top1.get('cross_stock_synchronization')) else 50.0
 
         confidence = "HIGH" if top_score >= 75 else ("MODERATE" if top_score >= 65 else "WATCH")
-        status_label = "🟢 EARLY ACCUMULATION" if top_score >= 65 else "🟡 WATCH"
+        status_label = "Pre-breakout" if top_score>=75 else "Early accumulation" if top_score>=65 else "Watch" if top_score>=55 else "Neutral"
 
-        st.markdown(f"""
-        <div style="background: var(--nf-panel); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 18px 22px; margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
-                <div>
-                    <div style="font-size: 0.75rem; color: var(--nf-accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">
-                        ⭐ #1 PRECURSOR ACCUMULATION SPOTLIGHT
-                    </div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: var(--nf-ink); margin-top: 4px;">
-                        {top1['industry']}
-                    </div>
-                    <div style="margin-top: 6px;">
-                        <span style="background-color: rgba(16, 185, 129, 0.2); color: #34D399; font-size: 0.78rem; padding: 3px 10px; border-radius: 4px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.4);">
-                            {status_label}
-                        </span>
-                        <span style="margin-left: 10px; font-size: 0.82rem; color: var(--nf-muted);">
-                            Possible move window: <b style="color: var(--nf-ink);">{lead_min}–{lead_max} trading days</b>
-                        </span>
-                        <span style="margin-left: 10px; font-size: 0.82rem; color: var(--nf-muted);">
-                            Confidence: <b style="color: var(--nf-accent);">{confidence}</b>
-                        </span>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 16px; align-items: center;">
-                    <div style="text-align: right; background: var(--nf-inset); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-                        <div style="font-size: 0.70rem; color: var(--nf-muted); text-transform: uppercase;">Early Radar Score</div>
-                        <div style="font-size: 1.3rem; font-weight: 800; color: var(--nf-accent); font-family: 'JetBrains Mono';">{top_score:.1f}<span style="font-size: 0.75rem; color: var(--nf-muted);">/100</span></div>
-                    </div>
-                    <div style="text-align: right; background: var(--nf-inset); padding: 8px 14px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-                        <div style="font-size: 0.70rem; color: var(--nf-muted); text-transform: uppercase;">Current V3.2 Strength</div>
-                        <div style="font-size: 1.3rem; font-weight: 800; color: #F59E0B; font-family: 'JetBrains Mono';">{v32_score:.1f}<span style="font-size: 0.75rem; color: var(--nf-muted);">/100</span></div>
-                    </div>
-                </div>
-            </div>
-            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.82rem; color: var(--nf-muted);">
-                <b>Why is it showing up?</b>
-                <ul style="margin: 4px 0 0 16px; padding: 0; color: var(--nf-muted); line-height: 1.6;">
-                    <li>More stocks in this industry are starting to move together (Cross-Stock Sync: <b style="color: var(--nf-ink);">{sync_score:.1f}%</b>).</li>
-                    <li>Buying and delivery intensity is increasing across constituent equities.</li>
-                    <li>Volatility is compressing, creating price tension before potential expansion.</li>
-                    <li>Broad public momentum has not fully appeared yet (Current Strength: <b style="color: #F59E0B;">{v32_score:.1f}/100</b>).</li>
-                </ul>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    
+        with st.container(border=True):
+            st.caption("HIGHEST RADAR SCORE")
+            st.subheader(top1["industry"])
+            st.caption(f"{status_label}   /   {confidence.title()} confidence   /   Estimated window {lead_min} to {lead_max} sessions")
+            with st.container(horizontal=True):
+                st.metric("Radar score",f"{top_score:.1f}",width=175)
+                st.metric("Model strength",f"{v32_score:.1f}",width=175)
+                st.metric("Stocks moving together",f"{sync_score:.1f}%",width=200)
+            st.write(top1.get("feature_explanation",""))
     elif panel == "Opportunity list":
-        # --- LEVEL 2: USEFUL SUPPORTING METRICS (TOP 5 TABLE) ---
-        st.markdown("### 🏆 Top 5 Precursor Opportunities")
         top5 = df_radar_top.head(5).copy()
-    
-        # Map friendly status labels
-        top5['Status'] = top5['early_radar_score'].apply(
-            lambda s: '🔥 PRE-BREAKOUT' if s >= 75 else ('🟢 EARLY ACCUMULATION' if s >= 65 else '🟡 WATCH')
-        )
-    
-        disp_top5 = top5[[
-            'Rank', 'industry', 'Status', 'early_radar_score',
-            'expected_lead_days', 'cross_stock_synchronization', 'v3_2_strength'
-        ]].rename(columns={
-            'industry': 'Industry',
-            'Status': 'Signal Tier',
-            'early_radar_score': 'Radar Score (0-100)',
-            'expected_lead_days': 'Expected Lead Time',
-            'cross_stock_synchronization': 'Sync %',
-            'v3_2_strength': 'Current V3.2'
-        })
-    
-        st.dataframe(
-            disp_top5,
-            use_container_width=True,
-            hide_index=True,
-            column_config={
-                "Radar Score (0-100)": st.column_config.ProgressColumn("Radar Score", format="%0.1f", min_value=0, max_value=100),
-                "Expected Lead Time": st.column_config.NumberColumn("Expected Lead", format="%.1f Days"),
-                "Sync %": st.column_config.ProgressColumn("Sync %", format="%0.1f%%", min_value=0, max_value=100),
-                "Current V3.2": st.column_config.ProgressColumn("Current V3.2", format="%0.1f", min_value=0, max_value=100)
-            }
-        )
-    
-        # --- LEVEL 3: DETAILED QUANTITATIVE / TECHNICAL INFORMATION ---
-        with st.expander("📊 Quantitative Details: Mathematical Probabilities & Feature Breakdowns"):
-            st.markdown("##### Detailed Point-in-Time Multi-Horizon Probabilities")
+        st.subheader("Top opportunities")
+        industry_list(top5,selected_date,panel)
+        with st.expander("Signal details and horizon estimates"):
+            top5[["prob_1d","prob_3d","prob_5d"]] *= 100
             disp_tech = top5[[
                 'Rank', 'industry', 'prob_1d', 'prob_3d', 'prob_5d',
                 'accumulation_pressure', 'cross_stock_synchronization', 'feature_explanation'
@@ -361,37 +353,16 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
                 }
             )
         
-            for _, row in top5.iterrows():
-                st.markdown(f"""
-                - **#{row['Rank']} {row['industry']}**: Accumulation Pressure = `{row['accumulation_pressure']:.1f}`, Cross-Stock Sync = `{row['cross_stock_synchronization']:.1f}%`. *{row['feature_explanation']}*
-                """)
-            
     else:
-        # Dedicated Subsection: EARLY TURNAROUNDS (Low V3.2 + High Radar)
-        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
-        st.markdown("### 🟢 Early Turnarounds (Quiet Bottom Accumulation)")
-        st.caption("Industries that are not yet strong on the normal momentum model (V3.2 < 55), but are showing unusual early accumulation (Radar ≥ 60).")
-    
+        st.subheader("Early turnarounds")
+        st.caption("Model strength below 55 and radar score of at least 60.")
         df_turnarounds = df_today[
             (df_today['v3_2_strength'] < 55.0) & (df_today['early_radar_score'] >= 60.0)
         ].sort_values('early_radar_score', ascending=False).reset_index(drop=True)
     
         if not df_turnarounds.empty:
             df_turnarounds['Rank'] = np.arange(1, len(df_turnarounds) + 1)
-            disp_turn = df_turnarounds[[
-                'Rank', 'industry', 'v3_2_strength', 'early_radar_score',
-                'prob_3d', 'prob_5d', 'expected_lead_days', 'cross_stock_synchronization'
-            ]].rename(columns={
-                'industry': 'Industry',
-                'v3_2_strength': 'Current Strength (V3.2)',
-                'early_radar_score': 'Early Radar Score',
-                'prob_3d': 'P(3D)',
-                'prob_5d': 'P(5D)',
-                'expected_lead_days': 'Expected Lead',
-                'cross_stock_synchronization': 'Sync %'
-            })
-            st.dataframe(disp_turn, use_container_width=True, hide_index=True)
+            industry_list(df_turnarounds,selected_date,panel)
         else:
-            st.info("No early turnaround candidates (V3.2 < 55 + Radar ≥ 60) detected on this session.")
-        
-    st.caption("ℹ️ *Disclaimer: Early Sector Radar probabilities and lead times represent calibrated historical statistical frequencies from 2020–2026 cash market data. They are research signals and do not guarantee future performance.*")
+            st.info("No early turnarounds this session.")
+    st.caption("Research estimates only. Scores and lead times do not guarantee a move.")

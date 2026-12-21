@@ -317,6 +317,8 @@ def get_current_universe_context(selected_date: str) -> Dict[str, Any]:
     res["preset_label"] = preset_meta["label"]
     res["short_label"] = preset_meta["short_label"]
     res["chip_label"] = chip_label
+    res["cap_band"] = cap_band
+    res["classifications"] = classifications
     res["include_sme"] = include_sme
     res["min_mcap_cr"] = min_mcap_cr
     res["min_turnover_lakhs"] = min_turnover_lakhs

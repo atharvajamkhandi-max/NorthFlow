@@ -50,7 +50,7 @@ def metadata(day):
     with closing(Database().get_connection()) as db:
         rows=pd.read_sql_query("""SELECT symbol,series,date,volume,delivery_percentage,
             close,previous_close FROM daily_prices WHERE date=?""",db,params=[day])
-        names=pd.read_sql_query("SELECT symbol,company_name AS Company,sector AS Sector FROM stock_classification_master_v3",db)
+        names=pd.read_sql_query("SELECT symbol,company_name AS Company,macro_sector AS Sector,active AS Active FROM stocks",db)
         rs=pd.read_sql_query("SELECT symbol,rs_20d AS rs FROM stock_metrics WHERE date=?",db,params=[day])
         rows=rows.merge(names.drop_duplicates("symbol"),how="left",on="symbol").merge(rs.drop_duplicates("symbol"),how="left",on="symbol")
     rows=with_reported_delivery(rows).rename(columns={"close":"Close"}).drop_duplicates("symbol").set_index("symbol")
@@ -59,7 +59,7 @@ def metadata(day):
     rows["20D RS %"]=rows.rs
     model=get_canonical_stock_quant_score(day).drop_duplicates("symbol").set_index("symbol")
     rows["Model score"]=model.stock_strength_score
-    return rows[["Company","Sector","Close","1D %","Delivery %","20D RS %","Model score"]]
+    return rows[["Active","Company","Sector","Close","1D %","Delivery %","20D RS %","Model score"]]
 
 
 def charts(batch,plots,load,tf,cols):
@@ -92,9 +92,34 @@ def charts(batch,plots,load,tf,cols):
     st.iframe(html.replace("/*watch*/",asset("watch_store.js")).replace("/*data*/",payload),height=670)
 
 
+def custom_universe(meta, listings, day, universe, caps):
+    from dashboard.components.universe_service import CAP_BANDS
+    age = (pd.Timestamp(day)-listings.listed).dt.days
+    eligible = meta.index.isin(universe["eligible_symbols"])
+    # Admit new exchange listings before the next stock-master refresh.
+    extra = age.between(0,365) & ~listings.sme if not universe.get("include_sme",True) else age.between(0,365)
+    if universe.get("classifications") or universe.get("min_turnover_lakhs",0)>0:
+        extra[:] = False  # no verified industry or turnover history outside the master
+    low,high = CAP_BANDS[universe.get("cap_band","All market caps")]
+    minimum = universe.get("min_mcap_cr",0)
+    if low is not None or minimum>0:
+        cap = caps(day).reindex(listings.index)
+        extra &= cap.ge(max(low or 0,minimum)) & cap.gt(0)
+        if high is not None:
+            extra &= cap.lt(high)
+    add = meta.index.isin(listings.index[extra]) & meta["Active"].isna()
+    result = meta.loc[eligible | add].drop(columns="Active").copy()
+    result["Company"] = result.Company.fillna(listings.company)
+    result["Sector"] = result.Sector.fillna("Pending classification")
+    result["Listing age (days)"] = age.where(age>=0)
+    return result
+
+
 def render(day,universe):
-    meta=metadata(day)
-    meta=meta.loc[meta.index.isin(universe["eligible_symbols"])].copy()
+    from config.settings import DATA_DIR
+    from analytics.session_caps import session_caps
+    listings = pd.read_csv(DATA_DIR/"nse_listings.csv",parse_dates=["listed"]).set_index("symbol")
+    meta=custom_universe(metadata(day),listings,day,universe,session_caps)
     if meta.empty:
         st.info("No session data in this universe.")
         return
@@ -122,7 +147,11 @@ def render(day,universe):
         st.warning(f"Check the scan rules. {exc}")
         return
     frames=list(dict.fromkeys(k[0] for k in plots)) or ["Daily"]
-    matches=matches.sort_values("Model score",ascending=False,kind="stable")
+    if "Listing age (days)" in str(spec):
+        matches=matches.sort_values("Listing age (days)",kind="stable")
+        st.caption("Calendar days since NSE listing, including SME listings and transfers. Listing dates can differ from IPO dates. Missing model values stay blank.")
+    else:
+        matches=matches.sort_values("Model score",ascending=False,kind="stable")
     with st.container(horizontal=True,vertical_alignment="center"):
         st.markdown(f"**Scan results** · {len(matches):,} of {len(meta):,} qualified")
         view=st.segmented_control("Layout",["2 columns","3 columns","Table"],default="2 columns",label_visibility="collapsed") or "2 columns"

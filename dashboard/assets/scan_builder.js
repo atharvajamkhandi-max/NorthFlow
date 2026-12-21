@@ -79,6 +79,12 @@ export default function({parentElement,data,setStateValue}) {
    make(examples,'small','QUICK RULES')
    for(const [name,r] of [['Close > SMA 200',rule('Close','SMA',200)],['RSI 14 > 50',{...rule('RSI','Number'),a:side('RSI',14)}],['Volume > 1.5× average',{...rule('Volume','Volume SMA',20),factor:1.5}],['Weekly EMA 21 > 50',{...rule(),a:{...side('EMA',21),tf:'Weekly'},b:{...side('EMA',50),tf:'Weekly'}}]])
      btn(examples,name+' ＋',change(()=>s.groups.at(-1).rules.push(r)))
+   btn(examples,'Recent IPOs',()=>{
+     s={...copy(data.defaults),name:'Recent IPOs',sector:s.sector,
+        groups:[{mode:'ALL',rules:[{a:side('Listing age (days)'),op:'<=',b:side('Number',20,365),factor:1}]}]}
+     draw(false)
+     setStateValue('scan',JSON.stringify({...s,run:Date.now()}))
+   },'run','Run a new scan for NSE listings in the last 365 days. Replaces editor rules, keeps saved scans.')
    const line=row(root,'divider')
    make(line,'b','Stock passes');control(line,s,'join',['ALL','ANY'],'Combine groups')
    make(line,'span','of the groups in');control(line,s,'sector',sectors,'Sector')

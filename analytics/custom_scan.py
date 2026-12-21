@@ -4,7 +4,7 @@ import pandas as pd
 
 FRAMES = ["Daily", "Weekly", "Monthly"]
 FIELDS = ["Close","Open","High","Low","Volume","EMA","SMA","Volume SMA","RSI","MACD","Signal","Histogram","Return %","Highest high","Lowest low","Relative volume"]
-META = ["Delivery %","Model score","20D RS %","Market cap Cr"]
+META = ["Delivery %","Model score","20D RS %","Market cap Cr","Listing age (days)"]
 OPS = [">",">=","<","<=","Crosses above","Crosses below"]
 
 
