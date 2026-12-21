@@ -39,7 +39,6 @@ def render_industry_detail(db: Database, selected_date: str):
     with b_col1:
         st.markdown(f"""
         <div style="font-size: 0.85rem; color: var(--nf-muted); margin-bottom: 8px;">
-            <span style="color: var(--nf-muted);">Market Overview</span> &nbsp;›&nbsp;
             <span style="color: var(--nf-muted);">Industry Flow</span> &nbsp;›&nbsp;
             <b style="color: #00D084;">{selected_ind}</b>
         </div>
