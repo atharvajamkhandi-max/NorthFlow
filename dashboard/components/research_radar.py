@@ -141,7 +141,29 @@ def render(day,ctx):
     if view=="Flow radar":
         st.caption("Breadth and surge counts use the full liquid industry. Market divergence uses Nifty 500 as the benchmark.")
     extra = ["Baseline days"] if view=="Flow radar" and signal=="Delivery accumulation" else []
-    st.dataframe(rows[COLUMNS+extra].round(2),hide_index=True)
+    from dashboard.components.scan_widgets import cards,matrix
+    left,mid,right=st.columns(3)
+    min_rsi=left.number_input("Minimum RSI",0,100,0)
+    min_vol=mid.number_input("Minimum relative volume",0.,100.,0.,.25)
+    positive=right.toggle("Above EMA 21")
+    if min_rsi:
+        rows=rows[rows.RSI>=min_rsi]
+    if min_vol:
+        rows=rows[rows["Volume x"]>=min_vol]
+    if positive:
+        rows=rows[rows["EMA gap %"]>0]
+    if rows.empty:
+        st.info("No matches. Reduce the thresholds.")
+        return
+    top=rows.industry.value_counts()
+    cards([("Industry breadth",f"{rows['Sector breadth %'].median():.1f}%","Median across matches"),
+        ("Most matches",str(top.index[0]) if len(top) else "—","Industry"),
+        ("Volume leaders",int(rows["Volume x"].ge(2).sum()),"At least 2× baseline"),
+        ("Matches",len(rows),view)])
+    table=rows[["symbol","industry","Stage","Setup","RSI","Volume x","Day %","Close","Risk"]].rename(columns={"symbol":"Symbol","industry":"Industry","Stage":"State","Volume x":"Rel vol","Day %":"1D %"})
+    matrix(table,day,"Radar candidates","research_matrix","Industry")
+    if st.toggle("All research fields"):
+        st.dataframe(rows[COLUMNS+extra].round(2),hide_index=True)
     st.download_button("Export matches",rows.to_csv(index=False),f"radar-{day}.csv")
     if st.checkbox("Inspect charts"):
         from dashboard.components.signal_desk import inline_results

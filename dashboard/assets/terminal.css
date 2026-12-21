@@ -108,3 +108,20 @@
  .stApp :is(button,.desk-widgets>div,.telemetry section){transition:background-color .16s,border-color .16s,box-shadow .16s}
  .stApp :is(.desk-widgets>div,.telemetry section):hover{border-color:var(--nf-accent)}
 }
+.scan-cards,.scan-board{display:flex;gap:11px;flex-wrap:wrap;color:var(--nf-ink);font:12px/1.4 system-ui}
+.scan-cards>div,.scan-board>section,.scan-board>aside{border:1px solid var(--nf-rule);border-radius:10px;overflow:hidden;background:var(--nf-panel)}
+.scan-cards>div{padding:11px 14px;flex:1 1 155px;background:linear-gradient(125deg,var(--nf-panel),color-mix(in srgb,var(--nf-ink) 5%,var(--nf-panel)))}
+.scan-cards b{display:block;font-size:18px;letter-spacing:-.4px;margin:4px 0}
+.scan-cards small,.scan-board small{display:block;font-size:11px;color:var(--nf-muted)}
+.scan-board>aside{flex:1 1 215px}.scan-board>section{flex:3 1 610px;min-width:0}
+.scan-board b,.scan-board aside div{display:block;padding:10px 12px;border-bottom:1px solid var(--nf-rule)}
+.scan-board section>div{overflow:auto;scrollbar-width:thin}
+.scan-board table{width:100%;font:11.5px/1.45 system-ui;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.scan-board :is(td,th){padding:6px 9px;text-align:left;white-space:nowrap;border:0;border-bottom:1px solid var(--nf-rule);max-width:195px;overflow:hidden;text-overflow:ellipsis}
+.scan-board th{background:color-mix(in srgb,var(--nf-ink) 5%,var(--nf-panel));color:var(--nf-muted);font-weight:500}
+.scan-board td:first-child{font-weight:650}.scan-board svg{vertical-align:middle}
+.scan-board tr:hover{background:color-mix(in srgb,var(--nf-up) 9%,transparent)}
+.scan-board i{display:inline-block;vertical-align:middle;height:5px;width:44px;border-radius:6px;margin-left:5px;background:linear-gradient(90deg,var(--nf-up) var(--w),var(--nf-rule) var(--w))}
+.scan-board aside i{width:96%;margin:4px 0 0}.scan-tag{border-radius:5px;padding:2px 6px;background:color-mix(in srgb,currentColor 10%,transparent);font-size:10px}
+.scan-tag.good{color:var(--nf-up)}.scan-tag.wait{color:var(--nf-muted)}
+@media(prefers-reduced-motion:no-preference){.scan-board tbody{animation:nfScan .18s ease-out}@keyframes nfScan{from{opacity:.3}}}

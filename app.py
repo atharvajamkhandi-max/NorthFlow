@@ -92,7 +92,7 @@ def main():
 
     from dashboard.components.theme import get_theme_mode, set_theme_mode
     light = get_theme_mode() == "light"
-    st.sidebar.button("Carbon mode" if light else "Light mode", key="desk_theme",
+    st.sidebar.button("Dark mode" if light else "Light mode", key="desk_theme",
                       on_click=set_theme_mode, args=("dark" if light else "light",))
 
     # Route page
