@@ -7,52 +7,67 @@ import streamlit as st
 import pandas as pd
 from database.db import Database
 from dashboard.components.topbar import render_topbar
-from config.settings import DAILY_UPDATE_TIMES, TIMEZONE
+from config.settings import DATA_DIR, TIMEZONE
+
+
+def pipeline_status(conn):
+    # A later backfill must not supersede the latest production session.
+    latest = conn.execute("""
+        SELECT trade_date, status, timestamp, message FROM pipeline_logs
+        WHERE stage='DAILY_PIPELINE_COMPLETE' AND status IN ('SUCCESS','FAILED')
+        ORDER BY trade_date DESC, id DESC LIMIT 1
+    """).fetchone()
+    sessions = pd.read_sql_query("""
+        WITH recent AS (SELECT DISTINCT date FROM daily_prices ORDER BY date DESC LIMIT 10)
+        SELECT date AS Session,
+          (SELECT count(*) FROM daily_prices p WHERE p.date=r.date) AS Prices,
+          (SELECT count(*) FROM stock_metrics m WHERE m.date=r.date) AS Metrics,
+          (SELECT count(*) FROM industry_metrics i WHERE i.date=r.date) AS Industries
+        FROM recent r ORDER BY date DESC
+    """, conn)
+    return latest, sessions
+
 
 def render_data_quality(db: Database):
     render_topbar(db.get_latest_trading_date() or "N/A", page_title="System & Data Health")
 
     stats = db.get_data_health_stats()
-    last_log = stats.get('last_pipeline_log')
-
-    # Check for failure status
     with db.get_connection() as conn:
-        failed_log = conn.execute(
-            "SELECT * FROM pipeline_logs WHERE stage = 'DAILY_PIPELINE_COMPLETE' AND status = 'FAILED' ORDER BY id DESC LIMIT 1;"
-        ).fetchone()
-
-    latest_success_date = stats.get('latest_trade_date', 'N/A')
-
-    if failed_log:
-        st.markdown(f"""
-        <div style="background-color: #2D1418; border: 1px solid #EF4444; border-radius: 6px; padding: 14px 18px; margin-bottom: 16px;">
-            <div style="font-weight: 700; color: #EF4444; font-size: 1.05rem; margin-bottom: 6px;">
-                ⚠️ DATA UPDATE FAILED / DATA STALE
-            </div>
-            <div style="font-size: 0.85rem; color: #FCA5A5; line-height: 1.6;">
-                • <b>Latest Successful Session:</b> {latest_success_date}<br>
-                • <b>Failed Attempt Timestamp:</b> {failed_log['timestamp']}<br>
-                • <b>Status Message:</b> {failed_log['message']}
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        latest, sessions = pipeline_status(conn)
+    latest_success_date = stats.get("latest_trade_date") or "N/A"
+    if latest and latest[1] == "FAILED":
+        st.error(f"Pipeline failed for {latest[0]} at {latest[2]}. {latest[3]}")
+    elif sessions.empty:
+        st.warning("No published price sessions found.")
+    elif not latest or latest[0] != sessions.iloc[0].Session:
+        st.warning("Published prices and pipeline completion records are out of sync.")
+    else:
+        st.caption(f"Last completed update {latest[2]} IST | Trading session {latest[0]}")
+    if not sessions.empty:
+        recent = sessions.iloc[0]
+        if recent.Prices != recent.Metrics or not recent.Industries:
+            st.warning("Latest session has incomplete metric coverage.")
+        today = pd.Timestamp.now(tz=TIMEZONE)
+        cutoff = today.normalize() if today.hour >= 20 else today.normalize() - pd.Timedelta(days=1)
+        if recent.Session < pd.offsets.BDay().rollback(cutoff).date().isoformat():
+            st.info(f"Latest prices are from {recent.Session}. Check for an exchange holiday or delayed publication.")
 
     area = st.segmented_control("Health view", ["Pipeline", "Valuation coverage", "Classification", "Run history"],default="Pipeline") or "Pipeline"
     if area == "Pipeline":
-        # Checkpoint Schedule Card
-        st.markdown(f"""
-        <div style="background-color: var(--nf-panel); border: 1px solid var(--nf-rule); border-radius: 6px; padding: 12px 18px; margin-bottom: 16px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                <div>
-                    <span style="font-weight: 700; color: var(--nf-ink); font-size: 0.95rem;">📅 Daily NSE Pipeline Checkpoints</span>
-                    <div style="font-size: 0.8rem; color: var(--nf-muted);">Timezone: <b style="color: var(--nf-muted);">{TIMEZONE}</b> (Auto-stops upon first success)</div>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    {"".join([f'<span style="background-color: var(--nf-inset); color: #00D084; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-family: monospace; font-size: 0.82rem;">{t} IST</span>' for t in DAILY_UPDATE_TIMES])}
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.caption("Scheduled checks in IST | Weekdays every 30 minutes from 16:47 to 23:17, then 00:47 and 07:17 the following morning.")
+        path = DATA_DIR / "overview_indices.csv"
+        if path.exists() and not sessions.empty:
+            indices = pd.read_csv(path)
+            names = {"NIFTY 50", "NIFTY 500", "NIFTY MIDCAP 100", "NIFTY MIDCAP 150", "NIFTY BANK", "INDIA VIX"}
+            missing = names - set(indices.loc[indices.date.eq(recent.Session), "index_name"])
+            if missing:
+                st.warning(f"Index closes pending for {recent.Session} | {', '.join(sorted(missing))}")
+            else:
+                st.caption(f"All six index closes available for {recent.Session}")
+        elif not path.exists():
+            st.warning("Index archive unavailable.")
+        with st.expander("Last 10 published sessions"):
+            st.dataframe(sessions, hide_index=True, width="stretch")
 
         # KPI Summary
         c1, c2, c3, c4 = st.columns(4)
@@ -156,7 +171,7 @@ def render_data_quality(db: Database):
 
         st.markdown("#### ⚙️ Pipeline Execution Audit Logs")
         with db.get_connection() as conn:
-            df_logs = pd.read_sql_query("SELECT id, timestamp, stage, trade_date, status, records_processed, message FROM pipeline_logs ORDER BY id DESC LIMIT 25;", conn)
+            df_logs = pd.read_sql_query("SELECT id, timestamp, stage, trade_date, status, records_processed, message FROM pipeline_logs ORDER BY id DESC;", conn)
     
         if not df_logs.empty:
             st.dataframe(df_logs, use_container_width=True, hide_index=True)
