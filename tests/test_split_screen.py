@@ -3,6 +3,8 @@ from streamlit.testing.v1 import AppTest
 
 def test_screen_and_custom_rules():
     app = AppTest.from_string("""
+import streamlit as st
+st.session_state.setdefault("screen_strategy","Model screen")
 from database.db import Database
 from dashboard.stock_screener import render_stock_screener
 db = Database()

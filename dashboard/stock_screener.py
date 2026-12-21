@@ -40,8 +40,18 @@ def render_stock_screener(db: Database, selected_date: str):
     from dashboard.components.split_screen import observations, render_split, summary
     from dashboard.components.signal_desk import index_strip
     title, actions = st.columns([1, 1.45], vertical_alignment="center")
-    title.html(f'<div class="nf-heading">Stock Screener<small>Indian markets · {selected_date} · NSE close</small></div>')
+    custom=st.session_state.get("screen_strategy","Custom screen") in (None,"Custom screen")
+    heading="Stock Screener / Custom Scan Builder" if custom else "Stock Screener"
+    title.html(f'<div class="nf-heading">{heading}<small>Indian markets · {selected_date} · NSE close</small></div>')
     action_bar = actions.container(horizontal=True, horizontal_alignment="right", gap="small")
+    if custom:
+        with action_bar.popover("Scanner guide",icon=":material/menu_book:"):
+            st.write("Edit either side, then run. ALL requires every rule. ANY requires one. Bars ago 0 uses the latest completed bar. Crosses compare with the preceding bar on the same timeframe.")
+            st.write("Weekly bars end Friday and monthly bars at calendar month end. Missing history cannot pass a comparison. Volume SMA includes the current bar. Relative volume uses the preceding average. RSI uses Wilder smoothing. Charts show unshifted studies for the selected timeframe.")
+            st.write("Save stores rules in this browser. Share downloads a JSON file for someone else to import and run against their selected universe and session.")
+        with action_bar.popover("Examples",icon=":material/lightbulb:"):
+            st.write("Trend + momentum · Weekly EMA 21 > Weekly EMA 50 and Daily RSI 14 > Number 55.")
+            st.write("Breakout · Daily Close > Daily Highest high 20 with the right side set to 1 bar ago.")
     if action_bar.button("Refresh", icon=":material/refresh:"):
         observations.clear()
         index_strip.clear()
@@ -64,7 +74,11 @@ def render_stock_screener(db: Database, selected_date: str):
         "Swing momentum": ":material/bolt: Swing Momentum", "INTRA": ":material/timer: INTRA",
         "Historical EMA scan": ":material/trending_up: Historical EMA Scan", "Breakout scan": ":material/grid_view: Breakout Scan",
         "Custom screen": ":material/settings: Custom Screen", "Research radar": ":material/radar: Radar"
-    }[name], key="screen_strategy", default="Model screen", label_visibility="collapsed")
+    }[name], key="screen_strategy", default="Custom screen", label_visibility="collapsed")
+    if mode in (None,"Custom screen"):
+        from dashboard.components.custom_builder import render
+        render(selected_date,u_ctx)
+        return
     if mode == "Research radar":
         from dashboard.components.research_radar import render
         render(selected_date, u_ctx)
@@ -102,9 +116,6 @@ def render_stock_screener(db: Database, selected_date: str):
     active = st.session_state
     if active.get("last_screen_mode") != mode:
         active.last_screen_mode = mode
-        if mode == "Custom screen":
-            active.scr_min_score = 0.0
-            active.extra_rules = []
     active.setdefault("extra_rules", [])
     active.setdefault("saved_screens", {})
     with action_bar.popover("Save screen", icon=":material/save:"):
@@ -349,13 +360,6 @@ def render_stock_screener(db: Database, selected_date: str):
     with toolbar.popover("Bulk action"):
         st.download_button("Download symbols", "\n".join(symbols), "symbols.txt", key="bulk_symbols")
         st.download_button("TradingView list", ",".join("NSE:"+s for s in symbols), "tradingview.txt", key="bulk_tv")
-    if mode == "Custom screen":
-        from dashboard.components.scan_widgets import matrix
-        table=filtered_df[["symbol","macro_sector","stock_strength_score","setup","return_1d","volume_ratio","delivery_percentage","close_price","final_action"]].copy()
-        table.columns=["Symbol","Sector","Score","Setup","1D %","Rel vol","Delivery %","Close","State"]
-        matrix(table,selected_date,"Custom screen · matching equities","custom_matrix","Sector")
-        if not st.toggle("Inspect matched stocks"):
-            return
     if display == "Split desk":
         render_split(filtered_df, selected_date)
         gallery = True
