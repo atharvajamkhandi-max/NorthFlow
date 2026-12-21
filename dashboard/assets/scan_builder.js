@@ -19,6 +19,9 @@ export default function({parentElement,data,setStateValue}) {
    let e=make(p,choices?'select':'input')
    if(choices)for(let v of choices)e.add(new Option(v||'All sectors',v))
    else {e.type=k==='name'?'text':'number';e.step='any';e.required=true}
+   if(!choices&&['n','slow','signal','lag'].includes(k)){
+     e.step=1;e.min=k==='lag'?0:1;e.max=k==='lag'?250:500
+   }
    e.value=obj[k];e.title=title;e.setAttribute('aria-label',title)
    e.oninput=()=>{obj[k]=choices||k==='name'?e.value:e.valueAsNumber;dirty()}
    if(redraw)e.onchange=()=>draw(true)
@@ -98,7 +101,7 @@ export default function({parentElement,data,setStateValue}) {
    const actions=row(root,'divider')
    btn(actions,'▶  Run scan',()=>{
      if(![...root.querySelectorAll('input')].every(x=>x.reportValidity()))return
-     note.textContent='Scanning…';setStateValue('scan',JSON.stringify({...s,run:Date.now()}))
+     note.textContent='Rules submitted';setStateValue('scan',JSON.stringify({...s,run:Date.now()}))
    },'run')
    btn(actions,'▣  Save scan',()=>{
      try{const name=s.name.trim();if(!name)throw Error()
