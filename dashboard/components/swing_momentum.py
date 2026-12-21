@@ -71,11 +71,12 @@ def classify(bars):
 
 
 def render_swing(rows, end):
-    timeframe = st.radio("Swing timeframe", ["Daily","Weekly"], horizontal=True)
+    left,right,threshold=st.columns([1,2,1])
+    timeframe = left.radio("Swing timeframe", ["Daily","Weekly"], horizontal=True)
     st.caption("RSI 14 on closes. Weekly uses Friday-ending weeks through the selected date. Sector heat uses the selected daily session.")
     with st.expander("How stocks qualify"):
         st.write("All setups require price above a rising 50-bar EMA. Floor reclaim looks for RSI 38–45 in the previous five bars, then rising RSI at 45–80 and a close above the previous two closes. Hidden divergence compares closes at two confirmed RSI troughs within 35 bars: the second close is higher and its RSI is lower, at any RSI level, followed by a price reclaim. Stage two breakout looks for a prior 10% advance and a close above a 20-bar base no wider than 15%.")
-    group = st.selectbox(f"{timeframe} setup", ["All setups", *SETUPS])
+    group = right.selectbox(f"{timeframe} setup", ["All setups", *SETUPS])
     signals = scan(end, timeframe)
     if group in SETUPS and not signals.empty:
         signals = signals[signals[group]]
@@ -105,6 +106,19 @@ def render_swing(rows, end):
     matches["Setup"] = matches.apply(lambda r: " + ".join(k for k in SETUPS if r[k]),axis=1)
     matches = matches.sort_values(["Active peers","Sector above EMA 50 (%)","rs_20d"],ascending=False)
     st.caption(f"{len(matches)} {timeframe.lower()} candidates · Sector participation measured within the selected universe")
-    st.dataframe(matches[["symbol","Setup","Sector heat","Volume leaders","RSI 14","Recent RSI low","macro_sector","Sector above EMA 50 (%)"]].round(1),hide_index=True)
-    if not show_gallery(matches,end,"swing_momentum"):
-        st.dataframe(matches[["symbol","company_name","close_price","rs_20d","volume_ratio"]],hide_index=True)
+    from dashboard.components.scan_widgets import cards,matrix
+    from dashboard.components.split_screen import observations
+    floor=threshold.number_input("Minimum RS percentile",0,100,0)
+    ranks=rows.set_index("symbol").rs_20d.rank(pct=True)*100
+    matches["RS rank"]=matches.symbol.map(ranks)
+    matches=matches[matches["RS rank"]>=floor].copy()
+    matches["Delivery %"]=matches.symbol.map(observations(end).set_index("symbol").delivery_percentage)
+    cards([("Momentum leaders",int(matches["RS rank"].ge(85).sum()),"Top 15% by 20D RS"),
+           ("Volume surges",int(matches.volume_ratio.ge(2).sum()),"At least 2× average"),
+           ("Base breakouts",int(matches["Stage two breakout"].sum()),timeframe),
+           ("Hot industries",matches.loc[matches["Sector heat"]=="Hot","industry"].nunique(),"Two or more active peers")])
+    table=matches[["symbol","company_name","RS rank","return_1d","return_5d","Setup","Sector heat","volume_ratio","Delivery %","RSI 14"]].rename(columns={"symbol":"Symbol","company_name":"Company","return_1d":"1D %","return_5d":"5D %","Sector heat":"Heat","volume_ratio":"Rel vol"})
+    matrix(table,end,"Swing momentum · "+timeframe,"swing_results")
+    if st.toggle("Show peer details and charts"):
+        st.dataframe(matches[["symbol","Active peers","Volume leaders","Recent RSI low","macro_sector","Sector above EMA 50 (%)"]],hide_index=True)
+        show_gallery(matches,end,"swing_momentum")

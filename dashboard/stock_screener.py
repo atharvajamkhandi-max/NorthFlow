@@ -61,9 +61,9 @@ def render_stock_screener(db: Database, selected_date: str):
     u_ctx = get_current_universe_context(selected_date)
     mode = st.segmented_control("Screener workspace", ["Model screen", "Setup groups", "Swing momentum", "INTRA", "Historical EMA scan", "Breakout scan", "Custom screen", "Research radar"], format_func=lambda name: {
         "Model screen": ":material/calculate: Model Screen", "Setup groups": ":material/database: Setup Groups",
-        "Swing momentum": ":material/candlestick_chart: Swing Momentum", "INTRA": ":material/timer: INTRA",
-        "Historical EMA scan": ":material/schedule: Historical EMA Scan", "Breakout scan": ":material/grid_view: Breakout Scan",
-        "Custom screen": ":material/add: Custom Screen", "Research radar": ":material/radar: Radar"
+        "Swing momentum": ":material/bolt: Swing Momentum", "INTRA": ":material/timer: INTRA",
+        "Historical EMA scan": ":material/trending_up: Historical EMA Scan", "Breakout scan": ":material/grid_view: Breakout Scan",
+        "Custom screen": ":material/settings: Custom Screen", "Research radar": ":material/radar: Radar"
     }[name], key="screen_strategy", default="Model screen", label_visibility="collapsed")
     if mode == "Research radar":
         from dashboard.components.research_radar import render
@@ -90,7 +90,7 @@ def render_stock_screener(db: Database, selected_date: str):
         return
 
     if mode == "Setup groups":
-        from dashboard.components.setup_groups import render_groups
+        from dashboard.components.group_results import render_groups
         render_groups(df_stocks, selected_date)
         return
 
@@ -349,6 +349,13 @@ def render_stock_screener(db: Database, selected_date: str):
     with toolbar.popover("Bulk action"):
         st.download_button("Download symbols", "\n".join(symbols), "symbols.txt", key="bulk_symbols")
         st.download_button("TradingView list", ",".join("NSE:"+s for s in symbols), "tradingview.txt", key="bulk_tv")
+    if mode == "Custom screen":
+        from dashboard.components.scan_widgets import matrix
+        table=filtered_df[["symbol","macro_sector","stock_strength_score","setup","return_1d","volume_ratio","delivery_percentage","close_price","final_action"]].copy()
+        table.columns=["Symbol","Sector","Score","Setup","1D %","Rel vol","Delivery %","Close","State"]
+        matrix(table,selected_date,"Custom screen · matching equities","custom_matrix","Sector")
+        if not st.toggle("Inspect matched stocks"):
+            return
     if display == "Split desk":
         render_split(filtered_df, selected_date)
         gallery = True
