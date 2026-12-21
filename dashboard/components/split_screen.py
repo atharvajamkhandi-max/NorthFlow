@@ -70,6 +70,10 @@ def shadow_rows(day):
 
 def shadow_panel(day):
     from analytics.screen_shadow import scorecard
+    from config.settings import DATA_DIR
+    if day >= "2026-12-18":
+        st.download_button("Two-year filter comparison · to 18 Dec 2026",
+            (DATA_DIR/"filter_replay.csv").read_bytes(),"filter-replay.csv","text/csv")
     rows = shadow_rows(day)
     if rows.empty:
         st.info("No suggestions archived through this date.")

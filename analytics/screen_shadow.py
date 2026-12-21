@@ -31,6 +31,9 @@ def signals(db, previous, replay):
         parts.append(frame[cols].assign(screen=name))
     for arm in ["v3.2","Technical","50/50"]:
         add(m.sort_values([arm,"symbol"],ascending=[False,True]).groupby("date").head(20),arm)
+    reclaims = m[(m.low<=m.ema20)&(m.close>m.ema20)]
+    add(reclaims.sort_values(["v3.2","symbol"],ascending=[False,True]).groupby("date").head(20),
+        "Reclaim ranked by v3.2 · top 20")
     for name, condition in {
         "Model ≥50":m["v3.2"]>=50, "Model ≥80":m["v3.2"]>=80,
         "20D breakout":m.is_breakout_20d.eq(1), "RS >70%":rs>70, "RS >20%":rs>20,

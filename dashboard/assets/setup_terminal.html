@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><!--engine--><style>
+*{box-sizing:border-box}body{margin:0;--bg:#0e1521;--panel:#151e2b;--alt:#1d2838;--line:#2a3749;--ink:#f5f8fd;--soft:#a4b5ca;--up:#29c795;--down:#ed676e;--gold:#ffbf55;font:12px/1.4 "Segoe UI",sans-serif;background:transparent;color:var(--ink);font-variant-numeric:tabular-nums}
+.light{--bg:#fff;--panel:#f9fbfe;--alt:#eef3fa;--line:#dbe3ee;--ink:#111b2c;--soft:#566579;--up:#098367;--down:#c3424a;--gold:#a15c00}
+section,article,dialog{border:1px solid var(--line);border-radius:10px;background:linear-gradient(130deg,var(--panel),var(--bg));overflow:hidden;color:var(--ink)}
+article{padding:11px 13px}nav,header,footer,.flex,.actions,#indicators{display:flex;align-items:center;gap:6px}header,footer,.flex{justify-content:space-between}
+nav{overflow:auto;padding:7px 0 1px}button,select,input{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--alt);border-radius:6px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+button:hover,button.on,.pick.on{border-color:var(--up);background:color-mix(in srgb,var(--up) 14%,var(--bg))}
+small,a,footer,.muted{font-size:11px;color:var(--soft)}small{display:block}strong{font-size:15px}
+#tape{margin:10px 0;display:flex;gap:22px;white-space:nowrap;overflow:auto;padding:6px 10px;background:var(--panel);color:var(--soft);border-block:1px solid var(--line)}
+#tape b{color:var(--ink)}em{font-style:normal}.up{color:var(--up)}.down{color:var(--down)}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px}section{min-width:0;height:579px;display:flex;flex-direction:column}
+header,footer{background:var(--panel);padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+footer{border-top:1px solid var(--line);font:11px "Segoe UI";margin-top:auto}
+#filters,.actions,#indicators{display:flex;gap:5px;align-items:center;padding:8px 10px;flex-wrap:wrap;font-size:11px}
+#filters{justify-content:flex-end}#filters input{width:65px}#list{overflow:auto;padding:0 10px;scrollbar-width:thin}
+.group{display:flex;justify-content:space-between;width:100%;margin:4px 0;padding:4px 8px}
+.pick{display:grid;align-items:center;grid-template-columns:27px 1.6fr 1fr 1fr .55fr .62fr .85fr;width:100%;gap:6px;text-align:left;height:48px;background:var(--panel);margin-bottom:5px}
+.pick span,.pick small{overflow:hidden;text-overflow:ellipsis}.pick i{display:block;background:var(--line);border-radius:4px;height:5px;margin-top:5px;overflow:hidden}.pick u{display:block;height:100%;background:#b3cadc}
+.tag{font-size:10px;border-radius:5px;text-transform:uppercase;padding:3px 5px;text-align:center;background:color-mix(in srgb,currentColor 12%,transparent)}
+#identity{padding:12px 12px 2px}.company-mark{background:white;border-radius:7px;width:34px;height:34px;display:grid;place-items:center;color:#123}.company-mark img{width:30px;height:30px;object-fit:contain}
+#industry{background:none;border:none;color:var(--soft);padding:0;font-size:11px;text-decoration:underline;white-space:normal;text-align:left}
+#indicators{border-block:1px solid var(--line);padding:6px 10px}label{display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap}input[type=checkbox]{accent-color:var(--up);margin:1px}
+#chart{flex:1;min-height:130px}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 10px}#stats div{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+#save{background:#109d79;color:white;font-weight:600;margin:5px 10px 10px;padding:8px;box-shadow:0 0 16px #10bb8226}
+dialog{width:min(540px,92%);max-height:85vh;overflow:auto}dialog::backdrop{background:#02091899}dialog p{padding:6px;border-bottom:1px solid var(--line)}
+@media(max-width:890px){main{grid-template-columns:100%}.pick{grid-template-columns:23px 1.5fr 1fr 1fr .6fr .65fr}.pick svg{display:none}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .18s,border-color .18s}#stats div,.pick svg{animation:appear .22s ease-out}@keyframes appear{from{opacity:.3;transform:translateY(2px)}}}
+</style><body class="THEME"><article><b id="summary"></b><nav id="chips"></nav></article><div id="tape"><!--indices--></div>
+<main><section><header id="heading"></header><div id="filters">
+<select id="state" aria-label="Setup state"><option value="">Reclaim & Forming</option><option>Reclaim</option><option>Forming</option></select>
+<label>Min score <input id="score" type="number" min="0" max="100" value="0"></label>
+<select id="sort" aria-label="Sort by"><option value="rank_score">Score ↓</option><option value="rsi14">RSI ↓</option><option value="volume_ratio">Volume ↓</option><option value="symbol">Symbol A–Z</option></select>
+<label><input id="multi" type="checkbox">Multiple setups</label></div>
+<div id="list"></div><footer id="pages"></footer></section>
+<section><header id="inspecting"></header><div id="identity" class="flex"></div>
+<div class="actions"><button id="watch">＋ Watchlist</button><button id="alertBtn">♧ Set alert</button><button id="compare">⇄ Compare</button><button id="exportBtn">⇩ Export</button></div>
+<div id="indicators"></div><div id="chart"></div><div class="flex" style="padding:0 10px"><small id="note" role="status"></small><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></div>
+<div id="stats"></div><button id="save">＋ Add to Radar / Watchlist</button></section></main>
+<dialog id="modal"><button style="float:right" onclick="this.closest('dialog').close()">× Close</button><div id="detail"></div></dialog>
+<script type="application/json" id="payload">/*data*/</script><script>/*logic*/</script>

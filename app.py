@@ -145,7 +145,7 @@ def main():
         from dashboard.chart_terminal import render_chart_terminal
         render_chart_terminal(db, selected_date)
     elif page == "🎯 Quality Picks & Trade Tracker":
-        from dashboard.components.picks_tracker_service import render_quality_picks_dashboard
+        from dashboard.components.setup_terminal import render_quality_picks_dashboard
         render_quality_picks_dashboard(db, selected_date)
     elif page == "🎯 Industry Intelligence":
         render_phase13_intelligence_terminal(db, selected_date)
