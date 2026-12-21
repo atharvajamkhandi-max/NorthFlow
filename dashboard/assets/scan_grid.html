@@ -1,0 +1,46 @@
+<!doctype html><html class="THEME"><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;font:12px system-ui;color:#152235;--line:#dfe6ec;--soft:#506279;--bg:white;--up:#078366;--dn:#c53541}
+.dark body{color:#f3f6fa;--line:#292929;--soft:#b0bbc7;--bg:#060606;--up:#34d4a5;--dn:#ff686f}
+main{display:grid;gap:10px}article{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:9px;overflow:hidden;height:326px;display:flex;flex-direction:column}
+header,footer,nav{display:flex;align-items:center;gap:8px;padding:8px 10px;white-space:nowrap}
+header{border-bottom:1px solid var(--line)}header b{overflow:hidden;text-overflow:ellipsis;flex:1}
+footer,nav{color:var(--soft);font-size:11px;overflow:auto;scrollbar-width:thin}footer{border-top:1px solid var(--line)}
+button{background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:4px;cursor:pointer;padding:4px 8px;font-size:11px}button:hover{color:var(--up)}
+section{flex:1;min-height:0}article.large{position:fixed;inset:0;z-index:3;height:99vh}
+@media(max-width:660px){main{grid-template-columns:1fr!important}}
+</style><!--engine--><main></main><script>
+/*watch*/
+const {items,cols,tf}=/*data*/
+const main=document.querySelector('main'),lw=LightweightCharts
+main.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'
+const color=k=>getComputedStyle(document.body).getPropertyValue('--'+k)
+function el(p,t,s=''){let x=document.createElement(t);x.textContent=s;p.append(x);return x}
+function fmt(x){return Number.isFinite(x)?x.toLocaleString('en-IN',{maximumFractionDigits:2}):'—'}
+for(const {symbol,company,metrics,bars,lines} of items){
+ const box=el(main,'article'),head=el(box,'header')
+ el(head,'b',symbol+' · '+company).title=company
+ el(head,'strong','₹'+fmt(metrics.Close))
+ el(head,'strong',fmt(metrics['1D %'])+'%').style.color=color(metrics['1D %']>=0?'up':'dn')
+ const nav=el(box,'nav');el(nav,'span',tf+' · NSE')
+ const target=el(box,'section'),foot=el(box,'footer')
+ const expand=el(foot,'button','⛶ Expand')
+ expand.onclick=()=>{expand.textContent=box.classList.toggle('large')?'Collapse':'⛶ Expand';requestAnimationFrame(()=>chart.timeScale().fitContent())}
+ const add=el(foot,'button','＋ Watch')
+ add.onclick=()=>{try{const lists=readLists();if(!lists[0].items.some(x=>x.symbol===symbol))lists[0].items.push({symbol,direction:null,level:null});writeLists(lists);add.textContent='✓ Saved'}catch{add.textContent='Storage unavailable'}}
+ for(const [k,v] of Object.entries(metrics))if(!['Close','1D %'].includes(k))el(foot,'span',k+' '+fmt(v))
+ const up=color('up'),down=color('dn')
+ const chart=lw.createChart(target,{autoSize:true,layout:{background:{type:'solid',color:color('bg')},textColor:color('soft'),fontSize:10},grid:{vertLines:{visible:false},horzLines:{color:color('line')}}})
+ chart.addSeries(lw.CandlestickSeries,{upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false}).setData(bars.map(b=>({...b,time:b.date})))
+ const volume=chart.addSeries(lw.HistogramSeries,{priceScaleId:'vol',priceLineVisible:false,lastValueVisible:false})
+ volume.priceScale().applyOptions({scaleMargins:{top:.82,bottom:0}})
+ volume.setData(bars.filter(b=>Number.isFinite(b.volume)).map(b=>({time:b.date,value:b.volume,color:(b.close>=b.open?up:down)+'70'})))
+ const panes=['Price']
+ lines.forEach(([key,label,pane],i)=>{
+   const color=['#4896ed','#e69f38','#a979ec','#e25b92','#18aaa5'][i%5]
+   el(nav,'span','━ '+label).style.color=color
+   if(!panes.includes(pane))panes.push(pane)
+   chart.addSeries(lw.LineSeries,{color,lineWidth:1,priceLineVisible:false,lastValueVisible:false},panes.indexOf(pane)).setData(bars.filter(b=>Number.isFinite(b[key])).map(b=>({time:b.date,value:b[key]})))
+ })
+ chart.timeScale().fitContent()
+}
+</script></html>
