@@ -7,11 +7,6 @@ from dashboard.components.signal_desk import chart_bars
 from dashboard.components.tv_chart import render_tv_candlestick_chart
 
 
-def open_chart(symbol):
-    st.session_state["nav_page"] = "🕯️ Chart Terminal"
-    st.session_state["chart_request"] = symbol
-
-
 def chart_grid(rows, end, key):
     rows = rows.drop_duplicates("symbol").reset_index(drop=True)
     if rows.empty:
@@ -44,8 +39,6 @@ def chart_grid(rows, end, key):
                         span=period, adjust=False, min_periods=period).mean()
                 render_tv_candlestick_chart(stock.tail(100).reset_index(drop=True),
                                             row.symbol, height=275)
-            st.button("Open " + row.symbol + " chart", key=f"{key}_open_{row.symbol}",
-                      on_click=open_chart, args=(row.symbol,))
 
 
 def show_gallery(rows, end, key):
