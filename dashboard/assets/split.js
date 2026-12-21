@@ -59,8 +59,14 @@ function select(row,button){
   const name=tag("div","");
   name.append(tag("small",row.company_name+" · NSE"+(Number.isFinite(row.cap)?" · ₹"+fmt(row.cap,0)+" Cr":"")),tag("strong","₹"+fmt(row.close)),tag("span"," "+pct(row.return_1d),tone(row.return_1d)));
   const verdict=tag("div",row.final_action||"—",row.final_action?.includes("BUY")?"up":"");
-  verdict.append(tag("small",fmt(row.stock_strength_score,1)+" / 100"));
-  byId("intro").replaceChildren(name,verdict);
+  verdict.classList.add("rating");
+  const rating=tag("div",""),score=tag("div","");
+  rating.append(tag("small","Model Rating"),verdict);
+  score.append(tag("small","Model Score"),tag("strong",fmt(row.stock_strength_score,0)),tag("span"," / 100"));
+  byId("intro").replaceChildren(name,rating,score);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    byId("intro").animate([{opacity:.55,transform:"translateY(2px)"},{opacity:1,transform:"none"}],{duration:170});
+  }
   const [fast,slow]=draw(row)||[];
   byId("stats").replaceChildren();
   for(const [label,value] of [["20D RS",pct(row.rs_20d)],["Rel vol",fmt(row.volume_ratio)+"×"],["Delivery",fmt(row.delivery_percentage,1)+"%"],["EMA 20",fmt(fast)],["EMA 50",fmt(slow)]]){
@@ -92,10 +98,12 @@ dialog.querySelector("form").onsubmit=e=>{
   e.preventDefault();save(byId("side").value,Number(byId("level").value));dialog.close();
 };
 byId("expand").onclick=()=>{
-  byId("expand").textContent=main.classList.toggle("wide")?"Back to results":"Full chart";
+  byId("expand").textContent=main.classList.toggle("wide")?"Back to results":"Open Full Chart";
+  decorate(byId("expand"),"expand");
 };
 byId("hide").onclick=()=>{
-  main.classList.remove("wide");main.classList.add("closed");byId("expand").textContent="Full chart";
+  main.classList.remove("wide");main.classList.add("closed");byId("expand").textContent="Open Full Chart";
+  decorate(byId("expand"),"expand");
 };
 for(const view of ["Table","Grid","Heatmap"]){
   const button=tag("button",view);
@@ -133,3 +141,24 @@ for(const row of screenData.rows){
   byId("rows").append(button);
 }
 byId("rows").firstChild?.click();
+const paths={
+  Table:"M3 4h18v16H3z M3 10h18 M3 15h18 M10 4v16",
+  Grid:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  Heatmap:"M4 20v-5 M9 20V8 M14 20V4 M19 20V10",
+  expand:"M2 17l7-7 4 4 8-9 M15 5h6v6",
+  watch:"M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z",
+  alert:"M4 17h16l-2-3V9a6 6 0 00-12 0v5z M10 20q2 3 4 0"
+};
+function decorate(button,key){
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  const path=document.createElementNS(ns,"path");
+  path.setAttribute("d",paths[key]);
+  for(const [name,value] of Object.entries({width:13,height:13,viewBox:"0 0 24 24",
+    fill:"none",stroke:"currentColor","stroke-width":1.6,"stroke-linejoin":"round","aria-hidden":true})){
+    svg.setAttribute(name,value);
+  }
+  svg.append(path);
+  button.prepend(svg);
+}
+for(const button of byId("views").children) decorate(button,button.textContent);
+for(const id of ["watch","alert","expand"]) decorate(byId(id),id);

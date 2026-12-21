@@ -96,3 +96,15 @@
 .stApp .st-key-rule_chips button{padding:4px 9px!important;min-height:27px!important;border-radius:6px!important;background:var(--nf-inset)!important}
 .stApp .st-key-rule_chips button p{font:500 12px system-ui!important}
 .stApp .st-key-rule_chips{border:1px solid var(--nf-rule);padding:6px 9px;border-radius:9px;background:var(--nf-panel)}
+.stApp .st-key-screen_strategy [role=radiogroup]{gap:6px;flex-wrap:wrap}
+.stApp .st-key-screen_strategy button[role=radio]{border:1px solid var(--nf-rule)!important;border-radius:6px!important;padding:4px 9px!important;min-height:28px!important}
+.stApp .st-key-screen_strategy button[role=radio] p{font-size:12px!important}
+.stApp .st-key-screen_strategy button[role=radio][aria-checked=true]{background:var(--nf-tab)!important;box-shadow:none!important;border-color:var(--nf-accent)!important}
+.stApp .st-key-screen_strategy button[role=radio][aria-checked=true] :is(p,span,svg){color:white!important}
+.stApp:has(.st-key-screen_strategy) .pulse{background:var(--nf-inset);gap:0;border-block:1px solid var(--nf-rule);margin:0}
+.stApp:has(.st-key-screen_strategy) .pulse>div{border:0;background:none;box-shadow:none;font-size:12px;padding:6px 12px}
+.stApp:has(.st-key-screen_strategy) .pulse>div:nth-child(2) b{color:var(--nf-up)}
+@media(prefers-reduced-motion:no-preference){
+ .stApp :is(button,.desk-widgets>div,.telemetry section){transition:background-color .16s,border-color .16s,box-shadow .16s}
+ .stApp :is(.desk-widgets>div,.telemetry section):hover{border-color:var(--nf-accent)}
+}

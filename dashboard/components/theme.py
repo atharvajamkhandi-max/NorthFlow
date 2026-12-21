@@ -10,15 +10,15 @@ from typing import Dict, Any
 
 THEME_TOKENS: Dict[str, Dict[str, str]] = {
     "dark": {
-        "canvas": "#000000",
-        "card_bg": "#000000",
-        "card_bg_hover": "#202020",
-        "card_border": "#303030",
-        "card_border_hover": "#555555",
-        "secondary_bg": "#000000",
-        "header_bg": "#000000",
-        "sidebar_bg": "#000000",
-        "sidebar_border": "#303030",
+        "canvas": "#0b101a",
+        "card_bg": "#111925",
+        "card_bg_hover": "#1a2534",
+        "card_border": "#293649",
+        "card_border_hover": "#3c5269",
+        "secondary_bg": "#1b2534",
+        "header_bg": "#0e1420",
+        "sidebar_bg": "#0e1520",
+        "sidebar_border": "#293649",
         "text_primary": "#F8FAFC",
         "text_secondary": "#CBD5E1",
         "text_muted": "#94A3B8",
@@ -38,14 +38,14 @@ THEME_TOKENS: Dict[str, Dict[str, str]] = {
         "rank_bg": "rgba(180, 180, 180, 0.08)",
         "rank_border": "rgba(180, 180, 180, 0.25)",
         "rank_text": "#A5DABB",
-        "input_bg": "#000000",
-        "input_border": "#353535",
+        "input_bg": "#0d1420",
+        "input_border": "#304055",
         "input_text": "#F8FAFC",
-        "button_bg": "#000000",
-        "button_border": "#353535",
+        "button_bg": "#1b2534",
+        "button_border": "#304055",
         "button_text": "#F8FAFC",
-        "table_bg": "#000000",
-        "table_border": "#303030"
+        "table_bg": "#101722",
+        "table_border": "#293649"
     },
     "light": {
         "canvas": "#F6F8FB",
@@ -489,7 +489,7 @@ def apply_terminal_theme():
         border:0 !important; border-left:3px solid {t['accent']} !important;border-radius:3px !important;
     }}
     .stApp {{
-        --nf-panel:{t['card_bg']}; --nf-inset:{t['secondary_bg']}; --nf-rule:{t['card_border']};
+        --nf-tab:{'#5047de' if t['canvas'] == '#F6F8FB' else '#104037'}; --nf-panel:{t['card_bg']}; --nf-inset:{t['secondary_bg']}; --nf-rule:{t['card_border']};
         --nf-ink:{t['text_primary']}; --nf-muted:{t['text_muted']}; --nf-accent:{t['accent']};
         --nf-up:{t['positive']}; --nf-down:{t['negative']};
     }}

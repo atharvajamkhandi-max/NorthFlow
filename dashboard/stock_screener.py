@@ -46,6 +46,10 @@ def render_stock_screener(db: Database, selected_date: str):
         observations.clear()
         index_strip.clear()
         st.rerun()
+    with action_bar.popover("Shadow", icon=":material/science:"):
+        if st.toggle("Compare top 20", key="screen_shadow"):
+            from dashboard.components.split_screen import shadow_panel
+            shadow_panel(selected_date)
     telemetry = st.container()
     indices, fullscreen = st.columns([8,1])
     indices.html(f'<div class="nf-tape">{index_strip(selected_date)}</div>')
@@ -55,7 +59,12 @@ def render_stock_screener(db: Database, selected_date: str):
     from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
-    mode = st.segmented_control("Screener workspace", ["Model screen", "Setup groups", "Swing momentum", "INTRA", "Historical EMA scan", "Breakout scan", "Custom screen", "Research radar"], key="screen_strategy", default="Model screen", label_visibility="collapsed")
+    mode = st.segmented_control("Screener workspace", ["Model screen", "Setup groups", "Swing momentum", "INTRA", "Historical EMA scan", "Breakout scan", "Custom screen", "Research radar"], format_func=lambda name: {
+        "Model screen": ":material/calculate: Model Screen", "Setup groups": ":material/database: Setup Groups",
+        "Swing momentum": ":material/candlestick_chart: Swing Momentum", "INTRA": ":material/timer: INTRA",
+        "Historical EMA scan": ":material/schedule: Historical EMA Scan", "Breakout scan": ":material/grid_view: Breakout Scan",
+        "Custom screen": ":material/add: Custom Screen", "Research radar": ":material/radar: Radar"
+    }[name], key="screen_strategy", default="Model screen", label_visibility="collapsed")
     if mode == "Research radar":
         from dashboard.components.research_radar import render
         render(selected_date, u_ctx)
@@ -98,7 +107,7 @@ def render_stock_screener(db: Database, selected_date: str):
             active.extra_rules = []
     active.setdefault("extra_rules", [])
     active.setdefault("saved_screens", {})
-    with action_bar.popover("Save screen", icon=":material/bookmark:"):
+    with action_bar.popover("Save screen", icon=":material/save:"):
         name = st.text_input("Screen name", placeholder="My momentum scan")
         if st.button("Save for this session", disabled=not name.strip()):
             active.saved_screens[name.strip()] = {
@@ -317,7 +326,7 @@ def render_stock_screener(db: Database, selected_date: str):
     df_disp["Setup"] = filtered_df.setup
     df_disp["Market cap (Cr)"] = filtered_df.cap
     action_bar.download_button("Export CSV", df_disp.to_csv(index=False).encode("utf-8-sig"),
-                               file_name=f"screen-{selected_date}.csv", mime="text/csv", on_click="ignore")
+                               icon=":material/download:", file_name=f"screen-{selected_date}.csv", mime="text/csv", on_click="ignore")
     symbols = df_disp["Symbol"].drop_duplicates().tolist()
     with toolbar.popover("Compare"):
         shortlist = st.multiselect("Chart shortlist", symbols, key="scr_shortlist")

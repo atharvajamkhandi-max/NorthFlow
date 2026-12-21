@@ -1,0 +1,27 @@
+name: Screen shadow comparison
+on:
+  workflow_dispatch:
+  schedule:
+    # Hourly during the weekday Bhavcopy publication and retry window (IST).
+    - cron: '39 13-17 * * 1-5'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /analytics/*.py
+            /config/*.py
+            /data/market_flow.db
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - run: python -m analytics.screen_shadow > comparison.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shadow-comparison
+          path: comparison.csv
+          retention-days: 30
