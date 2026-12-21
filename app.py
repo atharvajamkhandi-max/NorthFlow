@@ -141,9 +141,6 @@ def main():
     elif page == "Watchlists":
         from dashboard.components.watchlists import render_watchlists
         render_watchlists(selected_date)
-    elif page == "🕯️ Chart Terminal":
-        from dashboard.chart_terminal import render_chart_terminal
-        render_chart_terminal(db, selected_date)
     elif page == "🎯 Quality Picks & Trade Tracker":
         from dashboard.components.setup_terminal import render_quality_picks_dashboard
         render_quality_picks_dashboard(db, selected_date)

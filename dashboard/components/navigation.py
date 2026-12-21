@@ -7,7 +7,6 @@ WORKSPACE = [
     ("🏭 Industries Explorer", "Sector directory", "account_tree"),
     ("⚡ Stock Screener", "Stock screener", "filter_alt"),
     ("🎯 Quality Picks & Trade Tracker", "Setups & entries", "track_changes"),
-    ("🕯️ Chart Terminal", "Chart terminal", "candlestick_chart"),
     ("Watchlists", "Watchlists & alerts", "bookmark"),
 ]
 GROUPS = {
@@ -38,6 +37,10 @@ def set_page(route):
 
 def render_grouped_navigation():
     current = st.session_state.setdefault("nav_page", WORKSPACE[0][0])
+
+    if not any(route == current for group in [WORKSPACE, *GROUPS.values()] for route, _, _ in group):
+        current = WORKSPACE[0][0]
+        set_page(current)
 
     pages = {route: label for route, label, _ in WORKSPACE + GROUPS["Market & industry"]}
 
