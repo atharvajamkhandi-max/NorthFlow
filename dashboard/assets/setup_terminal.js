@@ -8,12 +8,39 @@ all.sort((a,b)=>counts(b)-counts(a));
 function button(text,fn,cls=""){
  const b=document.createElement("button");b.textContent=text;b.onclick=fn;b.className=cls;return b;
 }
+const patternIcons={
+ "":"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+ "Hidden Spring":"M2 10l5 5 4-4 4 8 7-15 M15 4h7v7 M2 19h7",
+ "Third-Touch Launch":"M2 17l4-8 4 6 4-8 4 6 4-10 M2 21l18-8",
+ "Tight flag":"M5 22V3l15 4-15 5",
+ "Base-to-Boost":"M2 18h10L22 5 M14 5h8v8 M3 14h6",
+ "EMA 21 pullback":"M2 19Q9 18 12 11T22 4 M3 6l7 7 4-4 3 3 5-6",
+ "RSI cooldown":"M2 12h5l3-8 4 16 3-8h5",
+ "Tappa Continuation":"M2 19l7-9 4 5 9-11 M15 4h7v7",
+ "Coil Release":"M2 5l13 6-13 7 M2 12h19 M17 8l4 4-4 4",
+ "North Reset":"M4 10a8 8 0 1 1 1 7 M4 4v6h6 M12 16V8l-3 3 M12 8l3 3"
+};
+function patternChip(name){
+ const chip=button("",()=>filter(name===active?"":name));
+ chip.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(patternIcons[name]||patternIcons["Tappa Continuation"])+'"/></svg>';
+ chip.append(name||"Total setups");
+ const badge=document.createElement("span");
+ badge.textContent=name?counts(name):data.rows.length;
+ chip.append(badge);
+ chip.dataset.pattern=name;
+ return chip;
+}
+$("chips").replaceChildren(...["",...all].map(patternChip));
 function filter(k=active){
  active=k;const sort=$("sort").value;
  rows=data.rows.filter(r=>(!k||patterns(r).includes(k))&&(!$("state").value||r.state===$("state").value)&&r.rank_score>=+$("score").value&&(!$("multi").checked||patterns(r).length>1));
  rows.sort((a,b)=>sort==="symbol"?a.symbol.localeCompare(b.symbol):b[sort]-a[sort]);
  if(!k)rows.sort((a,b)=>all.indexOf(patterns(a)[0])-all.indexOf(patterns(b)[0]));
- $("chips").replaceChildren(...["",...all].map(n=>button((n||"Total setups")+" · "+(n?counts(n):data.rows.length),()=>filter(n),n===k?"on":"")));
+ for(const chip of $("chips").children){
+   const pressed=chip.dataset.pattern===k;
+   chip.classList.toggle("on",pressed);
+   chip.setAttribute("aria-pressed",String(pressed));
+ }
  $("summary").textContent=data.rows.length+" total setups · "+data.rows.filter(r=>r.state==="Reclaim").length+" reclaiming · "+data.rows.filter(r=>r.state==="Forming").length+" forming";
  $("heading").textContent="Pattern Radar Grid ("+rows.length+" setups) · ↑ ↓ to navigate";
  select(0,false)
