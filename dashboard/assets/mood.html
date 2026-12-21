@@ -10,12 +10,12 @@ nav{justify-content:start;flex-wrap:wrap;margin-bottom:10px}
 button,select,label{font:inherit;font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:4px 8px;color:var(--soft);cursor:pointer}
 button:hover,.on,label{background:color-mix(in srgb,var(--g) 14%,var(--bg));border-color:var(--g);color:var(--ink)}
 label{display:inline-block;color:var(--g);font-weight:bold}
-#map{display:flex;gap:5px;height:175px;overflow:auto}
+#map{display:flex;gap:5px;height:175px;overflow:auto;scrollbar-width:thin}
 .group{flex:1;min-width:96px;display:flex;flex-direction:column;background:var(--alt);padding:3px;border-radius:5px}
 .group b,.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .group b{font-size:10px;text-transform:uppercase;margin-bottom:3px}
 .tree{position:relative;flex:1}.tile{position:absolute;border-radius:4px;padding:5px;color:white;font:600 10px/1.25 "Segoe UI",sans-serif;overflow:hidden;cursor:default}
-.tile:hover{outline:1px solid white;z-index:1;filter:brightness(1.16)}
+.tile{container-type:size}.tile span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.tile em{font-style:normal}@container (height < 39px){.tile span{-webkit-line-clamp:1}}@container (height < 26px){.tile span{display:none}}@container (width < 38px) or (height < 13px){.tile em,.tile span{display:none}}.tile:hover{outline:1px solid white;z-index:1;filter:brightness(1.16)}
 .track{height:6px;background:var(--line);border-radius:5px;overflow:hidden;margin:4px 0 12px;display:flex}i{background:var(--g);display:block}
 #matrix div{border-radius:6px;padding:7px;font-size:11px;overflow:hidden}#matrix div:nth-child(even){text-align:right}
 @media(prefers-reduced-motion:no-preference){i,.tile,svg{animation:enter .42s ease-out}path{animation:draw .65s ease-out}@keyframes enter{from{opacity:.2;transform:translateY(3px)}}@keyframes draw{from{stroke-dasharray:0 1000}}}
@@ -50,8 +50,8 @@ function tree(a,x,y,w,h){
  return w>h*.85?tree(l,x,y,w*f,h)+tree(r,x+w*f,y,w*(1-f),h):tree(l,x,y,w,h*f)+tree(r,x,y+h*f,w,h*(1-f))
  }
  const t=a[0],v=mode===1?t.above_50ema*100:t[period],z=mode===1?(v-50)/10:v,txt=mode===2?(t[1]==null||t[5]==null?'—':names[phase(t)]):mode===1?pct(v):signed(v);
- const bg=mode===2?colors[phase(t)]:`color-mix(in srgb,${z<0?'#bf3946':'#0abe79'} ${v==null?0:Math.min(95,Math.abs(z)*17)}%,#304555)`;
- return `<div class="tile" style="left:${x}%;top:${y}%;width:calc(${w}% - 2px);height:calc(${h}% - 2px);background:${bg}" title="${esc(t.group).replaceAll('"','&quot;')} · ${txt} · ${t.count} stocks">${esc(t.group)}<br>${txt}</div>`
+ const bg=mode===2?colors[phase(t)]:`color-mix(in srgb,${z<0?'#bf3946':'#0abe79'} ${v==null?0:Math.min(95,Math.abs(z)*(period==="1"?36:14))}%,#304555)`;
+ return `<div class="tile" style="left:${x}%;top:${y}%;width:calc(${w}% - 2px);height:calc(${h}% - 2px);background:${bg}" title="${esc(t.group).replaceAll('"','&quot;')} · ${txt} · ${t.count} stocks"><span>${esc(t.group)}</span><em>${txt}</em></div>`
 }
 function draw(){
  const previous=$('sector')?.value||'';

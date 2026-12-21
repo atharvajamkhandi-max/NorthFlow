@@ -76,12 +76,19 @@ def render(day):
         st.info("No dated equities for this universe.")
         return
     r, trend, history = data
-    title, search, actions = st.columns([1.4,1.1,1.45],vertical_alignment="center")
+    st.html("""<style>
+    .st-key-mood_actions {gap:6px!important}
+    .stApp .st-key-mood_actions button{min-height:29px!important;padding:4px 6px!important;gap:3px!important}
+    .stApp .st-key-mood_actions button p{font-size:11px!important;white-space:nowrap}
+    .stApp .st-key-mood_actions button span{font-size:15px!important}
+    .stMainBlockContainer.block-container:has(.st-key-mood_actions){padding-top:3.25rem!important}
+    </style>""")
+    title, search, actions = st.columns([1.35,1.05,1.75],vertical_alignment="center")
     title.html(f'<div class="nf-heading">Market Mood<small>Indian Markets Overview · Broad Market Sentiment &amp; Sector Breadth · {pd.Timestamp(day):%d %b %Y}</small></div>')
     q = search.text_input("Find industry", placeholder="Search sectors, industries or symbols…", icon=":material/search:",label_visibility="collapsed").strip()
     sectors = r.groupby("sector")[["1","5","above_50ema","stock_strength_score"]].mean().sort_values("1",ascending=False)
     up, down = int(r["1"].gt(0).sum()), int(r["1"].lt(0).sum())
-    with actions.container(horizontal=True,gap="small"):
+    with actions.container(horizontal=True,gap="small",key="mood_actions"):
         st.button("Alert Manager",icon=":material/notifications:",on_click=set_page,args=("Watchlists",))
         st.download_button("Market Report PDF",report(day,sectors,f"{len(r)} equities   |   {up} rising   |   {down} falling   |   {r.above_50ema.mean():.1%} above EMA 50"),"market-"+day+".pdf","application/pdf",icon=":material/picture_as_pdf:",on_click="ignore")
         if st.button("Exit" if st.session_state.get("mood_focus") else "Full Screen",icon=":material/fullscreen:"):
