@@ -153,7 +153,8 @@ def render_analytical_card_grid(
     columns: int = 2,
     key_prefix: str = "card",
     enable_selection: bool = False,
-    selected_entity: Optional[str] = None
+    selected_entity: Optional[str] = None,
+    on_select=None,
 ):
     """
     Renders a responsive 2-column grid of analytical cards from an intelligence dataframe.
@@ -206,6 +207,9 @@ def render_analytical_card_grid(
             if enable_selection:
                 btn_label = f"✓ {title} (SELECTED)" if is_sel else f"⚡ Inspect {title} ➜"
                 btn_type = "primary" if is_sel else "secondary"
-                if st.button(btn_label, key=f"{key_prefix}_sel_btn_{i}_{title}", type=btn_type, use_container_width=True):
+                if on_select is not None:
+                    st.button(btn_label, key=f"{key_prefix}_sel_btn_{i}_{title}", type=btn_type,
+                              width="stretch", on_click=on_select, args=(title,))
+                elif st.button(btn_label, key=f"{key_prefix}_sel_btn_{i}_{title}", type=btn_type, use_container_width=True):
                     st.session_state["selected_drilldown_entity"] = title
                     st.rerun()

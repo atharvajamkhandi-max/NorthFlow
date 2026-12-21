@@ -11,7 +11,6 @@ GROUPS = {
     "Market & industry": [
         ("Market mood", "Market mood", "pie_chart_outline"),
         ("🏭 Industries Explorer", "Sector directory", "account_tree"),
-        ("🌊 Industry Flow", "Industry flow", "waterfall_chart"),
         ("🔄 Rotation Map", "Rotation map", "explore"),
         ("🚀 Emerging Rotations", "Emerging rotations", "moving"),
         ("🎯 Industry Intelligence", "Industry intelligence", "analytics"),

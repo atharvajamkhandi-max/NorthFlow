@@ -35,7 +35,6 @@ from config.model_v3_2_frozen import MODEL_V3_2_FINGERPRINT
 def render_phase13_intelligence_terminal(db=None, selected_date=None):
     if db is None:
         db = Database()
-    conn = db.get_connection()
 
     apply_institutional_theme()
 
@@ -60,27 +59,32 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
     eligible_syms = u_ctx["eligible_symbols_tuple"] if u_ctx["is_filtered"] else None
     df_agg, market_meta = get_aggregated_hierarchy_intelligence(selected_date, hierarchy_level_key=None, eligible_symbols=eligible_syms)
 
-    # Single canonical Early Radar calculation (cached)
-    from dashboard.components.early_radar_shadow_service import get_cached_early_radar_scores
-    radar_scored = get_cached_early_radar_scores(selected_date)
-    if not radar_scored.empty:
-        radar_today = radar_scored[radar_scored['date'] == pd.to_datetime(selected_date)].copy()
-    else:
-        radar_today = pd.DataFrame()
-
     from dashboard.components.topbar import render_topbar
     render_topbar(selected_date, page_title="Industry intelligence")
     render_universe_status_chip(u_ctx)
     if df_agg.empty:
         st.info("No groups match the active universe.")
         return
-    pages = {"🏛️ Dashboard (Command Center)":"Signals", "📊 7-Dimension Forensic Profile":"Group profile",
-             "⚖️ Sector Comparison Radar":"Compare groups", "📚 Methodology & Model Validation":"Methodology"}
-    active = st.segmented_control("Industry intelligence view", list(pages.values()),default="Signals") or "Signals"
+    pages = ["Signals", "Flow rankings", "Group profile", "Compare groups", "Methodology"]
+    active = st.segmented_control("Industry intelligence view", pages, default="Signals",
+                                  key="intelligence_view") or "Signals"
+    if active == "Flow rankings":
+        from dashboard.industry_flow import render_flow_rankings
+        render_flow_rankings(db, selected_date, df_agg, u_ctx)
+        return
     if active == "Signals":
-        view = st.selectbox("Explore signals", ["Market pulse","Radar spotlight","Momentum wheel","Industry landscape","Score distribution","Constituent stocks"])
+        view = st.selectbox("Explore signals", ["Market pulse","Radar spotlight","Momentum wheel","Industry landscape","Score distribution"])
     else:
         view = None
+    if view in ("Market pulse", "Radar spotlight"):
+        # Single canonical Early Radar calculation (cached)
+        from dashboard.components.early_radar_shadow_service import get_cached_early_radar_scores
+        radar_scored = get_cached_early_radar_scores(selected_date)
+        if not radar_scored.empty:
+            radar_today = radar_scored[radar_scored['date'] == pd.to_datetime(selected_date)].copy()
+        else:
+            radar_today = pd.DataFrame()
+
     if view == "Market pulse":
         st.caption("WHAT IS HAPPENING IN THE MARKET?")
         cards = st.columns(3)
@@ -263,76 +267,6 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
         counts=bands.value_counts(sort=False)
         render_chart(px.bar(pd.DataFrame({"Score band":[f"{n}–{n+10}" for n in range(0,100,10)],"Groups":counts.to_numpy()}),
                      x="Score band",y="Groups"))
-    elif view == "Constituent stocks":
-        # 1-CLICK CONSTITUENT STOCKS DRILLDOWN
-        st.markdown(textwrap.dedent(f"""<div class="flow-card">
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-<div>
-<span style="font-weight: 800; font-size: 0.95rem; color: var(--nf-ink); letter-spacing: 0.04em;">1-CLICK CONSTITUENT EQUITIES DRILLDOWN</span>
-<span style="font-size: 0.70rem; color: var(--nf-muted); margin-left: 8px;">(Filter by {level_label} to inspect all underlying securities)</span>
-</div>
-</div>"""), unsafe_allow_html=True)
-
-        entity_options = df_agg['entity_name'].tolist()
-        active_drill = st.selectbox(f"Select {level_label} for Drilldown:", entity_options, index=0)
-
-        # Query constituent stocks
-        sql_stk = f"""
-        SELECT s.symbol, s.company_name, s.macro_sector, s.industry, s.basic_industry,
-               COALESCE(m.close, 100.0) as close_price,
-               COALESCE(m.return_1d, 0.0) as return_1d,
-               COALESCE(m.return_5d, 0.0) as return_5d,
-               COALESCE(m.return_20d, 0.0) as return_20d,
-               COALESCE(m.rs_20d, 0.0) as rs_20d,
-               COALESCE(m.volume_ratio, 1.0) as volume_ratio,
-               COALESCE(m.above_50ema, 1) as above_50ema
-        FROM stocks s
-        LEFT JOIN stock_metrics m ON s.symbol = m.symbol AND m.date = '{selected_date}'
-        WHERE s.{level_col} = ? AND s.active = 1
-        ORDER BY COALESCE(m.rs_20d, 0.0) DESC
-        """
-        df_stk_view = pd.read_sql(sql_stk, conn, params=(active_drill,))
-        if u_ctx["is_filtered"] and not df_stk_view.empty:
-            df_stk_view = df_stk_view[df_stk_view['symbol'].isin(u_ctx['eligible_symbols'])].copy()
-
-        if not df_stk_view.empty:
-            from dashboard.components.chart_grid import show_gallery
-            if not show_gallery(df_stk_view, selected_date, "intelligence"):
-                stock_table = """<table class="flow-table"><thead><tr><th>Symbol</th><th>Company Name</th><th>Price (₹)</th><th>1D %</th><th>5D %</th><th>20D %</th><th>20D RS</th><th>Vol Ratio</th><th>Trend</th><th>Action</th></tr></thead><tbody>"""
-                for _, sr in df_stk_view.iterrows():
-                    sym = sr['symbol']
-                    name = sr['company_name']
-                    px_val = sr['close_price']
-                    r1 = sr['return_1d']
-                    r5 = sr['return_5d']
-                    r20 = sr['return_20d']
-                    rs_val = sr['rs_20d']
-                    vol = sr['volume_ratio']
-                    trend_txt = "Bullish (>50 EMA)" if sr['above_50ema'] == 1 else "Below 50 EMA"
-                
-                    if rs_val >= 5.0 and vol >= 1.2:
-                        action_badge = '<span class="badge-pill badge-strong-buy">STRONG BUY</span>'
-                    elif rs_val >= 0.0:
-                        action_badge = '<span class="badge-pill badge-buy">BUY</span>'
-                    elif rs_val >= -5.0:
-                        action_badge = '<span class="badge-pill badge-neutral">NEUTRAL</span>'
-                    else:
-                        action_badge = '<span class="badge-pill badge-avoid">AVOID</span>'
-
-                    r1_col = "#10B981" if r1 >= 0 else "#EF4444"
-                    r5_col = "#10B981" if r5 >= 0 else "#EF4444"
-                    r20_col = "#10B981" if r20 >= 0 else "#EF4444"
-                    rs_col = "#10B981" if rs_val >= 0 else "#EF4444"
-
-                    stock_table += f"""<tr><td style="font-family: 'JetBrains Mono'; font-weight: 700; color: #0EA5E9;">{sym}</td><td style="font-weight: 600; color: var(--nf-ink);">{name}</td><td style="font-family: 'JetBrains Mono'; font-weight: 700;">₹{px_val:,.2f}</td><td style="font-family: 'JetBrains Mono'; color: {r1_col};">{r1:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r5_col};">{r5:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {r20_col}; font-weight: 700;">{r20:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: {rs_col};">{rs_val:+.2f}%</td><td style="font-family: 'JetBrains Mono'; color: #0EA5E9;">{vol:.2f}x</td><td style="font-size: 0.70rem; color: var(--nf-muted);">{trend_txt}</td><td>{action_badge}</td></tr>"""
-                stock_table += "</tbody></table>"
-                st.markdown(textwrap.dedent(stock_table), unsafe_allow_html=True)
-                st.caption(f"Showing all **{len(df_stk_view)}** constituent stocks in **{active_drill}**")
-        st.markdown("</div>", unsafe_allow_html=True)
-
-
-
-
     elif active == "Group profile":
         st.markdown(f"### 📊 7-Dimension Quantitative Forensic Profile ({level_plural})")
         group = st.selectbox("Group",sorted(df_agg.entity_name))

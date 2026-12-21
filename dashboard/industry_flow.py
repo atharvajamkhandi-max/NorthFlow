@@ -1,21 +1,26 @@
-"""
-Industry Flow Screener Page: Complete Cross-Sectional Ranking with 1-Click Stock Drilldown.
-Phase 71.2: Full Ranking Completeness, Synchronized One-Click Drilldown & Universe Integrity.
-"""
-
+"""Filtered rankings and constituent stocks within Industry Intelligence."""
 import streamlit as st
 from dashboard.components.carbon_chart import render_chart
 import pandas as pd
 import numpy as np
 import textwrap
 from database.db import Database
-from dashboard.components.topbar import render_topbar
 from dashboard.components.global_state import get_hierarchy_metadata, render_hierarchy_badge_inline
-from dashboard.components.hierarchy_service import get_aggregated_hierarchy_intelligence
 from dashboard.components.analytical_card import render_analytical_card_grid
 from dashboard.components.theme import get_theme_tokens, get_theme_mode
 
-def render_industry_flow(db: Database, selected_date: str):
+def _open_stocks(name):
+    st.session_state["selected_drilldown_entity"] = name
+    st.session_state["flow_section"] = "Constituent stocks"
+
+
+def _open_row(names):
+    rows = st.session_state["flow_table"].selection.rows
+    if rows:
+        _open_stocks(names[rows[0]])
+
+
+def render_flow_rankings(db: Database, selected_date: str, df_data: pd.DataFrame, u_ctx):
     t = get_theme_tokens()
     meta = get_hierarchy_metadata()
     level_label = meta["label"]
@@ -23,20 +28,7 @@ def render_industry_flow(db: Database, selected_date: str):
     level_col = meta["col"]
     badge_html = render_hierarchy_badge_inline()
 
-    render_topbar(selected_date, page_title=f"{level_label} Money Flow Screener")
-
-    # Authoritative Active Universe Contract
-    from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
-    u_ctx = get_current_universe_context(selected_date)
-    render_universe_status_chip(u_ctx)
-
-    eligible_syms = u_ctx["eligible_symbols_tuple"] if u_ctx["is_filtered"] else None
-    df_data, market_meta = get_aggregated_hierarchy_intelligence(selected_date, hierarchy_level_key=None, eligible_symbols=eligible_syms)
-    if df_data.empty:
-        st.warning(f"No metric data found for active market universe on session {selected_date}.")
-        return
-
-    section = st.segmented_control("Industry flow view", ["Leaders", "Rankings", "Constituent stocks"], default="Leaders") or "Leaders"
+    section = st.segmented_control("Ranking view", ["Rankings", "Leaders", "Constituent stocks"], default="Rankings", key="flow_section") or "Rankings"
     # Filter Controls Bar
     with st.expander("Filter groups and change results view"):
         f_c1, f_c2, f_c3, f_c4, f_c5 = st.columns([1.4, 1.5, 1.2, 1.5, 1.0])
@@ -179,7 +171,7 @@ N ≥ {min_constituents}
                 columns=2,
                 key_prefix=f"flow_p{curr_page}",
                 enable_selection=True,
-                selected_entity=active_selected_entity
+                selected_entity=active_selected_entity, on_select=_open_stocks
             )
         
             # Pagination Controls
@@ -198,7 +190,7 @@ N ≥ {min_constituents}
         else:
             disp_cols = [
                 'Rank', 'entity_name', 'macro_sector', 'constituent_count',
-                'current_strength', 'exp_return_20d', 'confidence_score', 'risk_score',
+                'current_strength', 'breadth_50', 'avg_volume_ratio', 'exp_return_20d', 'confidence_score', 'risk_score',
                 'flow_state', 'trend_rating', 'final_action', 'breadth_qualification'
             ]
             if level_col == "macro_sector" and 'macro_sector' in disp_cols:
@@ -209,6 +201,8 @@ N ≥ {min_constituents}
                 'macro_sector': 'Parent Sector',
                 'constituent_count': 'Stocks (N)',
                 'current_strength': 'Strength (Q1)',
+                'breadth_50': 'Above EMA 50 (%)',
+                'avg_volume_ratio': 'Relative volume (x)',
                 'exp_return_20d': '20D Exp Ret (%)',
                 'confidence_score': 'Confidence (Q3)',
                 'risk_score': 'Risk (Q4)',
@@ -220,8 +214,10 @@ N ≥ {min_constituents}
             df_disp = filtered[[c for c in disp_cols if c in filtered.columns]].rename(columns=rename_map)
             from dashboard.components.excel_export import excel_bytes
             st.download_button("Download Excel", excel_bytes(df_disp), file_name=f"northflow-industry-rankings-{selected_date}.xlsx", key="xlsx_industry-rankings")
+            st.caption("Select a row to see its stocks.")
             st.dataframe(
-                df_disp,
+                df_disp, key="flow_table", selection_mode="single-row",
+                on_select=lambda: _open_row(drill_options),
                 use_container_width=True,
                 hide_index=True,
                 column_config={
@@ -258,13 +254,13 @@ N ≥ {min_constituents}
                 placeholders = ",".join(["?"] * len(sym_list))
                 sql_stk = f"""
                 SELECT s.symbol, s.company_name, s.macro_sector, s.industry, s.basic_industry,
-                       COALESCE(m.close, p.close, 100.0) as close_price,
+                       COALESCE(m.close, p.close) as close_price,
                        COALESCE(m.return_1d, 0.0) as return_1d,
                        COALESCE(m.return_5d, 0.0) as return_5d,
                        COALESCE(m.return_20d, 0.0) as return_20d,
-                       COALESCE(m.rs_20d, 0.0) as rs_20d,
-                       COALESCE(m.volume_ratio, 1.0) as volume_ratio,
-                       COALESCE(m.above_50ema, 0) as above_50ema
+                       m.rs_20d as rs_20d,
+                       m.volume_ratio as volume_ratio,
+                       m.above_50ema as above_50ema
                 FROM stocks s
                 LEFT JOIN stock_metrics m ON s.symbol = m.symbol AND m.date = ?
                 LEFT JOIN daily_prices p ON s.symbol = p.symbol AND p.date = ?
@@ -278,13 +274,13 @@ N ≥ {min_constituents}
         else:
             sql_stk = f"""
             SELECT s.symbol, s.company_name, s.macro_sector, s.industry, s.basic_industry,
-                   COALESCE(m.close, p.close, 100.0) as close_price,
+                   COALESCE(m.close, p.close) as close_price,
                    COALESCE(m.return_1d, 0.0) as return_1d,
                    COALESCE(m.return_5d, 0.0) as return_5d,
                    COALESCE(m.return_20d, 0.0) as return_20d,
-                   COALESCE(m.rs_20d, 0.0) as rs_20d,
-                   COALESCE(m.volume_ratio, 1.0) as volume_ratio,
-                   COALESCE(m.above_50ema, 0) as above_50ema
+                   m.rs_20d as rs_20d,
+                   m.volume_ratio as volume_ratio,
+                   m.above_50ema as above_50ema
             FROM stocks s
             LEFT JOIN stock_metrics m ON s.symbol = m.symbol AND m.date = ?
             LEFT JOIN daily_prices p ON s.symbol = p.symbol AND p.date = ?
@@ -295,7 +291,12 @@ N ≥ {min_constituents}
             df_stk_view = pd.read_sql(sql_stk, conn, params=params)
         
         if not df_stk_view.empty:
-            df_stk_disp = df_stk_view.rename(columns={
+            rs = df_stk_view.rs_20d
+            df_stk_view["Trend"] = df_stk_view.above_50ema.map({1:"Above EMA 50", 0:"Below EMA 50"})
+            df_stk_view["Action"] = np.select(
+                [rs.isna(), (rs >= 5) & (df_stk_view.volume_ratio >= 1.2), rs >= 0, rs >= -5],
+                ["Unavailable", "STRONG BUY", "BUY", "NEUTRAL"], default="AVOID")
+            df_stk_disp = df_stk_view.drop(columns="above_50ema").rename(columns={
                 'symbol': 'Symbol',
                 'company_name': 'Company Name',
                 'macro_sector': 'Sector',

@@ -38,7 +38,6 @@ from dashboard.components.universe_service import get_current_universe_context, 
 from dashboard.components.trading_calendar import render_trading_session_calendar
 from dashboard.components.navigation import render_grouped_navigation
 
-from dashboard.industry_flow import render_industry_flow
 from dashboard.emerging import render_emerging
 from dashboard.rotation import render_rotation_map
 from dashboard.industries_explorer import render_industries_explorer
@@ -156,8 +155,6 @@ def main():
     elif page == "🧠 Historical Decision Memory":
         from dashboard.decision_memory import render_decision_memory_ui
         render_decision_memory_ui(db, selected_date)
-    elif page == "🌊 Industry Flow":
-        render_industry_flow(db, selected_date)
     elif page == "🚀 Emerging Rotations":
         render_emerging(db, selected_date)
     elif page == "🔄 Rotation Map":

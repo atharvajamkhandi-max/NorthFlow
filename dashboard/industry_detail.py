@@ -39,7 +39,7 @@ def render_industry_detail(db: Database, selected_date: str):
     with b_col1:
         st.markdown(f"""
         <div style="font-size: 0.85rem; color: var(--nf-muted); margin-bottom: 8px;">
-            <span style="color: var(--nf-muted);">Industry Flow</span> &nbsp;›&nbsp;
+            <span style="color: var(--nf-muted);">Industry Intelligence</span> &nbsp;›&nbsp;
             <b style="color: #00D084;">{selected_ind}</b>
         </div>
         """, unsafe_allow_html=True)
@@ -55,8 +55,9 @@ def render_industry_detail(db: Database, selected_date: str):
             st.session_state["selected_industry"] = chosen
             st.rerun()
     with b_col3:
-        if st.button("← Back to Flow", key="back_to_flow_btn", use_container_width=True):
-            st.session_state["nav_page"] = "🌊 Industry Flow"
+        if st.button("← Back to Intelligence", key="back_to_flow_btn", use_container_width=True):
+            st.session_state["nav_page"] = "🎯 Industry Intelligence"
+            st.session_state["intelligence_view"] = "Flow rankings"
             st.rerun()
 
     # Get Industry Meta Row
