@@ -1,0 +1,493 @@
+﻿screen,period,sessions,signals,complete,dates,stocks,hit5,hit7,median_peak,daily_hit7,coverage
+EMA 20 reclaim,Full,15,157327,150695,478,2971,55.875,44.228,5.938,43.963,95.785
+EMA 20 reclaim,Development,15,110872,106580,360,2751,56.083,44.521,5.987,43.936,96.129
+EMA 20 reclaim,Holdout,15,40258,38166,103,2886,54.41,42.63,5.673,43.187,94.804
+EMA 20 reclaim,Full,20,155587,148095,473,2945,60.627,49.574,6.908,49.368,95.185
+EMA 20 reclaim,Development,20,108970,104127,355,2728,60.498,49.485,6.889,49.072,95.556
+EMA 20 reclaim,Holdout,20,38518,36234,98,2842,59.53,48.416,6.682,48.901,94.07
+Model ≥50,Full,15,462827,437856,478,2990,58.085,46.283,6.309,46.115,94.605
+Model ≥50,Development,15,327541,310825,360,2768,57.764,45.911,6.249,45.523,94.897
+Model ≥50,Holdout,15,114710,107262,103,2906,57.498,45.914,6.231,46.809,93.507
+Model ≥50,Full,20,458109,430114,473,2965,62.689,51.59,7.324,51.405,93.889
+Model ≥50,Development,20,321941,303239,355,2743,62.186,51.028,7.205,50.673,94.191
+Model ≥50,Holdout,20,109992,101926,98,2862,62.092,51.126,7.235,51.965,92.667
+Model ≥80,Full,15,234866,221634,478,2961,60.104,48.71,6.749,48.45,94.366
+Model ≥80,Development,15,164113,155214,360,2734,59.515,48.03,6.617,47.688,94.578
+Model ≥80,Holdout,15,60836,56875,103,2805,60.144,48.942,6.789,49.561,93.489
+Model ≥80,Full,20,232349,217283,473,2930,64.309,53.65,7.793,53.382,93.516
+Model ≥80,Development,20,161164,151084,355,2711,63.542,52.787,7.588,52.489,93.746
+Model ≥80,Holdout,20,58319,53907,98,2749,64.372,53.783,7.852,54.389,92.435
+20D breakout,Full,15,50827,47021,478,2890,64.199,53.355,7.752,54.096,92.512
+20D breakout,Development,15,36765,34014,360,2674,63.865,52.94,7.629,53.498,92.517
+20D breakout,Holdout,15,12020,11061,103,2408,64.506,53.928,7.942,55.427,92.022
+20D breakout,Full,20,50373,45983,473,2857,68.21,58.117,8.939,58.086,91.285
+20D breakout,Development,20,36322,33168,355,2645,67.849,57.742,8.807,57.261,91.317
+20D breakout,Holdout,20,11566,10478,98,2352,68.477,58.379,9.135,59.695,90.593
+RS >70%,Full,15,2327,1895,449,261,65.277,59.947,10.036,59.633,81.435
+RS >70%,Development,15,1673,1357,333,183,64.702,59.69,10.045,59.989,81.112
+RS >70%,Holdout,15,558,463,101,83,66.523,59.827,10.138,56.758,82.975
+RS >70%,Full,20,2321,1818,446,245,68.152,62.596,10.434,62.812,78.328
+RS >70%,Development,20,1635,1289,328,171,67.572,62.219,10.803,63.747,78.838
+RS >70%,Holdout,20,552,427,98,74,68.618,61.593,10.246,57.243,77.355
+RS >20%,Full,15,63013,56879,478,2456,65.066,54.871,8.089,54.484,90.266
+RS >20%,Development,15,43107,38815,360,2127,64.493,54.159,7.901,53.887,90.043
+RS >20%,Holdout,15,17296,15608,103,1353,64.839,54.799,8.145,54.875,90.241
+RS >20%,Full,20,62470,55445,473,2420,68.583,59.208,9.243,58.828,88.755
+RS >20%,Development,20,42188,37350,355,2078,67.797,58.311,8.985,58.115,88.532
+RS >20%,Holdout,20,16753,14819,98,1303,68.345,58.897,9.259,59.037,88.456
+Volume >2×,Full,15,127784,118968,478,2989,61.824,50.687,7.143,50.273,93.101
+Volume >2×,Development,15,92295,86359,360,2763,61.746,50.636,7.143,49.933,93.568
+Volume >2×,Holdout,15,31059,28502,103,2921,61.41,50.26,7.048,50.682,91.767
+Volume >2×,Full,20,126500,116403,473,2966,65.927,55.431,8.215,54.932,92.018
+Volume >2×,Development,20,91042,84220,355,2746,65.797,55.311,8.197,54.45,92.507
+Volume >2×,Holdout,20,29775,26983,98,2878,65.311,54.779,8.056,55.302,90.623
+Above EMA 20 & 50,Full,15,405941,384412,478,2979,58.165,46.373,6.326,46.313,94.697
+Above EMA 20 & 50,Development,15,285628,271306,360,2758,57.863,45.988,6.265,45.729,94.986
+Above EMA 20 & 50,Holdout,15,100965,94498,103,2851,57.473,45.975,6.236,46.984,93.595
+Above EMA 20 & 50,Full,20,401677,377532,473,2952,62.722,51.639,7.337,51.496,93.989
+Above EMA 20 & 50,Development,20,280551,264501,355,2731,62.205,51.033,7.207,50.749,94.279
+Above EMA 20 & 50,Holdout,20,96701,89696,98,2798,62.064,51.184,7.253,52.08,92.756
+Model ≥80 + breakout,Full,15,44909,41845,478,2869,64.18,53.337,7.753,53.814,93.177
+Model ≥80 + breakout,Development,15,31807,29634,360,2642,63.646,52.703,7.577,53.067,93.168
+Model ≥80 + breakout,Holdout,15,11212,10404,103,2353,64.821,54.22,7.981,55.497,92.793
+Model ≥80 + breakout,Full,20,44480,40924,473,2834,68.099,57.995,8.909,57.806,92.005
+Model ≥80 + breakout,Development,20,31379,28886,355,2615,67.503,57.357,8.716,56.823,92.055
+Model ≥80 + breakout,Holdout,20,10783,9851,98,2294,68.785,58.705,9.196,59.819,91.357
+v3.2,Full,15,9560,8958,478,1877,66.231,55.749,8.34,55.763,93.703
+v3.2,Development,15,7200,6741,360,1648,65.406,54.547,8.0,54.54,93.625
+v3.2,Holdout,15,2060,1925,103,764,68.468,59.117,9.312,59.229,93.447
+v3.2,Full,20,9460,8723,473,1850,68.875,59.372,9.29,59.364,92.209
+v3.2,Development,20,7100,6548,355,1616,68.067,58.216,8.941,58.206,92.225
+v3.2,Holdout,20,1960,1789,98,728,70.71,62.325,10.178,62.335,91.276
+Technical,Full,15,9560,8962,478,1951,64.015,53.024,7.642,53.205,93.745
+Technical,Development,15,7200,6721,360,1749,63.502,52.403,7.487,52.627,93.347
+Technical,Holdout,15,2060,1945,103,910,65.193,54.499,8.019,54.597,94.417
+Technical,Full,20,9460,8756,473,1924,67.2,56.852,8.57,56.973,92.558
+Technical,Development,20,7100,6547,355,1722,66.565,56.301,8.427,56.48,92.211
+Technical,Holdout,20,1960,1815,98,863,68.43,57.906,8.774,57.906,92.602
+50/50,Full,15,9560,8918,478,2255,67.919,57.479,8.77,57.537,93.285
+50/50,Development,15,7200,6695,360,1962,67.349,56.893,8.575,56.95,92.986
+50/50,Holdout,15,2060,1929,103,987,69.207,59.202,9.229,59.301,93.641
+50/50,Full,20,9460,8686,473,2226,70.665,61.064,9.786,61.078,91.818
+50/50,Development,20,7100,6504,355,1935,69.865,60.209,9.607,60.236,91.606
+50/50,Holdout,20,1960,1795,98,934,72.201,63.175,10.0,63.227,91.582
+Reclaim + v3.2 ≥50,Full,15,115701,110844,478,2963,55.734,43.985,5.907,44.324,95.802
+Reclaim + v3.2 ≥50,Development,15,79783,76686,360,2743,55.427,43.642,5.853,44.065,96.118
+Reclaim + v3.2 ≥50,Holdout,15,31199,29614,103,2852,55.315,43.706,5.83,44.151,94.92
+Reclaim + v3.2 ≥50,Full,20,114502,109015,473,2937,60.389,49.213,6.837,49.651,95.208
+Reclaim + v3.2 ≥50,Development,20,78108,74630,355,2721,59.688,48.424,6.674,49.154,95.547
+Reclaim + v3.2 ≥50,Holdout,20,30000,28264,98,2810,60.275,49.278,6.857,49.654,94.213
+Reclaim + v3.2 ≥60,Full,15,99042,94982,478,2949,55.752,43.949,5.901,44.345,95.901
+Reclaim + v3.2 ≥60,Development,15,67180,64614,360,2732,55.372,43.409,5.82,43.963,96.18
+Reclaim + v3.2 ≥60,Holdout,15,27467,26131,103,2744,55.451,44.024,5.872,44.576,95.136
+Reclaim + v3.2 ≥60,Full,20,98011,93422,473,2917,60.372,49.109,6.818,49.604,95.318
+Reclaim + v3.2 ≥60,Development,20,65596,62717,355,2708,59.537,48.048,6.61,48.973,95.611
+Reclaim + v3.2 ≥60,Holdout,20,26436,24972,98,2677,60.396,49.56,6.915,50.029,94.462
+Reclaim + v3.2 ≥70,Full,15,84255,80839,478,2934,55.89,44.143,5.926,44.714,95.946
+Reclaim + v3.2 ≥70,Development,15,56878,54748,360,2712,55.436,43.598,5.835,44.433,96.255
+Reclaim + v3.2 ≥70,Holdout,15,23885,22717,103,2688,55.738,44.17,5.913,44.595,95.11
+Reclaim + v3.2 ≥70,Full,20,83357,79494,473,2898,60.439,49.182,6.835,49.851,95.366
+Reclaim + v3.2 ≥70,Development,20,55493,53102,355,2689,59.518,48.1,6.622,49.304,95.691
+Reclaim + v3.2 ≥70,Holdout,20,22987,21703,98,2615,60.609,49.588,6.923,50.003,94.414
+Reclaim + v3.2 ≥80,Full,15,41909,39834,478,2891,57.956,46.388,6.317,47.017,95.049
+Reclaim + v3.2 ≥80,Development,15,28714,27408,360,2652,57.392,45.749,6.201,46.691,95.452
+Reclaim + v3.2 ≥80,Holdout,15,11754,11048,103,2540,58.201,46.823,6.389,47.022,93.994
+Reclaim + v3.2 ≥80,Full,20,41460,39110,473,2851,62.138,51.107,7.241,51.81,94.332
+Reclaim + v3.2 ≥80,Development,20,28160,26702,355,2624,61.299,50.157,7.04,51.29,94.822
+Reclaim + v3.2 ≥80,Holdout,20,11305,10511,98,2464,62.42,51.527,7.36,51.758,92.977
+Reclaim + v3.2 ≥90,Full,15,11034,10394,478,2583,61.295,50.702,7.159,51.902,94.2
+Reclaim + v3.2 ≥90,Development,15,7789,7377,360,2259,60.228,49.193,6.8,50.802,94.71
+Reclaim + v3.2 ≥90,Holdout,15,2995,2782,103,1572,63.264,53.666,7.799,54.199,92.888
+Reclaim + v3.2 ≥90,Full,20,10927,10191,473,2552,64.92,54.852,8.131,55.922,93.264
+Reclaim + v3.2 ≥90,Development,20,7660,7201,355,2232,63.588,53.229,7.754,54.629,94.008
+Reclaim + v3.2 ≥90,Holdout,20,2888,2638,98,1509,66.869,57.278,8.543,57.858,91.343
+Reclaim ranked by v3.2 · top 20,Full,15,9560,8962,478,2507,62.642,52.031,7.415,52.021,93.745
+Reclaim ranked by v3.2 · top 20,Development,15,7200,6779,360,2230,61.676,50.981,7.212,50.965,94.153
+Reclaim ranked by v3.2 · top 20,Holdout,15,2060,1901,103,1257,65.124,54.655,8.048,54.621,92.282
+Reclaim ranked by v3.2 · top 20,Full,20,9460,8779,473,2475,66.112,56.123,8.4,56.103,92.801
+Reclaim ranked by v3.2 · top 20,Development,20,7100,6629,355,2202,65.063,54.94,8.181,54.896,93.366
+Reclaim ranked by v3.2 · top 20,Holdout,20,1960,1778,98,1191,68.054,58.324,8.749,58.338,90.714
+Reclaim within v3.2 top 20,Full,15,885,828,338,634,66.425,56.522,8.444,57.203,93.559
+Reclaim within v3.2 top 20,Development,15,722,677,257,533,65.14,55.096,8.017,55.792,93.767
+Reclaim within v3.2 top 20,Holdout,15,149,139,73,126,70.504,61.151,9.13,58.847,93.289
+Reclaim within v3.2 top 20,Full,20,877,810,333,619,68.889,60.0,9.268,60.044,92.36
+Reclaim within v3.2 top 20,Development,20,719,667,254,525,68.066,58.771,9.081,59.11,92.768
+Reclaim within v3.2 top 20,Holdout,20,141,128,68,115,70.312,62.5,10.329,58.542,90.78
+All active traded,Full,15,1232916,1160704,478,3007,58.364,46.389,6.338,46.381,94.143
+All active traded,Development,15,892930,843874,360,2794,58.386,46.48,6.353,46.441,94.506
+All active traded,Holdout,15,298600,278117,103,2955,57.294,45.241,6.135,45.259,93.14
+All active traded,Full,20,1218214,1137689,473,2987,63.147,51.829,7.365,51.821,93.39
+All active traded,Development,20,879166,824440,355,2777,62.994,51.747,7.352,51.718,93.775
+All active traded,Holdout,20,283898,262125,98,2908,62.059,50.617,7.118,50.657,92.331
+Radar · Delivery accumulation,Full,15,31404,31354,478,2010,56.363,44.036,5.981,43.537,99.841
+Radar · Delivery accumulation,Development,15,24060,24028,360,1866,56.418,43.99,5.991,43.066,99.867
+Radar · Delivery accumulation,Holdout,15,6026,6009,103,1460,53.803,42.104,5.574,43.496,99.718
+Radar · Delivery accumulation,Full,20,31147,31093,473,2007,61.618,50.349,7.065,49.301,99.827
+Radar · Delivery accumulation,Development,20,23816,23784,355,1860,61.84,50.513,7.097,48.833,99.866
+Radar · Delivery accumulation,Holdout,20,5769,5749,98,1443,57.993,47.121,6.327,48.586,99.653
+Radar · Hidden accumulation,Full,15,10972,10944,476,1406,47.633,34.567,4.666,36.388,99.745
+Radar · Hidden accumulation,Development,15,8143,8118,358,1277,47.684,34.996,4.669,36.67,99.693
+Radar · Hidden accumulation,Holdout,15,2204,2202,103,777,46.276,32.47,4.484,34.711,99.909
+Radar · Hidden accumulation,Full,20,10888,10858,471,1404,52.984,40.376,5.426,43.236,99.724
+Radar · Hidden accumulation,Development,20,8056,8031,353,1271,52.858,40.319,5.417,42.89,99.69
+Radar · Hidden accumulation,Holdout,20,2120,2117,98,765,51.535,39.017,5.237,42.635,99.858
+Radar · Impulse,Full,15,45855,45791,478,2362,61.737,50.171,7.034,49.677,99.86
+Radar · Impulse,Development,15,33303,33259,360,2174,61.776,50.149,7.032,49.17,99.868
+Radar · Impulse,Holdout,15,10650,10635,103,1919,60.32,48.942,6.785,50.281,99.859
+Radar · Impulse,Full,20,45437,45323,473,2355,65.867,55.274,8.136,54.496,99.749
+Radar · Impulse,Development,20,32812,32736,355,2157,65.869,55.236,8.126,53.857,99.768
+Radar · Impulse,Holdout,20,10232,10201,98,1908,64.102,53.456,7.821,54.838,99.697
+Radar · Quiet,Full,15,230807,230619,478,2207,55.428,43.048,5.824,43.818,99.919
+Radar · Quiet,Development,15,166256,166131,360,2044,55.249,42.846,5.791,43.858,99.925
+Radar · Quiet,Holdout,15,56914,56855,103,1793,54.154,41.926,5.603,42.024,99.896
+Radar · Quiet,Full,20,227673,227419,473,2199,60.29,48.526,6.729,49.454,99.888
+Radar · Quiet,Development,20,163842,163677,355,2032,59.903,48.135,6.657,49.369,99.899
+Radar · Quiet,Holdout,20,53780,53700,98,1788,58.933,47.156,6.481,47.241,99.851
+Radar · Ignition,Full,15,20091,20056,331,1683,62.625,50.419,7.065,48.071,99.826
+Radar · Ignition,Development,15,14998,14973,239,1535,63.361,51.493,7.245,47.989,99.833
+Radar · Ignition,Holdout,15,4022,4018,79,1138,59.059,45.869,6.31,48.023,99.901
+Radar · Ignition,Full,20,19950,19906,327,1681,67.693,56.752,8.359,53.475,99.779
+Radar · Ignition,Development,20,14833,14799,235,1530,68.795,58.274,8.739,53.52,99.771
+Radar · Ignition,Holdout,20,3881,3877,75,1135,63.09,50.606,7.079,52.197,99.897
+Radar · Market divergence,Full,15,83362,83192,254,2373,58.25,46.556,6.362,47.263,99.796
+Radar · Market divergence,Development,15,55449,55327,188,2188,58.34,46.594,6.365,47.053,99.78
+Radar · Market divergence,Holdout,15,25040,25001,60,1903,56.294,44.87,6.087,46.428,99.844
+Radar · Market divergence,Full,20,82980,82703,253,2362,62.409,51.477,7.295,52.506,99.666
+Radar · Market divergence,Development,20,52985,52801,183,2170,61.836,50.821,7.151,52.084,99.653
+Radar · Market divergence,Holdout,20,24658,24583,59,1894,60.338,49.652,6.932,51.032,99.696
+Radar · Breakout,Full,15,30969,30886,478,2252,61.044,49.181,6.855,49.774,99.732
+Radar · Breakout,Development,15,22507,22444,360,2055,61.032,49.02,6.827,49.313,99.72
+Radar · Breakout,Holdout,15,7092,7083,103,1693,60.003,48.511,6.734,50.442,99.873
+Radar · Breakout,Full,20,30682,30550,473,2246,65.712,54.74,8.015,54.448,99.57
+Radar · Breakout,Development,20,22206,22108,355,2043,65.587,54.505,7.958,53.666,99.559
+Radar · Breakout,Holdout,20,6805,6784,98,1674,64.785,53.847,7.858,55.397,99.691
+Stage · Approaching EMA 21,Full,15,14428,14416,476,1848,57.783,44.215,6.093,43.946,99.917
+Stage · Approaching EMA 21,Development,15,10168,10162,358,1626,57.449,43.594,6.015,43.482,99.941
+Stage · Approaching EMA 21,Holdout,15,3649,3643,103,976,55.806,43.041,5.847,43.237,99.836
+Stage · Approaching EMA 21,Full,20,14290,14278,471,1845,62.845,49.881,6.981,49.598,99.916
+Stage · Approaching EMA 21,Development,20,9883,9877,353,1611,62.144,48.78,6.797,48.898,99.939
+Stage · Approaching EMA 21,Holdout,20,3511,3505,98,948,60.428,48.331,6.764,48.61,99.829
+Stage · Confirmed,Full,15,21583,21565,478,1986,56.031,43.756,5.916,45.308,99.917
+Stage · Confirmed,Development,15,15449,15434,360,1812,55.592,43.139,5.815,44.773,99.903
+Stage · Confirmed,Holdout,15,5131,5128,103,1522,55.207,43.35,5.84,45.57,99.942
+Stage · Confirmed,Full,20,21324,21301,473,1980,60.875,49.444,6.893,50.529,99.892
+Stage · Confirmed,Development,20,15222,15203,355,1805,60.383,48.773,6.786,49.931,99.875
+Stage · Confirmed,Holdout,20,4872,4868,98,1500,59.675,48.644,6.693,50.492,99.918
+Stage · Developing,Full,15,101675,101545,478,2261,55.52,43.417,5.852,43.677,99.872
+Stage · Developing,Development,15,73947,73871,360,2082,55.516,43.462,5.857,43.563,99.897
+Stage · Developing,Holdout,15,23543,23495,103,1847,53.684,41.596,5.54,42.551,99.796
+Stage · Developing,Full,20,100523,100361,473,2255,60.642,49.184,6.841,49.389,99.839
+Stage · Developing,Development,20,72616,72525,355,2073,60.437,49.058,6.814,49.149,99.875
+Stage · Developing,Holdout,20,22391,22330,98,1834,58.545,46.977,6.403,47.907,99.728
+Stage · Expanding,Full,15,20652,20608,478,2040,59.021,47.04,6.49,47.601,99.787
+Stage · Expanding,Development,15,14489,14456,360,1855,58.931,46.776,6.455,46.931,99.772
+Stage · Expanding,Holdout,15,5092,5082,103,1448,56.907,45.435,6.227,47.936,99.804
+Stage · Expanding,Full,20,20467,20416,473,2036,64.102,52.831,7.621,53.247,99.751
+Stage · Expanding,Development,20,14184,14147,355,1843,63.823,52.52,7.548,52.744,99.739
+Stage · Expanding,Holdout,20,4907,4895,98,1424,61.757,50.46,7.085,52.364,99.755
+Stage · Extended,Full,15,11768,11639,477,1689,70.9,61.113,9.61,59.994,98.904
+Stage · Extended,Development,15,8240,8144,359,1408,71.685,61.604,9.69,60.087,98.835
+Stage · Extended,Holdout,15,2903,2884,103,711,68.273,58.773,9.172,58.754,99.346
+Stage · Extended,Full,20,11711,11497,470,1676,73.837,64.93,10.59,63.262,98.173
+Stage · Extended,Development,20,7992,7833,352,1387,74.276,65.058,10.622,62.976,98.011
+Stage · Extended,Holdout,20,2846,2809,98,694,71.413,62.656,10.073,62.546,98.7
+Stage · Invalidated,Full,15,124644,124532,478,2356,57.296,45.083,6.142,44.187,99.91
+Stage · Invalidated,Development,15,92024,91954,360,2182,57.683,45.573,6.224,44.537,99.924
+Stage · Invalidated,Holdout,15,28883,28846,103,1912,54.891,42.439,5.742,41.612,99.872
+Stage · Invalidated,Full,20,123398,123234,473,2350,62.192,50.606,7.108,49.846,99.867
+Stage · Invalidated,Development,20,90770,90660,355,2170,62.38,50.859,7.164,49.951,99.879
+Stage · Invalidated,Holdout,20,27637,27589,98,1906,59.759,47.921,6.599,47.22,99.826
+Stage · Setup ready,Full,15,90409,90341,478,2213,51.459,38.805,5.203,41.273,99.925
+Stage · Setup ready,Development,15,64378,64335,360,2016,51.006,38.295,5.139,41.174,99.933
+Stage · Setup ready,Holdout,15,22695,22672,103,1787,50.304,37.822,5.05,39.549,99.899
+Stage · Setup ready,Full,20,89358,89280,473,2206,56.583,44.379,6.031,47.1,99.913
+Stage · Setup ready,Development,20,63178,63133,355,2009,55.716,43.497,5.873,46.791,99.929
+Stage · Setup ready,Holdout,20,21644,21613,98,1772,55.573,43.34,5.882,45.204,99.857
+Setup · Base-to-Boost,Full,15,17334,17326,472,1346,50.179,36.846,5.028,36.456,99.954
+Setup · Base-to-Boost,Development,15,11464,11460,354,1129,48.438,34.939,4.816,34.995,99.965
+Setup · Base-to-Boost,Holdout,15,4483,4479,103,715,50.368,38.044,5.057,39.294,99.911
+Setup · Base-to-Boost,Full,20,17315,17307,467,1345,55.752,43.011,5.86,43.376,99.954
+Setup · Base-to-Boost,Development,20,11259,11255,349,1118,53.745,40.684,5.543,42.12,99.964
+Setup · Base-to-Boost,Holdout,20,4464,4460,98,713,55.83,43.789,6.02,44.319,99.91
+Setup · Coil Release,Full,15,3041,3038,414,1338,56.517,44.799,6.065,45.806,99.901
+Setup · Coil Release,Development,15,2174,2173,304,1123,56.972,45.283,6.157,46.114,99.954
+Setup · Coil Release,Holdout,15,718,717,96,548,53.417,41.423,5.586,43.047,99.861
+Setup · Coil Release,Full,20,2988,2984,409,1333,61.83,50.871,7.204,51.561,99.866
+Setup · Coil Release,Development,20,2148,2147,299,1115,61.9,51.234,7.244,51.839,99.953
+Setup · Coil Release,Holdout,20,665,663,91,513,59.427,47.36,6.521,48.561,99.699
+Setup · EMA 21 pullback,Full,15,10444,10440,468,1694,53.918,42.184,5.619,43.245,99.962
+Setup · EMA 21 pullback,Development,15,7469,7465,350,1524,53.329,41.621,5.479,42.726,99.946
+Setup · EMA 21 pullback,Holdout,15,2538,2538,103,1130,53.349,41.726,5.623,43.399,100.0
+Setup · EMA 21 pullback,Full,20,10295,10290,463,1688,58.785,47.396,6.509,48.237,99.951
+Setup · EMA 21 pullback,Development,20,7370,7366,345,1519,57.82,46.402,6.314,47.247,99.946
+Setup · EMA 21 pullback,Holdout,20,2389,2388,98,1093,58.208,47.111,6.46,48.555,99.958
+Setup · EMA compression,Full,15,35245,35239,476,1371,40.35,27.606,3.88,31.842,99.983
+Setup · EMA compression,Development,15,25444,25440,358,1238,40.09,27.103,3.871,31.557,99.984
+Setup · EMA compression,Holdout,15,8714,8712,103,974,39.141,27.342,3.716,31.261,99.977
+Setup · EMA compression,Full,20,34812,34806,471,1363,45.621,32.819,4.448,38.029,99.983
+Setup · EMA compression,Development,20,25097,25092,353,1229,44.931,32.066,4.378,37.688,99.98
+Setup · EMA compression,Holdout,20,8281,8280,98,951,44.529,32.222,4.26,36.734,99.988
+Setup · Failed breakdown,Full,15,6717,6704,464,1700,59.353,47.956,6.606,44.712,99.806
+Setup · Failed breakdown,Development,15,5143,5135,347,1550,59.611,48.101,6.627,44.979,99.844
+Setup · Failed breakdown,Holdout,15,1467,1462,103,919,57.934,46.648,6.387,42.513,99.659
+Setup · Failed breakdown,Full,20,6632,6615,459,1693,64.354,53.167,7.586,50.062,99.744
+Setup · Failed breakdown,Development,20,5080,5071,342,1542,64.898,53.579,7.608,49.76,99.823
+Setup · Failed breakdown,Holdout,20,1382,1374,98,885,61.718,50.801,7.132,48.719,99.421
+Setup · Hidden Spring,Full,15,27605,27559,478,1747,58.079,45.491,6.239,45.9,99.833
+Setup · Hidden Spring,Development,15,19023,18991,360,1548,57.401,44.679,6.091,44.943,99.832
+Setup · Hidden Spring,Holdout,15,7305,7291,103,958,56.878,43.986,6.063,46.187,99.808
+Setup · Hidden Spring,Full,20,27280,27222,473,1735,62.997,51.091,7.201,51.424,99.787
+Setup · Hidden Spring,Development,20,18636,18597,355,1533,61.902,49.954,6.991,50.207,99.791
+Setup · Hidden Spring,Holdout,20,6980,6961,98,914,61.945,49.519,6.938,51.909,99.728
+Setup · North Reset,Full,15,2053,2053,387,998,56.162,44.033,5.864,43.421,100.0
+Setup · North Reset,Development,15,1479,1479,279,789,57.201,45.233,6.128,44.29,100.0
+Setup · North Reset,Holdout,15,496,496,93,330,50.605,38.306,5.078,38.493,100.0
+Setup · North Reset,Full,20,2045,2044,383,997,61.399,49.804,6.978,49.187,99.951
+Setup · North Reset,Development,20,1437,1436,274,764,61.49,50.279,7.061,49.038,99.93
+Setup · North Reset,Holdout,20,488,488,89,325,57.172,44.877,5.888,47.032,100.0
+Setup · RSI cooldown,Full,15,14925,14912,473,1659,58.798,45.634,6.303,43.459,99.913
+Setup · RSI cooldown,Development,15,10835,10823,356,1436,57.969,44.766,6.143,42.886,99.889
+Setup · RSI cooldown,Holdout,15,3791,3790,102,798,60.528,47.177,6.592,44.376,99.974
+Setup · RSI cooldown,Full,20,14828,14815,468,1656,63.652,51.299,7.234,48.628,99.912
+Setup · RSI cooldown,Development,20,10508,10496,351,1423,62.567,49.971,6.995,47.637,99.886
+Setup · RSI cooldown,Holdout,20,3694,3693,97,788,64.5,52.857,7.513,50.247,99.973
+Setup · Tappa Continuation,Full,15,4074,4059,425,1106,63.439,51.663,7.345,53.741,99.632
+Setup · Tappa Continuation,Development,15,2696,2684,314,808,63.115,51.192,7.215,53.728,99.555
+Setup · Tappa Continuation,Holdout,15,1211,1208,96,418,60.844,48.841,6.768,49.817,99.752
+Setup · Tappa Continuation,Full,20,4033,4017,420,1095,67.015,56.609,8.429,58.99,99.603
+Setup · Tappa Continuation,Development,20,2647,2634,309,799,66.287,55.809,8.206,58.788,99.509
+Setup · Tappa Continuation,Holdout,20,1170,1167,91,405,64.267,53.128,7.697,53.897,99.744
+Setup · Third-Touch Launch,Full,15,28948,28924,478,2013,55.186,43.03,5.789,43.623,99.917
+Setup · Third-Touch Launch,Development,15,20622,20611,360,1864,55.194,43.307,5.8,43.618,99.947
+Setup · Third-Touch Launch,Holdout,15,7113,7103,103,1580,52.513,39.617,5.32,41.216,99.859
+Setup · Third-Touch Launch,Full,20,28534,28505,473,2005,60.218,48.511,6.725,49.398,99.898
+Setup · Third-Touch Launch,Development,20,20238,20224,355,1854,59.662,48.259,6.66,49.137,99.931
+Setup · Third-Touch Launch,Holdout,20,6699,6687,98,1555,58.232,45.491,6.24,47.039,99.821
+Setup · Tight flag,Full,15,5484,5483,412,996,47.401,32.172,4.691,29.794,99.982
+Setup · Tight flag,Development,15,4033,4033,304,873,46.417,31.788,4.567,29.661,100.0
+Setup · Tight flag,Holdout,15,1293,1292,93,423,49.071,31.889,4.89,27.421,99.923
+Setup · Tight flag,Full,20,5365,5363,407,991,52.601,38.001,5.342,37.255,99.963
+Setup · Tight flag,Development,20,4013,4013,299,873,51.358,37.379,5.173,36.749,100.0
+Setup · Tight flag,Holdout,20,1174,1172,88,393,55.717,38.823,5.61,36.71,99.83
+Quality · ,Full,15,508607,508385,478,2349,57.021,45.003,6.116,44.443,99.956
+Quality · ,Development,15,374828,374690,360,2168,57.421,45.411,6.191,44.683,99.963
+Quality · ,Holdout,15,117858,117780,103,1980,54.448,42.538,5.68,42.274,99.934
+Quality · ,Full,20,502874,502561,473,2338,61.924,50.565,7.109,49.985,99.938
+Quality · ,Development,20,369439,369230,355,2161,62.179,50.85,7.166,50.082,99.943
+Quality · ,Holdout,20,112125,112031,98,1967,59.074,47.672,6.556,47.433,99.916
+Quality · Base-to-Boost,Full,15,11735,11735,456,1275,49.357,36.574,4.911,38.367,100.0
+Quality · Base-to-Boost,Development,15,7667,7667,338,1069,47.567,34.264,4.721,36.883,100.0
+Quality · Base-to-Boost,Holdout,15,3034,3034,103,650,48.879,38.299,4.814,41.324,100.0
+Quality · Base-to-Boost,Full,20,11722,11722,451,1275,54.829,42.399,5.759,44.385,100.0
+Quality · Base-to-Boost,Development,20,7554,7554,333,1060,52.754,39.648,5.415,43.061,100.0
+Quality · Base-to-Boost,Holdout,20,3021,3021,98,650,54.452,43.661,5.741,45.334,100.0
+Quality · Base-to-Boost + EMA 21 pullback,Full,15,283,283,159,215,47.703,32.862,4.691,32.492,100.0
+Quality · Base-to-Boost + EMA 21 pullback,Development,15,203,203,110,150,42.857,29.557,4.166,29.42,100.0
+Quality · Base-to-Boost + EMA 21 pullback,Holdout,15,61,61,40,58,57.377,42.623,6.368,38.667,100.0
+Quality · Base-to-Boost + EMA 21 pullback,Full,20,282,282,158,214,54.61,39.362,5.592,39.96,100.0
+Quality · Base-to-Boost + EMA 21 pullback,Development,20,201,201,108,148,51.244,36.816,5.202,37.349,100.0
+Quality · Base-to-Boost + EMA 21 pullback,Holdout,20,60,60,39,57,60.0,48.333,6.754,46.068,100.0
+Quality · Base-to-Boost + RSI cooldown,Full,15,630,630,260,308,50.159,35.714,5.042,36.088,100.0
+Quality · Base-to-Boost + RSI cooldown,Development,15,441,441,182,219,51.701,38.095,5.259,38.777,100.0
+Quality · Base-to-Boost + RSI cooldown,Holdout,15,176,176,67,103,45.455,28.409,4.547,25.753,100.0
+Quality · Base-to-Boost + RSI cooldown,Full,20,630,630,260,308,54.444,42.857,5.662,43.348,100.0
+Quality · Base-to-Boost + RSI cooldown,Development,20,429,429,177,212,55.944,45.455,5.874,46.988,100.0
+Quality · Base-to-Boost + RSI cooldown,Holdout,20,176,176,67,103,48.295,33.523,4.874,30.28,100.0
+Quality · Base-to-Boost + Tight flag,Full,15,827,827,279,363,53.567,39.178,5.605,38.026,100.0
+Quality · Base-to-Boost + Tight flag,Development,15,557,557,195,262,48.833,35.009,4.841,36.205,100.0
+Quality · Base-to-Boost + Tight flag,Holdout,15,206,206,69,111,62.136,46.117,6.776,36.248,100.0
+Quality · Base-to-Boost + Tight flag,Full,20,825,825,277,362,58.545,46.424,6.452,46.153,100.0
+Quality · Base-to-Boost + Tight flag,Development,20,548,548,190,256,53.467,41.241,5.494,43.573,100.0
+Quality · Base-to-Boost + Tight flag,Holdout,20,204,204,67,110,67.157,55.392,7.75,45.421,100.0
+Quality · Coil Release,Full,15,1387,1386,358,880,57.287,45.743,6.186,46.292,99.928
+Quality · Coil Release,Development,15,1004,1004,259,704,57.271,45.518,6.247,45.967,100.0
+Quality · Coil Release,Holdout,15,314,313,85,277,56.23,45.048,6.053,45.594,99.682
+Quality · Coil Release,Full,20,1364,1363,353,870,62.142,51.651,7.343,51.614,99.927
+Quality · Coil Release,Development,20,992,992,255,698,62.5,52.117,7.371,51.573,100.0
+Quality · Coil Release,Holdout,20,291,290,80,257,60.69,49.31,6.768,50.497,99.656
+Quality · Coil Release + EMA 21 pullback + Tight flag,Full,15,55,55,44,53,40.0,23.636,4.423,27.273,100.0
+Quality · Coil Release + EMA 21 pullback + Tight flag,Development,15,48,48,37,48,39.583,22.917,4.386,27.027,100.0
+Quality · Coil Release + EMA 21 pullback + Tight flag,Holdout,15,7,7,7,6,42.857,28.571,4.781,28.571,100.0
+Quality · Coil Release + EMA 21 pullback + Tight flag,Full,20,55,55,44,53,50.909,36.364,5.113,39.773,100.0
+Quality · Coil Release + EMA 21 pullback + Tight flag,Development,20,48,48,37,48,47.917,33.333,4.907,36.486,100.0
+Quality · Coil Release + EMA 21 pullback + Tight flag,Holdout,20,7,7,7,6,71.429,57.143,7.842,57.143,100.0
+Quality · Coil Release + Tight flag,Full,15,37,37,27,36,59.459,48.649,6.692,47.84,100.0
+Quality · Coil Release + Tight flag,Development,15,30,30,22,29,70.0,60.0,9.003,58.712,100.0
+Quality · Coil Release + Tight flag,Holdout,15,7,7,5,7,14.286,0.0,3.751,0.0,100.0
+Quality · Coil Release + Tight flag,Full,20,37,37,27,36,59.459,56.757,7.875,58.951,100.0
+Quality · Coil Release + Tight flag,Development,20,30,30,22,29,70.0,66.667,9.76,67.803,100.0
+Quality · Coil Release + Tight flag,Holdout,20,7,7,5,7,14.286,14.286,3.751,20.0,100.0
+Quality · EMA 21 pullback,Full,15,2727,2725,417,1230,57.284,45.872,6.161,43.059,99.927
+Quality · EMA 21 pullback,Development,15,2041,2039,306,1032,56.94,45.12,5.998,41.566,99.902
+Quality · EMA 21 pullback,Holdout,15,581,581,97,416,56.454,46.988,6.43,46.104,100.0
+Quality · EMA 21 pullback,Full,20,2703,2701,412,1221,61.496,51.166,7.208,49.153,99.926
+Quality · EMA 21 pullback,Development,20,2015,2013,301,1021,61.252,50.522,7.079,47.507,99.901
+Quality · EMA 21 pullback,Holdout,20,557,557,92,403,59.785,51.526,7.237,52.077,100.0
+Quality · EMA 21 pullback + Tight flag,Full,15,1195,1195,311,745,54.812,41.004,5.761,40.117,100.0
+Quality · EMA 21 pullback + Tight flag,Development,15,918,918,222,618,55.229,41.176,5.766,40.605,100.0
+Quality · EMA 21 pullback + Tight flag,Holdout,15,239,239,78,205,50.628,38.075,5.153,37.248,100.0
+Quality · EMA 21 pullback + Tight flag,Full,20,1170,1170,306,733,59.402,46.068,6.351,45.677,100.0
+Quality · EMA 21 pullback + Tight flag,Development,20,909,909,218,611,59.846,45.765,6.339,45.413,100.0
+Quality · EMA 21 pullback + Tight flag,Holdout,20,214,214,73,186,53.738,43.925,5.995,43.43,100.0
+Quality · Hidden Spring,Full,15,16770,16766,477,1642,58.01,45.401,6.173,45.856,99.976
+Quality · Hidden Spring,Development,15,11637,11636,359,1434,57.631,44.629,6.067,45.008,99.991
+Quality · Hidden Spring,Holdout,15,4349,4346,103,862,56.351,44.04,5.968,46.181,99.931
+Quality · Hidden Spring,Full,20,16577,16565,472,1634,63.012,50.86,7.171,51.131,99.928
+Quality · Hidden Spring,Development,20,11386,11381,354,1421,62.2,49.864,6.971,50.078,99.956
+Quality · Hidden Spring,Holdout,20,4156,4149,98,824,61.34,48.855,6.814,51.227,99.832
+Quality · Hidden Spring + Base-to-Boost,Full,15,1035,1034,321,415,54.352,40.135,5.544,43.042,99.903
+Quality · Hidden Spring + Base-to-Boost,Development,15,694,694,233,306,54.179,39.625,5.478,43.3,100.0
+Quality · Hidden Spring + Base-to-Boost,Holdout,15,271,270,73,138,49.63,37.037,4.831,40.456,99.631
+Quality · Hidden Spring + Base-to-Boost,Full,20,1035,1034,321,415,59.865,46.615,6.434,50.366,99.903
+Quality · Hidden Spring + Base-to-Boost,Development,20,676,676,228,297,59.763,45.562,6.219,50.402,100.0
+Quality · Hidden Spring + Base-to-Boost,Holdout,20,271,270,73,138,55.185,44.815,6.285,48.549,99.631
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback,Full,15,63,63,54,53,52.381,34.921,5.67,33.642,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback,Development,15,49,49,42,42,48.98,32.653,4.905,31.349,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback,Holdout,15,11,11,9,9,63.636,36.364,6.503,33.333,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback,Full,20,63,63,54,53,60.317,39.683,5.956,38.272,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback,Development,20,48,48,41,41,58.333,37.5,5.859,35.772,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback,Holdout,20,11,11,9,9,63.636,36.364,6.503,33.333,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback + Tight flag,Full,15,48,48,43,43,43.75,33.333,4.311,33.721,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback + Tight flag,Development,15,37,37,34,36,37.838,29.73,4.03,30.882,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback + Tight flag,Holdout,15,10,10,8,7,70.0,50.0,8.293,50.0,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback + Tight flag,Full,20,47,47,42,42,51.064,44.681,5.542,46.429,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback + Tight flag,Development,20,37,37,34,36,43.243,37.838,4.276,39.706,100.0
+Quality · Hidden Spring + Base-to-Boost + EMA 21 pullback + Tight flag,Holdout,20,9,9,7,6,88.889,77.778,11.784,85.714,100.0
+Quality · Hidden Spring + EMA 21 pullback,Full,15,685,685,283,459,59.124,45.985,6.126,42.632,100.0
+Quality · Hidden Spring + EMA 21 pullback,Development,15,458,458,195,322,57.205,44.978,5.894,40.179,100.0
+Quality · Hidden Spring + EMA 21 pullback,Holdout,15,190,190,74,147,58.421,42.105,5.844,41.195,100.0
+Quality · Hidden Spring + EMA 21 pullback,Full,20,681,681,280,457,64.023,52.129,7.342,48.15,100.0
+Quality · Hidden Spring + EMA 21 pullback,Development,20,444,444,191,312,62.838,51.126,7.314,45.842,100.0
+Quality · Hidden Spring + EMA 21 pullback,Holdout,20,186,186,71,145,61.29,47.312,6.257,46.251,100.0
+Quality · Hidden Spring + EMA 21 pullback + Tight flag,Full,15,277,277,173,234,52.347,39.711,5.488,40.587,100.0
+Quality · Hidden Spring + EMA 21 pullback + Tight flag,Development,15,195,195,121,170,53.333,44.103,5.882,45.219,100.0
+Quality · Hidden Spring + EMA 21 pullback + Tight flag,Holdout,15,80,80,50,72,51.25,30.0,5.238,31.0,100.0
+Quality · Hidden Spring + EMA 21 pullback + Tight flag,Full,20,271,270,170,228,57.778,45.926,6.443,47.054,99.631
+Quality · Hidden Spring + EMA 21 pullback + Tight flag,Development,20,193,193,119,168,57.513,48.705,6.632,49.574,100.0
+Quality · Hidden Spring + EMA 21 pullback + Tight flag,Holdout,20,74,73,47,65,57.534,38.356,6.041,40.426,98.649
+Quality · Hidden Spring + RSI cooldown,Full,15,1113,1113,331,511,57.592,44.834,6.38,41.422,100.0
+Quality · Hidden Spring + RSI cooldown,Development,15,782,782,235,369,55.115,41.944,5.879,38.496,100.0
+Quality · Hidden Spring + RSI cooldown,Holdout,15,316,316,87,164,63.608,51.899,7.328,49.588,100.0
+Quality · Hidden Spring + RSI cooldown,Full,20,1112,1112,330,510,61.331,50.45,7.057,47.087,100.0
+Quality · Hidden Spring + RSI cooldown,Development,20,766,766,230,361,58.877,47.65,6.637,44.817,100.0
+Quality · Hidden Spring + RSI cooldown,Holdout,20,315,315,86,163,66.667,56.825,8.223,53.314,100.0
+Quality · Hidden Spring + Tappa Continuation,Full,15,389,389,227,245,61.954,51.671,7.404,50.892,100.0
+Quality · Hidden Spring + Tappa Continuation,Development,15,257,257,160,159,62.646,52.14,7.689,49.39,100.0
+Quality · Hidden Spring + Tappa Continuation,Holdout,15,114,114,56,81,57.018,45.614,6.104,49.702,100.0
+Quality · Hidden Spring + Tappa Continuation,Full,20,387,387,225,243,66.667,57.881,8.628,57.151,100.0
+Quality · Hidden Spring + Tappa Continuation,Development,20,254,254,158,157,66.929,57.874,9.205,55.395,100.0
+Quality · Hidden Spring + Tappa Continuation,Holdout,20,112,112,54,79,60.714,50.893,7.254,52.593,100.0
+Quality · Hidden Spring + Third-Touch Launch,Full,15,1655,1654,394,859,56.59,45.103,6.144,45.105,99.94
+Quality · Hidden Spring + Third-Touch Launch,Development,15,1126,1125,290,647,55.111,43.644,5.982,43.375,99.911
+Quality · Hidden Spring + Third-Touch Launch,Holdout,15,437,437,89,317,55.606,43.249,5.892,45.915,100.0
+Quality · Hidden Spring + Third-Touch Launch,Full,20,1625,1624,389,845,61.022,50.369,7.043,50.353,99.938
+Quality · Hidden Spring + Third-Touch Launch,Development,20,1097,1096,285,635,58.759,48.449,6.744,48.575,99.909
+Quality · Hidden Spring + Third-Touch Launch,Holdout,20,407,407,84,291,60.442,48.403,6.832,50.044,100.0
+Quality · Hidden Spring + Third-Touch Launch + Base-to-Boost,Full,15,159,159,109,119,55.346,42.138,5.66,44.61,100.0
+Quality · Hidden Spring + Third-Touch Launch + Base-to-Boost,Development,15,107,107,74,81,57.944,44.86,6.273,46.34,100.0
+Quality · Hidden Spring + Third-Touch Launch + Base-to-Boost,Holdout,15,44,44,29,36,43.182,34.091,4.518,39.08,100.0
+Quality · Hidden Spring + Third-Touch Launch + Base-to-Boost,Full,20,159,159,109,119,60.377,49.686,6.681,53.211,100.0
+Quality · Hidden Spring + Third-Touch Launch + Base-to-Boost,Development,20,105,105,72,79,63.81,56.19,7.405,59.259,100.0
+Quality · Hidden Spring + Third-Touch Launch + Base-to-Boost,Holdout,20,44,44,29,36,47.727,34.091,4.883,39.08,100.0
+Quality · Hidden Spring + Third-Touch Launch + EMA 21 pullback,Full,15,142,142,109,130,57.042,40.141,5.908,39.679,100.0
+Quality · Hidden Spring + Third-Touch Launch + EMA 21 pullback,Development,15,97,97,73,89,56.701,39.175,5.559,36.644,100.0
+Quality · Hidden Spring + Third-Touch Launch + EMA 21 pullback,Holdout,15,40,40,31,40,55.0,37.5,6.029,40.323,100.0
+Quality · Hidden Spring + Third-Touch Launch + EMA 21 pullback,Full,20,139,139,106,127,61.871,45.324,6.387,44.89,100.0
+Quality · Hidden Spring + Third-Touch Launch + EMA 21 pullback,Development,20,97,97,73,89,62.887,46.392,6.324,43.95,100.0
+Quality · Hidden Spring + Third-Touch Launch + EMA 21 pullback,Holdout,20,37,37,28,37,56.757,37.838,6.368,41.071,100.0
+Quality · Hidden Spring + Third-Touch Launch + Tight flag,Full,15,324,324,177,255,63.889,53.395,7.327,51.292,100.0
+Quality · Hidden Spring + Third-Touch Launch + Tight flag,Development,15,205,205,113,171,61.951,52.195,7.164,49.648,100.0
+Quality · Hidden Spring + Third-Touch Launch + Tight flag,Holdout,15,95,95,53,79,60.0,50.526,7.2,51.604,100.0
+Quality · Hidden Spring + Third-Touch Launch + Tight flag,Full,20,318,318,174,252,69.182,58.176,7.871,55.391,100.0
+Quality · Hidden Spring + Third-Touch Launch + Tight flag,Development,20,202,202,111,169,65.842,54.95,7.656,51.874,100.0
+Quality · Hidden Spring + Third-Touch Launch + Tight flag,Holdout,20,89,89,50,74,69.663,60.674,7.782,60.933,100.0
+Quality · Hidden Spring + Tight flag,Full,15,2611,2611,394,897,60.398,46.764,6.532,45.534,100.0
+Quality · Hidden Spring + Tight flag,Development,15,1780,1780,287,684,59.213,46.124,6.409,43.506,100.0
+Quality · Hidden Spring + Tight flag,Holdout,15,718,718,92,347,59.331,43.175,6.283,45.845,100.0
+Quality · Hidden Spring + Tight flag,Full,20,2547,2546,389,883,65.829,52.867,7.519,51.311,99.961
+Quality · Hidden Spring + Tight flag,Development,20,1759,1758,282,674,63.823,50.796,7.151,48.051,99.943
+Quality · Hidden Spring + Tight flag,Holdout,20,654,654,87,325,67.125,53.364,7.758,56.572,100.0
+Quality · North Reset,Full,15,1293,1293,338,749,56.922,44.702,5.914,42.893,100.0
+Quality · North Reset,Development,15,913,913,240,563,58.817,46.221,6.199,43.426,100.0
+Quality · North Reset,Holdout,15,321,321,86,235,48.598,37.695,4.894,38.132,100.0
+Quality · North Reset,Full,20,1286,1286,334,747,62.597,50.467,7.085,48.699,100.0
+Quality · North Reset,Development,20,886,886,235,546,63.544,51.242,7.319,48.058,100.0
+Quality · North Reset,Holdout,20,314,314,82,230,56.051,44.268,5.835,46.061,100.0
+Quality · North Reset + Base-to-Boost,Full,15,116,116,74,94,56.034,43.103,5.579,41.187,100.0
+Quality · North Reset + Base-to-Boost,Development,15,83,83,52,67,56.627,42.169,5.394,37.587,100.0
+Quality · North Reset + Base-to-Boost,Holdout,15,29,29,18,27,48.276,37.931,3.97,38.519,100.0
+Quality · North Reset + Base-to-Boost,Full,20,116,116,74,94,58.621,44.828,6.109,43.214,100.0
+Quality · North Reset + Base-to-Boost,Development,20,81,81,50,65,59.259,45.679,6.517,42.09,100.0
+Quality · North Reset + Base-to-Boost,Holdout,20,29,29,18,27,51.724,37.931,5.018,38.519,100.0
+Quality · RSI cooldown,Full,15,16492,16492,474,1640,58.483,45.016,6.197,42.465,100.0
+Quality · RSI cooldown,Development,15,11973,11973,356,1421,57.914,44.383,6.086,41.763,100.0
+Quality · RSI cooldown,Holdout,15,4169,4169,103,799,59.343,45.814,6.32,43.668,100.0
+Quality · RSI cooldown,Full,20,16392,16390,469,1639,63.417,50.732,7.121,47.655,99.988
+Quality · RSI cooldown,Development,20,11496,11496,351,1401,62.657,49.696,6.947,46.76,100.0
+Quality · RSI cooldown,Holdout,20,4069,4067,98,793,62.823,50.799,7.134,48.734,99.951
+Quality · Tappa Continuation,Full,15,2156,2156,390,873,64.378,53.618,7.794,52.769,100.0
+Quality · Tappa Continuation,Development,15,1444,1444,280,622,63.435,52.978,7.507,52.399,100.0
+Quality · Tappa Continuation,Holdout,15,622,622,95,309,63.023,51.125,7.384,49.148,100.0
+Quality · Tappa Continuation,Full,20,2131,2130,385,860,67.746,57.606,8.553,56.631,99.953
+Quality · Tappa Continuation,Development,20,1415,1414,275,613,66.337,56.365,8.186,55.99,99.929
+Quality · Tappa Continuation,Holdout,20,597,597,90,294,66.499,54.941,8.2,51.894,100.0
+Quality · Tappa Continuation + Tight flag,Full,15,579,579,249,291,63.212,47.496,6.534,47.865,100.0
+Quality · Tappa Continuation + Tight flag,Development,15,370,370,173,195,62.703,45.946,6.396,46.785,100.0
+Quality · Tappa Continuation + Tight flag,Holdout,15,193,193,67,105,61.658,47.668,6.512,46.636,100.0
+Quality · Tappa Continuation + Tight flag,Full,20,570,570,244,287,66.14,54.386,7.939,55.019,100.0
+Quality · Tappa Continuation + Tight flag,Development,20,362,362,169,190,65.47,52.762,7.545,52.825,100.0
+Quality · Tappa Continuation + Tight flag,Holdout,20,184,184,62,101,64.13,53.804,7.385,55.33,100.0
+Quality · Third-Touch Launch,Full,15,21257,21252,478,1904,54.611,42.81,5.691,43.164,99.976
+Quality · Third-Touch Launch,Development,15,15328,15325,360,1751,54.806,43.263,5.742,43.173,99.98
+Quality · Third-Touch Launch,Holdout,15,5124,5122,103,1469,51.562,38.989,5.2,40.6,99.961
+Quality · Third-Touch Launch,Full,20,20936,20929,473,1892,59.582,47.948,6.597,48.511,99.967
+Quality · Third-Touch Launch,Development,20,15045,15041,355,1740,59.271,47.889,6.586,48.273,99.973
+Quality · Third-Touch Launch,Holdout,20,4803,4800,98,1432,57.188,44.542,6.014,46.044,99.938
+Quality · Third-Touch Launch + Base-to-Boost,Full,15,970,969,288,539,52.012,37.255,5.274,36.261,99.897
+Quality · Third-Touch Launch + Base-to-Boost,Development,15,615,615,197,373,50.407,37.724,5.03,36.789,100.0
+Quality · Third-Touch Launch + Base-to-Boost,Holdout,15,249,248,76,176,52.823,34.274,5.432,33.033,99.598
+Quality · Third-Touch Launch + Base-to-Boost,Full,20,970,969,288,539,57.792,43.55,5.983,42.859,99.897
+Quality · Third-Touch Launch + Base-to-Boost,Development,20,597,597,192,370,55.444,42.379,5.687,42.476,100.0
+Quality · Third-Touch Launch + Base-to-Boost,Holdout,20,249,248,76,176,56.855,40.323,5.843,39.147,99.598
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback,Full,15,37,37,34,32,54.054,40.541,5.424,42.647,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback,Development,15,24,24,22,22,50.0,37.5,4.909,38.636,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback,Holdout,15,11,11,10,10,63.636,54.545,7.345,60.0,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback,Full,20,37,37,34,32,59.459,45.946,6.119,47.059,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback,Development,20,23,23,21,22,56.522,43.478,5.115,42.857,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback,Holdout,20,11,11,10,10,63.636,54.545,7.345,60.0,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback + Tight flag,Full,15,47,47,39,46,55.319,34.043,5.591,35.47,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback + Tight flag,Development,15,30,30,26,30,50.0,33.333,4.673,35.897,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback + Tight flag,Holdout,15,14,14,11,13,57.143,28.571,5.782,31.818,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback + Tight flag,Full,20,47,47,39,46,61.702,38.298,5.814,37.607,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback + Tight flag,Development,20,30,30,26,30,56.667,36.667,5.504,37.821,100.0
+Quality · Third-Touch Launch + Base-to-Boost + EMA 21 pullback + Tight flag,Holdout,20,14,14,11,13,64.286,35.714,5.782,34.848,100.0
+Quality · Third-Touch Launch + Coil Release,Full,15,448,448,219,382,56.473,43.75,5.991,45.659,100.0
+Quality · Third-Touch Launch + Coil Release,Development,15,330,330,154,290,57.879,45.152,6.27,47.019,100.0
+Quality · Third-Touch Launch + Coil Release,Holdout,15,98,98,55,94,52.041,38.776,5.584,41.97,100.0
+Quality · Third-Touch Launch + Coil Release,Full,20,434,434,214,372,62.673,49.77,6.996,51.0,100.0
+Quality · Third-Touch Launch + Coil Release,Development,20,329,329,153,289,63.526,50.76,7.045,52.106,100.0
+Quality · Third-Touch Launch + Coil Release,Holdout,20,84,84,50,81,59.524,46.429,6.447,47.833,100.0
+Quality · Third-Touch Launch + EMA 21 pullback,Full,15,474,474,245,381,53.797,36.287,5.487,36.99,100.0
+Quality · Third-Touch Launch + EMA 21 pullback,Development,15,336,336,171,277,50.0,33.333,4.985,33.763,100.0
+Quality · Third-Touch Launch + EMA 21 pullback,Holdout,15,118,118,65,109,61.017,40.678,6.014,40.987,100.0
+Quality · Third-Touch Launch + EMA 21 pullback,Full,20,468,468,241,377,59.402,44.872,6.39,45.886,100.0
+Quality · Third-Touch Launch + EMA 21 pullback,Development,20,334,334,169,275,56.587,42.814,6.001,44.971,100.0
+Quality · Third-Touch Launch + EMA 21 pullback,Holdout,20,112,112,61,104,65.179,48.214,6.877,45.902,100.0
+Quality · Third-Touch Launch + EMA 21 pullback + Tight flag,Full,15,363,363,189,296,49.862,39.394,4.985,42.483,100.0
+Quality · Third-Touch Launch + EMA 21 pullback + Tight flag,Development,15,246,246,125,205,51.22,39.024,5.201,42.408,100.0
+Quality · Third-Touch Launch + EMA 21 pullback + Tight flag,Holdout,15,107,107,57,100,44.86,37.383,4.581,39.971,100.0
+Quality · Third-Touch Launch + EMA 21 pullback + Tight flag,Full,20,354,354,186,291,57.345,46.328,6.447,49.697,100.0
+Quality · Third-Touch Launch + EMA 21 pullback + Tight flag,Development,20,243,243,123,203,58.436,45.679,6.652,49.04,100.0
+Quality · Third-Touch Launch + EMA 21 pullback + Tight flag,Holdout,20,98,98,54,93,51.02,42.857,5.199,45.586,100.0
+Quality · Third-Touch Launch + Tight flag,Full,15,944,944,317,610,55.085,41.314,5.63,40.644,100.0
+Quality · Third-Touch Launch + Tight flag,Development,15,681,681,224,483,55.213,41.557,5.614,39.842,100.0
+Quality · Third-Touch Launch + Tight flag,Holdout,15,229,229,80,178,52.838,38.865,5.4,41.431,100.0
+Quality · Third-Touch Launch + Tight flag,Full,20,925,925,312,599,59.459,47.568,6.607,46.592,100.0
+Quality · Third-Touch Launch + Tight flag,Development,20,667,667,220,477,58.021,46.027,6.299,43.634,100.0
+Quality · Third-Touch Launch + Tight flag,Holdout,20,210,210,75,164,60.476,47.143,6.713,50.111,100.0
+Quality · Tight flag,Full,15,12029,12027,471,1556,58.103,44.866,6.113,43.454,99.983
+Quality · Tight flag,Development,15,9020,9018,354,1421,58.572,45.476,6.173,44.127,99.978
+Quality · Tight flag,Holdout,15,2495,2495,102,798,54.389,40.481,5.586,38.38,100.0
+Quality · Tight flag,Full,20,11844,11840,466,1551,63.59,51.166,7.207,49.922,99.966
+Quality · Tight flag,Development,20,8910,8908,349,1416,63.808,51.549,7.268,50.335,99.978
+Quality · Tight flag,Holdout,20,2310,2308,97,766,60.919,47.4,6.638,45.249,99.913

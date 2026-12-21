@@ -16,8 +16,8 @@ def delivery_signal(delivery, v, c):
     return jump, accumulation, delivery.shift(3).rolling(7,min_periods=1).count()
 
 
-def observe(b, listed):
-    s = evaluate(b, 14, listing_date=listed, levels=False)
+def observe(b, listed, study=None):
+    s = study if study is not None else evaluate(b, 14, listing_date=listed, levels=False)
     c, h, l, v = b.close, b.high, b.low, b.volume
     r, e, x = s.RSI, s["EMA 21"], s["Relative volume"]
     prior = h.shift().rolling(20).max()

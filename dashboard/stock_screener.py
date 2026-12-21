@@ -131,7 +131,7 @@ def render_stock_screener(db: Database, selected_date: str):
                                 scr_quick_scan="All matches")
     search_sym = toolbar.text_input("Find a stock", placeholder="Search symbol, company or sector…", key="scr_search", label_visibility="collapsed", width=220)
     controls = toolbar.popover("Filters")
-    quick = controls.segmented_control("Quick scan", ["All matches", "Volume expansion", "Trend leaders", "Fresh breakouts"],
+    quick = controls.segmented_control("Quick scan", ["All matches", "Volume expansion", "Trend leaders", "Fresh breakouts", "Ranked EMA 20"],
                                  default="All matches",key="scr_quick_scan")
 
     with controls:
@@ -169,6 +169,10 @@ def render_stock_screener(db: Database, selected_date: str):
         df_stocks.is_breakout_20d.eq(1), df_stocks.volume_ratio.gt(2),
         df_stocks.low.le(df_stocks.ema20) & df_stocks.close.gt(df_stocks.ema20)
     ], ["20D breakout", "Vol spike", "EMA 20 reclaim"], default="—")
+    if quick == "Ranked EMA 20":
+        df_stocks = df_stocks[(df_stocks.low<=df_stocks.ema20)&(df_stocks.close>df_stocks.ema20)&(df_stocks.volume>0)].sort_values(
+            ["stock_strength_score","symbol"],ascending=[False,True]).head(20)
+        st.caption("Top 20 EMA 20 reclaims by v3.2 within the universe, before additional filters.")
     if mode == "Breakout scan":
         df_stocks = df_stocks[df_stocks.is_breakout_20d.eq(1)]
     with rules_bar:
