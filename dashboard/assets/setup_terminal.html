@@ -25,6 +25,14 @@ footer{border-top:1px solid var(--line);font:11px "Segoe UI";margin-top:auto}
 dialog{width:min(540px,92%);max-height:85vh;overflow:auto}dialog::backdrop{background:#02091899}dialog p{padding:6px;border-bottom:1px solid var(--line)}
 @media(max-width:890px){main{grid-template-columns:100%}.pick{grid-template-columns:23px 1.5fr 1fr 1fr .6fr .65fr}.pick svg{display:none}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .18s,border-color .18s}#stats div,.pick svg{animation:appear .22s ease-out}@keyframes appear{from{opacity:.3;transform:translateY(2px)}}}
+#chips{flex-wrap:wrap;gap:5px;overflow:visible}
+#chips button{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:4px 7px;border-radius:7px}
+#chips svg{width:14px;height:14px;fill:none;stroke:var(--soft);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#chips span{font-size:10px;font-weight:600;padding:1px 5px;border-radius:10px;color:var(--soft);background:var(--bg)}
+#chips button:is(:hover,.on) svg{stroke:var(--up)}
+#chips button.on span{background:var(--up);color:var(--bg)}
+#chips button.on span:before{content:"✓ ";font-weight:bold}
+#chips button:focus-visible{outline:2px solid var(--up);outline-offset:1px}
 </style><body class="THEME"><article><b id="summary"></b><nav id="chips"></nav></article><div id="tape"><!--indices--></div>
 <main><section><header id="heading"></header><div id="filters">
 <select id="state" aria-label="Setup state"><option value="">Reclaim & Forming</option><option>Reclaim</option><option>Forming</option></select>
