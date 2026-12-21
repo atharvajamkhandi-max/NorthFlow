@@ -162,7 +162,7 @@ def index_strip(end):
     prices = pd.read_csv(path)
     labels = []
     for name, series in prices[prices.date <= end].sort_values("date").groupby("index_name"):
-        if name not in {"NIFTY 50","NIFTY 500","INDIA VIX","NIFTY BANK"}:
+        if name not in {"NIFTY 50","NIFTY 500","INDIA VIX","NIFTY BANK","NIFTY MIDCAP 150"}:
             continue
         recent = series.drop_duplicates("date").tail(2)
         if len(recent) < 2 or recent.close.iloc[0] <= 0:

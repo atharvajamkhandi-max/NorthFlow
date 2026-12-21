@@ -1,13 +1,25 @@
-def test_shadow_uses_only_matured_cohorts():
-    from analytics.screen_shadow import evaluate
-    import sqlite3
-    from contextlib import closing
-    with closing(sqlite3.connect("file:data/market_flow.db?mode=ro", uri=True)) as db:
-        rows = evaluate(db, "9999-12-31")
-        assert rows
-        assert all(r["gross"] is None for r in rows[-15:])
-        assert all(r["filled"] <= 20 for r in rows)
-        cutoff = rows[-16]["day"]
-        earlier = evaluate(db, cutoff)
-        assert earlier[-1]["symbols"] == rows[-16]["symbols"]
-        assert earlier[-1]["gross"] is None
+import pandas as pd
+from analytics.screen_shadow import outcomes, scorecard
+
+
+def test_future_high_sessions():
+    days = pd.date_range("2026-01-01",periods=21).strftime("%Y-%m-%d")
+    highs = pd.DataFrame({"A":[200]+[105]*15+[107]*5,"B":[100]*20+[None]},index=days)
+    ledger = pd.DataFrame({"date":[days[0],days[0],days[1]],"symbol":["A","B","A"],"close":100,"screen":"sample"})
+    rows = outcomes(ledger,highs)
+    assert rows.status20.tolist()==["Complete","Incomplete","Pending"]
+    assert round(rows.peak15.iloc[0])==5
+    assert scorecard(rows,20).loc["sample","hit7"]==100
+    assert scorecard(rows,15).loc["sample","hit7"]==33.33
+    assert scorecard(rows,15).loc["sample","hit5"]==66.67
+
+
+def test_mood_render():
+    from streamlit.testing.v1 import AppTest
+    app = AppTest.from_string("""
+from dashboard.components.market_mood import render
+from database.db import Database
+render(Database().get_existing_price_dates()[-1])
+""",default_timeout=60).run()
+    assert not app.exception
+    assert app.get("iframe")

@@ -17,8 +17,11 @@ jobs:
             /analytics/*.py
             /config/*.py
             /data/market_flow.db
+            /data/suggestions.parquet
+            /data/chart_history/
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - run: python -m pip install pandas pyarrow
       - run: python -m analytics.screen_shadow > comparison.csv
       - uses: actions/upload-artifact@v4
         with:

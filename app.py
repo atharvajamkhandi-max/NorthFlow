@@ -96,7 +96,14 @@ def main():
                       on_click=set_theme_mode, args=("dark" if light else "light",))
 
     # Route page
-    if page == "Stock desk":
+    if page == "Market mood":
+        from dashboard.components.market_mood import render
+        render(selected_date)
+    elif page == "Suggestion history":
+        from dashboard.components.split_screen import shadow_panel
+        st.subheader("Suggestion history")
+        shadow_panel(selected_date)
+    elif page == "Stock desk":
         from dashboard.components.signal_desk import render_signal_desk
         full_screen = st.session_state.get("desk_full_screen", False)
         focus_style = """

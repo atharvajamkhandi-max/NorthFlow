@@ -2,7 +2,7 @@
 import streamlit as st
 
 WORKSPACE = [
-    ("Stock desk", "Stock desk", "show_chart"),
+    ("Market mood", "Market mood", "pie_chart_outline"),
     ("🏭 Industries Explorer", "Sector directory", "account_tree"),
     ("⚡ Stock Screener", "Stock screener", "filter_alt"),
     ("🎯 Quality Picks & Trade Tracker", "Setups & entries", "track_changes"),
@@ -18,6 +18,8 @@ GROUPS = {
         ("🎯 Industry Intelligence", "Industry intelligence", "analytics"),
     ],
     "Model research": [
+        ("Suggestion history", "Suggestion history", "history"),
+        ("Stock desk", "Stock workspace", "show_chart"),
         ("📡 Early Sector Radar (Shadow)", "Early radar · shadow", "radar"),
         ("🔮 Live Forward Validation (Shadow)", "Forward validation · shadow", "science"),
         ("🧠 Historical Decision Memory", "Decision history", "history"),
