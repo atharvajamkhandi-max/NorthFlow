@@ -56,10 +56,9 @@ def render_stock_screener(db: Database, selected_date: str):
         observations.clear()
         index_strip.clear()
         st.rerun()
-    with action_bar.popover("Shadow", icon=":material/science:"):
-        if st.toggle("Compare top 20", key="screen_shadow"):
-            from dashboard.components.split_screen import shadow_panel
-            shadow_panel(selected_date)
+    from dashboard.components.navigation import set_page
+    action_bar.button("Performance", icon=":material/science:", on_click=set_page,
+                      args=("Suggestion history",), help="Compare top 20 shadow suggestions")
     telemetry = st.container()
     indices, fullscreen = st.columns([8,1])
     indices.html(f'<div class="nf-tape">{index_strip(selected_date)}</div>')

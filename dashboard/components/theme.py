@@ -481,7 +481,7 @@ def apply_terminal_theme():
         }}
     }}
     @media (min-width: 861px) {{
-        section[data-testid="stSidebar"][aria-expanded="true"] {{width:215px !important;min-width:215px !important;max-width:215px !important}}
+        section[data-testid="stSidebar"][aria-expanded="true"] {{width:244px !important;min-width:244px !important;max-width:244px !important}}
         .block-container {{max-width:1600px !important;padding-inline:1rem !important}}
     }}
     section[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
@@ -518,6 +518,8 @@ def apply_terminal_theme():
     [data-testid="stSidebar"] [class*="st-key-navitem_"] button{{width:100%;border:0!important;border-radius:9px!important;padding:5px 12px!important;min-height:34px!important;background:transparent!important}}
     [data-testid="stSidebar"] [class*="st-key-navitem_"] button[kind="primary"]{{background:var(--nf-inset)!important;color:var(--nf-accent)!important;box-shadow:inset 3px 0 var(--nf-accent)}}
     [data-testid="stSidebar"] [class*="st-key-navitem_"] button:hover{{background:var(--nf-inset)!important}}
+    .st-key-workspace_tabs button{{padding-inline:4px!important;min-width:0!important}}
+    .st-key-workspace_tabs button p{{font-size:12px!important;white-space:nowrap}}
     .sector-result{{display:grid;grid-template-columns:minmax(140px,2fr) minmax(100px,1fr) 65px 74px;align-items:center;gap:clamp(8px,2vw,22px);color:var(--nf-ink);padding:3px 0}}
     .sector-result small,.sector-result strong,.sector-result b{{display:block}}
     .sector-result small{{color:var(--nf-muted);font:500 .72rem system-ui;margin-bottom:4px}}

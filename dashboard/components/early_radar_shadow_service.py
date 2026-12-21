@@ -256,7 +256,7 @@ def industry_list(rows, day, panel):
         st.caption(details)
 
 
-def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculated_radar: pd.DataFrame = None):
+def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculated_radar: pd.DataFrame = None, *, section=None):
     """
     Renders the Early Sector Radar UI section in Streamlit with Progressive Disclosure:
     Level 1: Simple human-readable conclusion & Spotlight
@@ -264,10 +264,12 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
     Level 3: Detailed quantitative/technical information (expandable)
     """
     from dashboard.components.topbar import render_topbar
-    render_topbar(selected_date, "Early sector radar")
+    if section is None:
+        render_topbar(selected_date, "Early sector radar")
     st.caption("EARLY SECTOR RADAR · Shadow research · synchronisation, delivery and volatility signals")
     from dashboard.components.research_radar import ignition
-    ignition(selected_date)
+    if section != "Turnarounds":
+        ignition(selected_date)
     # 1. Fetch Radar scores (reusing precalculated instance or cached pipeline)
     if precalculated_radar is not None and not precalculated_radar.empty:
         ind_scored = precalculated_radar
@@ -297,7 +299,13 @@ def render_early_sector_radar_ui(selected_date: str = "2026-08-21", precalculate
         st.info("No industry radar signals available for this session.")
         return
 
-    panel = st.segmented_control("Radar view", ["Spotlight", "Opportunity list", "Turnarounds"], default="Spotlight", label_visibility="collapsed") or "Spotlight"
+    if section == "Turnarounds":
+        panel = "Turnarounds"
+    else:
+        panels = ["Spotlight", "Opportunity list"]
+        if section is None:
+            panels.append("Turnarounds")
+        panel = st.segmented_control("Radar view", panels, default="Spotlight", label_visibility="collapsed") or "Spotlight"
     if panel == "Spotlight":
         # --- LEVEL 1: SIMPLE HUMAN-READABLE CONCLUSION / SPOTLIGHT ---
         top1 = df_radar_top.iloc[0]

@@ -28,7 +28,6 @@ from dashboard.components.charts import (
     plot_industry_landscape_matrix,
     plot_return_distribution_bell_curve,
     plot_accumulation_flow_gauge,
-    plot_industry_rotation_trail
 )
 from config.model_v3_2_frozen import MODEL_V3_2_FINGERPRINT
 
@@ -73,7 +72,7 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
         render_flow_rankings(db, selected_date, df_agg, u_ctx)
         return
     if active == "Signals":
-        view = st.selectbox("Explore signals", ["Market pulse","Radar spotlight","Momentum wheel","Industry landscape","Score distribution"])
+        view = st.selectbox("Explore signals", ["Market pulse","Radar spotlight","Industry landscape","Score distribution"])
     else:
         view = None
     if view in ("Market pulse", "Radar spotlight"):
@@ -160,57 +159,6 @@ def render_phase13_intelligence_terminal(db=None, selected_date=None):
 </div>
 </div>""", unsafe_allow_html=True)
 
-    elif view == "Momentum wheel":
-        # 1. ROTATION MOMENTUM WHEEL WITH PROMINENT GUIDE
-        st.markdown(textwrap.dedent(f"""<div class="flow-card">
-<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-<div>
-<span style="font-weight: 800; font-size: 0.95rem; color: var(--nf-ink); letter-spacing: 0.04em;">🔄 {level_label.upper()} ROTATION MOMENTUM WHEEL (PAST → PRESENT → PROJECTED)</span>
-<span style="font-size: 0.70rem; color: var(--nf-muted); margin-left: 8px;">(Tracks clockwise sector rotation through 4 institutional phases)</span>
-</div>
-<div>{badge_html}</div>
-</div>
-"""), unsafe_allow_html=True)
-
-        if not df_agg.empty:
-            wheel_options = ["🌟 Balanced Quadrant Movers (Full Clockwise Cycle)"] + df_agg['entity_name'].tolist()
-            selected_wheel_item = st.selectbox("Focus / Highlight Industry on Momentum Wheel:", wheel_options, index=0, key="rot_wheel_select")
-            hl_name = None if selected_wheel_item.startswith("🌟") else selected_wheel_item
-
-            fig_rot = plot_industry_rotation_trail(df_agg, label_col="entity_name", highlight_name=hl_name)
-            render_chart(fig_rot, use_container_width=True, config={'displayModeBar': False})
-
-        # Plain English 4-Phase How-To-Read Guide
-        st.markdown(textwrap.dedent("""<div style="background: var(--nf-panel); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px 16px; margin-top: 6px;">
-<div style="font-size: 0.78rem; font-weight: 800; color: var(--nf-accent); margin-bottom: 6px;">
-💡 HOW TO READ THIS ROTATION WHEEL:
-</div>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 0.74rem; color: var(--nf-muted);">
-<div>
-<span style="color: #0EA5E9; font-weight: 700;">1. 🔵 IMPROVING (Top-Left):</span><br>
-Money is starting to enter. <b>Early accumulation phase</b> — price is still recovering while flow surges.
-</div>
-<div>
-<span style="color: #10B981; font-weight: 700;">2. 🟢 LEADING (Top-Right):</span><br>
-Money is already strong. <b>Established market leaders</b> — both price and money flow are outperforming.
-</div>
-<div>
-<span style="color: #F59E0B; font-weight: 700;">3. 🟡 WEAKENING (Bottom-Right):</span><br>
-Money flow is slowing. <b>Profit taking phase</b> — price is high but buying momentum is fading.
-</div>
-<div>
-<span style="color: #EF4444; font-weight: 700;">4. 🔴 LAGGING (Bottom-Left):</span><br>
-Money flow and strength are weak. <b>Underperforming basket</b> — under pressure vs Nifty 500.
-</div>
-</div>
-<div style="font-size: 0.70rem; color: var(--nf-muted); margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 5px;">
-<b>Trail Vector:</b> ⚪ Past (5 Days Ago) ➔ 🔷 Today (Current Live) ➔ ⭐ Projected (Next 20-Day Model Forecast Path)
-</div>
-</div>
-</div>"""), unsafe_allow_html=True)
-
-        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
-
     elif view == "Industry landscape":
         # 2. LANDSCAPE MATRIX & TOP OPPORTUNITIES
         col_land, col_opp = st.columns([1.15, 1.0])
@@ -271,12 +219,8 @@ Money flow and strength are weak. <b>Underperforming basket</b> — under pressu
         st.markdown(f"### 📊 7-Dimension Quantitative Forensic Profile ({level_plural})")
         group = st.selectbox("Group",sorted(df_agg.entity_name))
         profile = df_agg[df_agg.entity_name.eq(group)].iloc[0]
-        fields={"current_strength":"Strength", "confidence_score":"Confidence","risk_score":"Risk"}
-        for col,(key,label) in zip(st.columns(3), fields.items()):
-            col.metric(label,f"{profile[key]:.0f} / 100",border=True)
-        st.dataframe(profile.to_frame("Value").astype(str),height=320)
-
-
+        from dashboard.components.group_profile import render_group_profile
+        render_group_profile(profile)
 
     elif active == "Compare groups":
         st.markdown(f"### ⚖️ Cross-Sectional Comparison Radar ({level_plural})")

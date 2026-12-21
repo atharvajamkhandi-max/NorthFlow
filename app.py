@@ -101,7 +101,8 @@ def main():
         render(selected_date)
     elif page == "Suggestion history":
         from dashboard.components.split_screen import shadow_panel
-        st.subheader("Suggestion history")
+        st.subheader("Strategy performance")
+        st.caption("Suggestion history and shadow comparison")
         shadow_panel(selected_date)
     elif page == "Stock desk":
         from dashboard.components.signal_desk import render_signal_desk
@@ -146,15 +147,15 @@ def main():
         render_quality_picks_dashboard(db, selected_date)
     elif page == "🎯 Industry Intelligence":
         render_phase13_intelligence_terminal(db, selected_date)
-    elif page == "🔮 Live Forward Validation (Shadow)":
-        from dashboard.live_forward_validation_ui import render_live_forward_validation_ui
-        render_live_forward_validation_ui(selected_date)
-    elif page == "📡 Early Sector Radar (Shadow)":
-        from dashboard.components.early_radar_shadow_service import render_early_sector_radar_ui
-        render_early_sector_radar_ui(selected_date)
-    elif page == "🧠 Historical Decision Memory":
-        from dashboard.decision_memory import render_decision_memory_ui
-        render_decision_memory_ui(db, selected_date)
+    elif page == "Model performance":
+        view = st.segmented_control("Model performance", ["Forward validation", "Decision history"],
+                                    default="Forward validation", key="model_panel")
+        if view == "Decision history":
+            from dashboard.decision_memory import render_decision_memory_ui
+            render_decision_memory_ui(db, selected_date)
+        else:
+            from dashboard.live_forward_validation_ui import render_live_forward_validation_ui
+            render_live_forward_validation_ui(selected_date)
     elif page == "🚀 Emerging Rotations":
         render_emerging(db, selected_date)
     elif page == "🔄 Rotation Map":
@@ -163,10 +164,13 @@ def main():
         render_industries_explorer(db, selected_date)
     elif page == "⚡ Stock Screener":
         render_stock_screener(db, selected_date)
-    elif page == "🛡️ Data Health":
-        render_data_quality(db)
-    elif page == "⚙️ Settings & Methodology":
-        render_settings_view(db)
+    elif page == "Settings & system":
+        view = st.segmented_control("Settings & system", ["Data health", "Methodology"],
+                                    default="Data health", key="system_panel")
+        if view == "Methodology":
+            render_settings_view(db)
+        else:
+            render_data_quality(db)
 
     # NorthFlow Trust Footer
     render_northflow_trust_footer()

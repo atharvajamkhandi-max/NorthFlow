@@ -23,16 +23,17 @@ def render_emerging(db: Database, selected_date: str):
     level_col = meta["col"]
     badge_html = render_hierarchy_badge_inline()
 
-    render_topbar(selected_date, page_title=f"Emerging & Accelerating {level_plural}")
+    render_topbar(selected_date, page_title="Rotation radar")
 
     from dashboard.components.universe_service import get_current_universe_context, render_universe_status_chip
     u_ctx = get_current_universe_context(selected_date)
     render_universe_status_chip(u_ctx)
 
-    section = st.segmented_control("Emerging rotations view", ["Momentum", "Early radar"], default="Momentum")
-    if section == "Early radar":
-        st.caption("Research signals across the radar model’s industry universe.")
-        render_early_sector_radar_ui(selected_date)
+    section = st.segmented_control("Rotation radar view",
+        ["Momentum", "Early accumulation", "Turnarounds"], default="Momentum", key="rotation_panel")
+    if section in ("Early accumulation", "Turnarounds"):
+        st.caption("Research signals across the radar model's industry universe.")
+        render_early_sector_radar_ui(selected_date, section=section)
         return
     eligible_syms_tuple = u_ctx["eligible_symbols_tuple"] if u_ctx["is_filtered"] else None
     df_data, market_meta = get_aggregated_hierarchy_intelligence(selected_date, hierarchy_level_key=None, eligible_symbols=eligible_syms_tuple)

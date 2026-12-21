@@ -365,6 +365,21 @@ def render_sector_deep_dive_page(sector_name: str, sector_summary: pd.DataFrame,
             st.session_state["explorer_active_sector"] = new_sec
             st.rerun()
 
+    detail = st.segmented_control("Sector view", ["Intelligence profile", "Sector details & stocks"],
+                                  default="Intelligence profile", key=f"sector_view_{sector_name}")
+    if detail != "Sector details & stocks":
+        from dashboard.components.group_profile import render_group_profile
+        from dashboard.components.hierarchy_service import get_aggregated_hierarchy_intelligence
+        groups, _ = get_aggregated_hierarchy_intelligence(
+            selected_date, hierarchy_level_key="macro_sector",
+            eligible_symbols=tuple(sorted(df_raw.symbol.unique())))
+        matches = groups[groups.entity_name.eq(sector_name)] if not groups.empty else groups
+        if not matches.empty:
+            st.subheader(sector_name)
+            render_group_profile(matches.iloc[0])
+            return
+        st.info("No matching model profile for this sector. Showing the directory details below.")
+
     # --- SECTOR HERO BANNER ---
     ret1_color = t["positive"] if ret1 > 0 else (t["negative"] if ret1 < 0 else t["text_muted"])
     ret5_color = t["positive"] if ret5 > 0 else (t["negative"] if ret5 < 0 else t["text_muted"])
