@@ -21,7 +21,7 @@ CAP_BANDS = {
 
 CLASSIFICATIONS = {"macro_sector": "Macro sector", "industry": "Major industry", "basic_industry": "Subindustry"}
 
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(max_entries=4, ttl=300, show_spinner=False)
 def classification_paths():
     with Database().get_connection() as conn:
         return pd.read_sql("SELECT DISTINCT macro_sector, industry, basic_industry FROM stocks WHERE active=1", conn)
@@ -171,7 +171,7 @@ UNIVERSE_PRESETS = {
     }
 }
 
-@st.cache_data(ttl=300)
+@st.cache_data(max_entries=4, ttl=300)
 def resolve_user_universe(
     selected_date: str,
     include_sme: bool,

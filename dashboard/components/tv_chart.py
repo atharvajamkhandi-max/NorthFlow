@@ -46,7 +46,7 @@ def _load_lwc_script_tag() -> str:
     return f'<script src="{_CDN_FALLBACK_URL}"></script>'
 
 
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(max_entries=6, ttl=300, show_spinner=False)
 def _fetch_yahoo_ohlcv(symbol: str, yf_range: str = "1y") -> pd.DataFrame:
     """
     Fetches daily OHLCV history for an NSE/BSE symbol via Yahoo Finance chart API.
@@ -111,7 +111,7 @@ def _wilder_rsi(close: pd.Series, period: int = 14) -> pd.Series:
     return (100 * gain / total).where(total != 0, 50).reindex(close.index)
 
 
-@st.cache_data(ttl=60, show_spinner=False)
+@st.cache_data(max_entries=6, ttl=60, show_spinner=False)
 def load_stock_chart_data(
     symbol: str,
     end_date: str,
@@ -212,7 +212,7 @@ def load_stock_chart_data(
     return df_combined
 
 
-@st.cache_data(ttl=120, show_spinner=False)
+@st.cache_data(max_entries=6, ttl=120, show_spinner=False)
 def load_benchmark_series(start_date: str, end_date: str) -> pd.DataFrame:
     """Loads NIFTY SMALLCAP 250 daily close series from SQLite for relative comparison."""
     db = Database()

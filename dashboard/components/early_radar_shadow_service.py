@@ -112,7 +112,7 @@ def persist_daily_shadow_log(date_str: str, shadow_df: pd.DataFrame) -> Path:
     shadow_df[avail_cols].to_csv(out_file, index=False)
     return out_file
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(max_entries=1, show_spinner=False)
 def load_point_in_time_industry_history(selected_date: str) -> pd.DataFrame:
     """
     Loads point-in-time industry history through selected_date for accurate radar evaluation.
@@ -176,7 +176,7 @@ def load_point_in_time_industry_history(selected_date: str) -> pd.DataFrame:
     ind_df = ind_daily[ind_daily['constituents'] >= 5].copy()
     return ind_df
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(max_entries=1, show_spinner=False)
 def get_cached_early_radar_scores(selected_date: str) -> pd.DataFrame:
     """
     Canonical point-in-time calculation for Early Sector Radar.

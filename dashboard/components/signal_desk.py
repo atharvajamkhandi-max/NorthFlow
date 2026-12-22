@@ -19,14 +19,14 @@ FIELDS = ["date", "symbol", "open", "high", "low", "close", "volume"]
 DESK_SIZE = 12
 
 
-@st.cache_data(ttl=300, max_entries=32, show_spinner=False)
+@st.cache_data(ttl=300, max_entries=4, show_spinner=False)
 def chart_bars(symbols, end):
     if not symbols:
         return {}
     frames = []
     for path in sorted((DATA_DIR / "chart_history").glob("*.parquet")):
         if path.stem <= end[:4]:
-            frames.append(pd.read_parquet(path, columns=FIELDS,
+            frames.append(pd.read_parquet(path, columns=FIELDS, use_threads=False,
                 filters=[("symbol", "in", list(symbols)), ("date", "<=", pd.Timestamp(end))]))
     marks = ",".join("?" for _ in symbols)
     with closing(Database().get_connection()) as conn:
@@ -154,7 +154,7 @@ def render_signal_desk(end):
     draw_desk(ranked, lists, end, "Stock desk", inline_heading=False)
 
 
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(max_entries=4, ttl=300, show_spinner=False)
 def index_strip(end):
     path = DATA_DIR / "overview_indices.csv"
     if not path.exists():

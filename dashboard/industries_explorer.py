@@ -16,7 +16,7 @@ from dashboard.components.global_state import get_hierarchy_metadata, render_hie
 from dashboard.components.theme import get_theme_tokens, get_theme_mode
 from dashboard.components.analytical_card import render_analytical_card, render_analytical_card_grid
 
-@st.cache_data(ttl=120)
+@st.cache_data(max_entries=3, ttl=120)
 def load_sector_overview_data(selected_date: str, eligible_symbols: tuple = None):
     """
     Loads sector level aggregated performance metrics for the selected trading date,

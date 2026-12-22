@@ -24,7 +24,7 @@ from config.model_v3_2_frozen import (
     FROZEN_REGIME_MULTIPLIERS
 )
 
-@st.cache_data(ttl=180)
+@st.cache_data(max_entries=4, ttl=180)
 def get_aggregated_hierarchy_intelligence(selected_date: str, hierarchy_level_key: str = None, eligible_symbols: tuple = None) -> Tuple[pd.DataFrame, Dict[str, Any]]:
     """
     Computes complete point-in-time intelligence aggregated at the requested hierarchy level.
