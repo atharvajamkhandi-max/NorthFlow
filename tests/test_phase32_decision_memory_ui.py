@@ -96,7 +96,11 @@ def test_10_no_forward_return_columns_stored_in_view():
 
 def test_11_app_py_navigation_mounted():
     app_text = Path("app.py").read_text(encoding="utf-8")
-    assert "🧠 Historical Decision Memory" in app_text
+    from dashboard.components.navigation import GROUPS, LEGACY
+    route,key,view=LEGACY["🧠 Historical Decision Memory"]
+    assert route in [r for r,_,_ in GROUPS["Research"]]
+    assert route in app_text and key in app_text and view=="Decision history"
+    assert 'if view == "Decision history":' in app_text
     assert "render_decision_memory_ui(db, selected_date)" in app_text
 
 def test_12_historical_data_gap_detection():

@@ -38,25 +38,29 @@ def test_phase27_early_radar_progressive_disclosure():
     """Verify early_radar_shadow_service has Level 1 spotlight, Level 2 table, and Level 3 details."""
     service_file = BASE_DIR / "dashboard" / "components" / "early_radar_shadow_service.py"
     content = service_file.read_text(encoding="utf-8")
-    assert "PRECURSOR ACCUMULATION SPOTLIGHT" in content
-    assert "Possible move window:" in content
-    assert "📊 Quantitative Details: Mathematical Probabilities & Feature Breakdowns" in content
-    assert "🟢 Early Turnarounds (Quiet Bottom Accumulation)" in content
+    for label in ["Spotlight","Estimated window","Signal details and horizon estimates",
+                  "P(1D)","P(3D)","P(5D)","Early turnarounds"]:
+        assert label in content
 
 def test_phase27_drilldown_shows_all_constituents():
-    """Phase 71.2: drilldown shows ALL eligible constituent stocks (head(5) cap was removed).
-    Verifies drilldown renders full results without artificial truncation."""
-    p13_file = BASE_DIR / "dashboard" / "phase13_intelligence_terminal.py"
-    content = p13_file.read_text(encoding="utf-8")
-    # Phase 71.2 removed head(5) — all eligible stocks are now shown
-    assert "df_stk_view.head(5)" not in content, (
-        "Phase 71.2 removed the top-5 truncation; drilldown must show all constituents"
-    )
-    # The industry drilldown section must still exist
-    assert "display_slice" in content or "df_stk_view" in content, (
-        "Drilldown dataframe rendering must still be present"
-    )
-    assert "Focus / Highlight Industry on Momentum Wheel:" in content
+    """Compare actual drilldown output to an independent query for a group larger than five."""
+    import sqlite3
+    from contextlib import closing
+    from dashboard.components.early_radar_shadow_service import industry_stocks
+    with closing(sqlite3.connect((BASE_DIR/"data/market_flow.db").as_uri()+"?mode=ro",uri=True)) as db:
+        day=db.execute("select max(date) from daily_prices").fetchone()[0]
+        pairs=db.execute("select s.industry, s.symbol from stocks s join daily_prices p using(symbol) where s.active=1 and p.date=? and s.industry is not null",(day,)).fetchall()
+    from collections import Counter
+    group=Counter(k for k,_ in pairs).most_common(1)[0][0]
+    expected={sym for k,sym in pairs if k==group}
+    assert len(expected)>6
+    universe={sym for _,sym in pairs}
+    assert set(industry_stocks(day,group,universe).symbol)==expected
+    omitted=sorted(expected)[0]
+    assert set(industry_stocks(day,group,universe-{omitted}).symbol)==expected-{omitted}
+    rotation=(BASE_DIR/"dashboard/rotation.py").read_text(encoding="utf8")
+    assert "Focus / Highlight Industry on Momentum Wheel:" in rotation
+    assert "highlight_name=hl_name" in rotation
 
 def test_phase27_theme_viewport_clipping_fix():
     """Verify theme.py has sufficient padding-top to avoid header viewport clipping."""

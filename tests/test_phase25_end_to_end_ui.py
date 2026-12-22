@@ -21,22 +21,27 @@ def test_streamlit_server_is_live_and_responding():
         assert "Streamlit" in html or "FLOW" in html or len(html) > 500
 
 def test_app_py_contains_top_level_radar_navigation():
-    """Verify app.py has Early Sector Radar in sidebar radio options."""
-    app_file = BASE_DIR / "app.py"
-    content = app_file.read_text(encoding="utf-8")
-    assert "📡 Early Sector Radar (Shadow)" in content
-    assert "render_early_sector_radar_ui" in content
+    """The legacy radar route must open Early accumulation in Rotation radar."""
+    from dashboard.components.navigation import GROUPS, LEGACY
+    route, key, section = LEGACY["📡 Early Sector Radar (Shadow)"]
+    assert (route, "Rotation radar", "radar") in GROUPS["Market"]
+    app = (BASE_DIR/"app.py").read_text(encoding="utf8")
+    emerging = (BASE_DIR/"dashboard/emerging.py").read_text(encoding="utf8")
+    assert route in app and "render_emerging(db, selected_date)" in app
+    assert key in emerging and section in emerging
+    assert "render_early_sector_radar_ui(selected_date, section=section)" in emerging
 
 def test_phase13_terminal_contains_simplified_core_tabs():
-    """Verify phase13_intelligence_terminal.py has the streamlined 4 core tabs."""
-    p13_file = BASE_DIR / "dashboard" / "phase13_intelligence_terminal.py"
-    content = p13_file.read_text(encoding="utf-8")
-    assert "🏛️ Dashboard (Command Center)" in content
-    assert "📊 7-Dimension Forensic Profile" in content
-    assert "⚖️ Sector Comparison Radar" in content
-    assert "📚 Methodology & Model Validation" in content
-    # Verify removed redundant duplicate tabs
-    assert "🏢 Multi-Segment Conglomerates" not in content
+    """Ensure all original views and the merged rankings remain reachable."""
+    import ast
+    content=(BASE_DIR/"dashboard/phase13_intelligence_terminal.py").read_text(encoding="utf8")
+    pages=next(ast.literal_eval(node.value) for node in ast.walk(ast.parse(content))
+               if isinstance(node,ast.Assign) and any(getattr(t,"id","")=="pages" for t in node.targets))
+    assert pages == ["Signals","Flow rankings","Group profile","Compare groups","Methodology"]
+    assert "render_group_profile(profile)" in content
+    assert "render_flow_rankings(db, selected_date, df_agg, u_ctx)" in content
+    assert "Cross-Sectional Comparison Radar" in content
+    assert "Multi-Segment Conglomerates" not in content
 
 def test_emerging_page_contains_radar_block():
     """Verify emerging.py has the Early Sector Radar precursor block."""
