@@ -1,3 +1,5 @@
+import { Intra } from "./Intra";
+import { sessions, replay, asset, market, revision } from "./snapshot";
 import { Rules, empty, matches } from "./Rules";
 import { Research } from "./Research";
 import { createRoot } from "react-dom/client";
@@ -56,8 +58,22 @@ function Move({ v }: { v: number | null }) {
     </span>
   );
 }
-const tabs = ["Stock desk", "Screener", "Sectors", "Watchlist", "Research"],
-  icons = [ChartCandlestick, ListFilter, Layers, Star, Activity];
+const tabs = [
+    "Stock desk",
+    "Screener",
+    "Sectors",
+    "Watchlist",
+    "Research",
+    "Intra",
+  ],
+  icons = [
+    ChartCandlestick,
+    ListFilter,
+    Layers,
+    Star,
+    Activity,
+    ChartCandlestick,
+  ];
 const key = "northflow.watchlists.v1";
 type List = {
   name: string;
@@ -227,7 +243,27 @@ function App({ market: m }: { market: Market }) {
       <main>
         <div className="title">
           <h1>{tabs[page]}</h1>
-          <span>NSE close · {m.day}</span>
+          <span>
+            {replay ? "Replay" : revision ? "Daily feed" : "Backup snapshot"} -
+            NSE close · {m.day}
+          </span>
+          <select
+            aria-label="Market session"
+            value={replay || ""}
+            onChange={(e) =>
+              location.assign(
+                e.target.value ? "/?session=" + e.target.value : "/",
+              )
+            }
+          >
+            <option value="">Latest session</option>
+            {Object.keys(sessions)
+              .sort()
+              .reverse()
+              .map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+          </select>
           <div className="breadth">
             <Activity size={16} />
             <span className="green">↑ {rising}</span>
@@ -255,7 +291,9 @@ function App({ market: m }: { market: Market }) {
         {industry && page < 2 && (
           <button onClick={() => setIndustry("")}>{industry} ×</button>
         )}{" "}
-        {page === 4 ? (
+        {page === 5 ? (
+          <Intra />
+        ) : page === 4 ? (
           <Research
             day={m.day}
             stock={(name) => {
@@ -271,10 +309,12 @@ function App({ market: m }: { market: Market }) {
               window.scrollTo(0, 0);
             }}
           />
+        ) : page === 3 && manage && replay ? (
+          <a href="/">Return to latest session for closing alerts</a>
         ) : page === 3 && manage ? (
           <iframe
             title="Lists and alerts"
-            src="/data/lists.html"
+            src={asset("lists.html")}
             style={{ width: "100%", height: 760, border: 0 }}
           />
         ) : page === 2 ? (
@@ -382,6 +422,30 @@ function App({ market: m }: { market: Market }) {
                 <option value="volume_ratio">Volume ratio</option>
               </select>
               <small>{rows.length} matches</small>
+              <button
+                disabled={!rows.length}
+                onClick={() => {
+                  const fields = Object.keys(rows[0]) as (keyof Stock)[];
+                  const cell = (v: unknown) => {
+                    let x = String(v ?? "");
+                    if (typeof v === "string" && /^[=+@-]/.test(x)) x = "'" + x;
+                    return '"' + x.replaceAll('"', '""') + '"';
+                  };
+                  const csv = [
+                    fields.join(","),
+                    ...rows.map((r) => fields.map((k) => cell(r[k])).join(",")),
+                  ].join("\r\n");
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(
+                    new Blob([csv], { type: "text/csv" }),
+                  );
+                  a.download = "northflow-" + m.day + ".csv";
+                  a.click();
+                  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                }}
+              >
+                Export CSV
+              </button>
             </div>
             {cap > 0 && (
               <small>
@@ -533,13 +597,13 @@ function App({ market: m }: { market: Market }) {
   );
 }
 const root = createRoot(document.getElementById("root")!);
-fetch("/data/market.json")
-  .then((r) => r.json())
+market()
   .then((m) => root.render(<App market={m} />))
   .catch(() =>
     root.render(
       <p>
-        Snapshot unavailable. <a href={classic}>Open Classic</a>
+        Snapshot unavailable. <a href="/">Latest session</a>{" "}
+        <a href={classic}>Open Classic</a>
       </p>,
     ),
   );

@@ -1,12 +1,50 @@
+const repo =
+  "https://raw.githubusercontent.com/atharvajamkhandi-max/NorthFlow/";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/status" && request.method === "GET") {
-      const status = await env.ASSETS.fetch(new URL("/data/status.json", url));
-      if (!status.ok)
-        return new Response("Snapshot unavailable", { status: 503 });
+    if (request.method !== "GET") return new Response(null, { status: 405 });
+    const m = url.pathname.match(/^\/intra\/([A-Z0-9%&_-]{1,40})\/(15|60)$/);
+    if (m) {
+      const result = await fetch(
+        "https://query1.finance.yahoo.com/v8/finance/chart/" +
+          m[1] +
+          ".NS?range=1mo&interval=" +
+          m[2] +
+          "m",
+        { cf: { cacheTtl: 300, cacheEverything: true } },
+      );
+      return new Response(result.body, {
+        status: result.status,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    if (/^\/lists\/[a-f0-9]{40}$/.test(url.pathname)) {
+      const res = await fetch(repo + url.pathname.slice(7) + "/lists.html");
+      if (!res.ok)
+        return new Response("Watchlist unavailable. Please reload.", {
+          status: 503,
+        });
+      return new Response(res.body, {
+        headers: {
+          "content-type": "text/html;charset=utf-8",
+          "Content-Security-Policy":
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; frame-ancestors 'self'",
+        },
+      });
+    }
+    if (url.pathname === "/api/status") {
+      let data;
+      try {
+        const r = await fetch(repo + "nf2-data/status.json");
+        if (r.ok) data = await r.json();
+      } catch {}
+      const source = data ? "Daily feed" : "Bundled backup";
+      data ??= await (
+        await env.ASSETS.fetch(new URL("/data/status.json", url))
+      ).json();
       return Response.json(
-        { ...(await status.json()), region: request.cf?.colo || "local" },
+        { ...data, source, region: request.cf?.colo || "local" },
         { headers: { "Cache-Control": "no-store" } },
       );
     }

@@ -60,7 +60,14 @@ jobs:
           git add -A
           git commit -m "Validated market snapshot [skip ci]"
           git rev-parse HEAD > latest
-          git add latest
+          python - <<'PY'
+          import pathlib, json
+          file=pathlib.Path("sessions.json")
+          sessions=json.loads(file.read_text()) if file.exists() else {}
+          sessions[json.loads(pathlib.Path("status.json").read_text())["day"]]=pathlib.Path("latest").read_text().strip()
+          file.write_text(json.dumps(sessions,sort_keys=True))
+          PY
+          git add latest sessions.json
           git commit -m "Advance snapshot pointer [skip ci]"
           cd ..
           git fetch --update-shallow ./export nf2-data

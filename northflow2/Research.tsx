@@ -1,3 +1,4 @@
+import { asset } from "./snapshot";
 import { useEffect, useState } from "react";
 type Row = Record<string, any>;
 type Data = {
@@ -85,7 +86,7 @@ export function Research({
     [min, count] = useState(5),
     [action, choose] = useState("");
   useEffect(() => {
-    fetch("/data/research.json")
+    fetch(asset("research.json"))
       .then((r) => r.json())
       .then((d) => (d.day === day ? load(d) : fail(true)))
       .catch(() => fail(true));
