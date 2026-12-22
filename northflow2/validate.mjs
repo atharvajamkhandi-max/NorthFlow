@@ -36,3 +36,4 @@ for (const row of rows) {
   }
 }
 console.log({ day, stocks, charts, files: files.length });
+assert.equal(read("research").day, day);

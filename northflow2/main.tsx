@@ -1,3 +1,5 @@
+import { Rules, empty, matches } from "./Rules";
+import { Research } from "./Research";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import {
@@ -54,8 +56,8 @@ function Move({ v }: { v: number | null }) {
     </span>
   );
 }
-const tabs = ["Stock desk", "Screener", "Sectors", "Watchlist"],
-  icons = [ChartCandlestick, ListFilter, Layers, Star];
+const tabs = ["Stock desk", "Screener", "Sectors", "Watchlist", "Research"],
+  icons = [ChartCandlestick, ListFilter, Layers, Star, Activity];
 const key = "northflow.watchlists.v1";
 type List = {
   name: string;
@@ -127,9 +129,13 @@ function App({ market: m }: { market: Market }) {
       m.rows.flatMap((s) => s.pattern?.split(" + ") || []).filter(Boolean),
     ),
   ].sort();
+  const [rules, setRules] = useState(empty);
+  const [industry, setIndustry] = useState("");
   const rows = m.rows
     .filter(
       (s) =>
+        (page !== 1 || matches(s, rules)) &&
+        (!industry || s.industry === industry) &&
         (page !== 3 || stars.includes(s.symbol)) &&
         (!sector || s.macro_sector === sector) &&
         (!pattern || s.pattern?.split(" + ").includes(pattern)) &&
@@ -157,6 +163,8 @@ function App({ market: m }: { market: Market }) {
   const rising = m.rows.filter((x) => (x.change ?? 0) > 0).length,
     falling = m.rows.filter((x) => (x.change ?? 0) < 0).length;
   function reset() {
+    setRules(empty);
+    setIndustry("");
     search("");
     group("");
     setup("");
@@ -194,6 +202,7 @@ function App({ market: m }: { market: Market }) {
                 className={page === i ? "on" : ""}
                 onClick={() => {
                   if (page === 3 || i === 3 || i === 2) reset();
+                  setIndustry("");
                   nav(i);
                 }}
               >
@@ -243,7 +252,26 @@ function App({ market: m }: { market: Market }) {
             </small>
           </div>
         )}
-        {page === 3 && manage ? (
+        {industry && page < 2 && (
+          <button onClick={() => setIndustry("")}>{industry} ×</button>
+        )}{" "}
+        {page === 4 ? (
+          <Research
+            day={m.day}
+            stock={(name) => {
+              reset();
+              pick(name);
+              nav(0);
+              window.scrollTo(0, 0);
+            }}
+            industry={(name) => {
+              reset();
+              setIndustry(name);
+              nav(1);
+              window.scrollTo(0, 0);
+            }}
+          />
+        ) : page === 3 && manage ? (
           <iframe
             title="Lists and alerts"
             src="/data/lists.html"
@@ -283,6 +311,7 @@ function App({ market: m }: { market: Market }) {
           </div>
         ) : (
           <>
+            {page === 1 && <Rules scan={rules} set={setRules} />}
             <div className={"filters " + (more ? "expanded" : "")}>
               <label>
                 <Search size={16} />

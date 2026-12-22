@@ -51,3 +51,6 @@ store='\n'.join((assets/f).read_text(encoding='utf8') for f in ['company_mark.js
 quotes=q[['symbol','company_name','close','change','delivery','volume_ratio']].rename(columns={'change':'return_1d','delivery':'delivery_percentage'}).set_index('symbol').to_json(orient='index')
 page=page.replace('/*STORE*/',store).replace('/*QUOTES*/',quotes.replace('<',r'\u003c')).replace('/*MODE*/','"dark"')
 (OUT/'lists.html').write_text(page,encoding='utf8')
+
+from research import publish_research
+publish_research(day,db,OUT,q,DATA)

@@ -20,4 +20,6 @@ Use only a verified Workers Free account with no paid products. Never change the
 
 ## Parity checklist
 
-Preview includes daily chart browsing, index strip, stock filters, day/20-day returns, pattern filters, sector browsing, local watchlists and closing alerts. Use Classic for historical session replay, advanced studies, intraday, full custom rules and saved scans, setup tracker, rotation radar and map, research reports, exports and administration. Do not retire Classic until these are ported, model outputs compared and user data transferred.
+Preview includes daily chart browsing, index strip, stock filters, day/20-day returns, pattern filters, sector browsing, local watchlists and closing alerts. Use Classic for historical session replay, advanced studies, intraday, advanced scan formulas, full research reports, exports and administration. Do not retire Classic until these are ported, model outputs compared and user data transferred.
+
+Preview now includes browser-local numeric rule sets, industry intelligence, rotation radar and map, setup tracking, performance summaries and data health. Live preview https://northflow-v2-preview.northflow-60f76d.workers.dev/ requires republishing for each session until the workflow is configured.
