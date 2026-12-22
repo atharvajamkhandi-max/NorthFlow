@@ -161,9 +161,7 @@ jobs:
             TRADE_DATE=$(tail -1 data/overview_indices.csv | cut -d, -f1)
             git diff --staged --quiet && exit 0
             git commit -m "chore(data): refresh delayed index closes $TRADE_DATE [skip ci]"
-            git fetch origin main
-            git rebase --autostash FETCH_HEAD
-            git push origin main
+            git push origin HEAD:refs/heads/main
             exit 0
           fi
           if git diff --staged --quiet; then
@@ -174,9 +172,7 @@ jobs:
               TRADE_DATE=$(python -c "import sqlite3; conn=sqlite3.connect('data/market_flow.db'); print(conn.execute('SELECT MAX(date) FROM daily_prices').fetchone()[0]); conn.close()")
             fi
             git commit -m "chore(data): automated bhavcopy update ${TRADE_DATE} [skip ci]"
-            git fetch origin main
-            git rebase --autostash FETCH_HEAD
-            git push origin main
+            git push origin HEAD:refs/heads/main
             echo "✅ Successfully pushed updated market database to production."
           fi
 

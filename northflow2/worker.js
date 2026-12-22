@@ -39,7 +39,7 @@ export default {
         const r = await fetch(repo + "nf2-data/status.json");
         if (r.ok) data = await r.json();
       } catch {}
-      const source = data ? "Daily feed" : "Bundled backup";
+      const local=await (await env.ASSETS.fetch(new URL("/data/status.json",url))).json();if(data?.day<local.day)data=null;const source = data ? "Daily feed" : "Bundled backup";
       data ??= await (
         await env.ASSETS.fetch(new URL("/data/status.json", url))
       ).json();

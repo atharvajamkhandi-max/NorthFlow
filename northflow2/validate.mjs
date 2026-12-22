@@ -37,3 +37,10 @@ for (const row of rows) {
 }
 console.log({ day, stocks, charts, files: files.length });
 assert.equal(read("research").day, day);
+
+const mood=read("mood")
+assert(mood.n>0 && mood.lookup.length===mood.n && mood.tiles.length>0)
+assert(readFileSync("dist/data/market.pdf").subarray(0,4).toString()==="%PDF")
+for(const s of rows.filter(s=>s.reason==="Qualified")){
+ for(const key of ["Daily","Weekly","Monthly","Long term"])assert(Number.isFinite(s[key]), s.symbol+" "+key)
+}

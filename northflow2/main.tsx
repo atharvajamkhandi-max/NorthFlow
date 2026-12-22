@@ -1,3 +1,4 @@
+import { currentSessions } from "./snapshot";
 import { Mood } from "./Mood";
 import { Intra } from "./Intra";
 import { sessions, replay, asset, market, revision } from "./snapshot";
@@ -124,10 +125,21 @@ function App({ market: m }: { market: Market }) {
     return () => window.removeEventListener("storage", refresh);
   }, []);
   useEffect(() => {
+    if (replay) return;
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const dates = await currentSessions();
+        const day = Object.keys(dates).sort().pop()!;
+        if (day > m.day || (day === m.day && !revision))
+          region("Update available");
+      } catch {}
+    }, 300000);
     fetch("/api/status")
       .then((r) => r.json())
-      .then((d) => region(d.day === m.day ? d.region : "Reload for new data"))
+      .then((d) => region(d.day > m.day ? "Update available" : d.region))
       .catch(() => {});
+    return () => clearInterval(timer);
   }, []);
   function star(s: string) {
     const v = stars.includes(s) ? stars.filter((x) => x !== s) : [...stars, s];
@@ -293,6 +305,11 @@ function App({ market: m }: { market: Market }) {
             <span className="red">↓ {falling}</span>
           </div>
         </div>
+        {status === "Update available" && (
+          <button onClick={() => location.reload()}>
+            New session available · Refresh
+          </button>
+        )}
         {err && <p>{err}</p>}
         {page === 3 && (
           <div className="tools">

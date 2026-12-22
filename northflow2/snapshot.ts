@@ -13,20 +13,39 @@ export function asset(name: string) {
     name.replace(/^(\d+)-\d{4}-\d\d-\d\d\.json$/, "$1.json")
   );
 }
+export async function currentSessions() {
+  let ref = "nf2-data";
+  try {
+    const r = await fetch(
+      "https://api.github.com/repos/atharvajamkhandi-max/NorthFlow/git/ref/heads/nf2-data",
+      { cache: "no-store", signal: AbortSignal.timeout(3500) },
+    );
+    if (r.ok) {
+      const sha = (await r.json()).object.sha;
+      if (/^[a-f0-9]{40}$/.test(sha)) ref = sha;
+    }
+  } catch {}
+  for (const branch of new Set([ref, "nf2-data"])) {
+    try {
+      const r = await fetch(base + branch + "/sessions.json", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(4500),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (Object.keys(d).length) return d as Record<string, string>;
+      }
+    } catch {}
+  }
+  throw Error();
+}
 export async function market() {
   try {
-    const latest = await fetch(base + "nf2-data/latest", {
-      cache: "no-store",
-      signal: AbortSignal.timeout(4500),
-    });
-    let id = (await latest.text()).trim();
-    try {
-      const r = await fetch(base + "nf2-data/sessions.json", {
-        signal: AbortSignal.timeout(3500),
-      });
-      if (r.ok) sessions = await r.json();
-    } catch {}
-    if (replay) id = sessions[replay] || "";
+    const [published,local]=await Promise.all([currentSessions(),fetch("/data/status.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>null)])
+ sessions=published
+ const day=Object.keys(sessions).sort().pop()!
+ if(!replay && local?.day>day)return (await fetch("/data/market.json")).json()
+    const id = sessions[replay || Object.keys(sessions).sort().pop()!];
     if (!/^[a-f0-9]{40}$/.test(id)) throw Error();
     const response = await fetch(base + id + "/market.json", {
       signal: AbortSignal.timeout(12000),
@@ -35,7 +54,7 @@ export async function market() {
     if (
       !response.ok ||
       data.rows.length !== data.stocks ||
-      !data.day ||
+      data.day!==(replay||day) ||
       (replay && data.day !== replay)
     )
       throw Error();
