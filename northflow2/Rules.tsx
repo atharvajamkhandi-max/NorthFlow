@@ -1,5 +1,20 @@
 import { useState } from "react";
 const metrics = {
+  week: "5D %",
+  volume: "Volume",
+  shares: "Average shares",
+  avg_cr: "Average turnover Cr",
+  ema20: "EMA 20",
+  ema50: "EMA 50",
+  rs_20d: "20D relative strength",
+  quarter_return: "Quarter return %",
+  distance9: "Distance from EMA 9 %",
+  distance20: "Distance from EMA 20 %",
+  distance21: "Distance from EMA 21 %",
+  distance50: "Distance from EMA 50 %",
+  distance100: "Distance from EMA 100 %",
+  distance200: "Distance from EMA 200 %",
+
   close: "Close ₹",
   change: "Day %",
   month: "20D %",

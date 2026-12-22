@@ -1,3 +1,4 @@
+import { Archives } from "./Archives";
 import { asset } from "./snapshot";
 import { useEffect, useState } from "react";
 type Row = Record<string, any>;
@@ -23,6 +24,8 @@ const views = [
   "Personal setups",
   "Next day",
   "Breakout failures",
+  "Model history",
+  "Group comparison",
 ];
 const val = (x: unknown) =>
   x == null
@@ -367,7 +370,7 @@ export function Research({
           />
         </>
       )}
-      {view >= 6 && <Study key={view} data={data} view={view} stock={stock} />}
+      {view===10 && <Archives day={day}/>}{view===11 && <Compare groups={data.groups} industry={industry}/>}{view >= 6 && view<=9 && <Study key={view} data={data} view={view} stock={stock} />}
       {view === 5 && (
         <Grid
           rows={data.days}
@@ -596,6 +599,83 @@ function Study({
         }}
         select={(r) => stock(r.symbol)}
       />
+    </>
+  );
+}
+
+function Compare({
+  groups,
+  industry,
+}: {
+  groups: Row[];
+  industry: (name: string) => void;
+}) {
+  const [names, select] = useState<string[]>(
+    groups.slice(0, 2).map((r) => r.entity_name),
+  );
+  const [query, find] = useState("");
+  const selected = names.map((n) => groups.find((r) => r.entity_name === n)!);
+  const keys = Object.keys(groups[0] || {}).filter(
+    (k) => k !== "entity_name" && k.toLowerCase().includes(query.toLowerCase()),
+  );
+  return (
+    <>
+      <p>
+        Choose up to five groups. Select a column heading to open its stocks.
+      </p>
+      <div className="tools">
+        <select
+          aria-label="Add industry"
+          value=""
+          onChange={(e) => {
+            if (e.target.value) select([...names, e.target.value]);
+          }}
+          disabled={names.length >= 5}
+        >
+          <option value="">Add industry</option>
+          {groups
+            .map((r) => r.entity_name)
+            .sort()
+            .filter((n) => !names.includes(n))
+            .map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+        </select>
+        {names.map((n) => (
+          <button key={n} onClick={() => select(names.filter((v) => v !== n))}>
+            {n} ×
+          </button>
+        ))}
+      </div>
+      <input
+        placeholder="Find metric"
+        value={query}
+        onChange={(e) => find(e.target.value)}
+      />
+      <section className="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              {names.map((n) => (
+                <th key={n}>
+                  <button onClick={() => industry(n)}>{n} ↗</button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {keys.map((k) => (
+              <tr key={k}>
+                <td>{k.replaceAll("_", " ")}</td>
+                {selected.map((r) => (
+                  <td key={r.entity_name}>{val(r[k])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </>
   );
 }

@@ -20,6 +20,10 @@ from daily_prices p join stock_metrics m using(symbol,date) where p.date=?""",db
 for horizon,field,weight in [('Daily','rs_5d',.25),('Weekly','rs_20d',.2),('Monthly','quarter_return',.3),('Long term','quarter_return',.4)]:
     q[horizon]=q.rank_score*(1-weight)+100*weight*q[field].rank(pct=True).fillna(0)
 q=q.drop(columns=['_day','_source','current_price']).merge(r,on='symbol',how='left',validate='1:1')
+from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
+canonical=get_canonical_stock_quant_score(day)
+fields=["symbol","stock_strength_score","basic_industry","above_20ema","above_50ema","final_action","buy_zone_min","buy_zone_max","stop_loss_price","target_1_price","target_2_price"]
+q=q.merge(canonical.reindex(columns=fields),on="symbol",how="left",validate="1:1")
 caps=session_caps(day)
 q['cap']=q.symbol.map(caps)
 q['listed']=q.symbol.map(pd.read_csv(DATA/'nse_listings.csv').set_index('symbol').listed)
@@ -28,7 +32,7 @@ indices=indices[indices.date<=day].copy()
 indices['change']=indices.groupby('index_name').close.pct_change()*100
 indices=indices.groupby('index_name').tail(1)
 frames=[pd.read_parquet(p,columns=['date','symbol','open','high','low','close','volume']) for p in sorted((DATA/'chart_history').glob('*.parquet'))]
-frames.append(pd.read_sql_query("select date,symbol,open,high,low,close,volume from daily_prices",db,parse_dates=['date']))
+frames.append(pd.read_sql_query("select date,symbol,open,high,low,close,volume,delivery_percentage from daily_prices",db,parse_dates=['date']))
 bars=pd.concat(frames,ignore_index=True).drop_duplicates(['symbol','date'],keep='last')
 bars=bars[bars.symbol.isin(q.symbol)&(bars.date<=day)&(bars.low>0)&(bars.high>=bars[['open','close','low']].max(axis=1))&(bars.low<=bars[['open','close']].min(axis=1))].dropna(subset=['open','high','close']).sort_values('date')
 bars['date']=bars.date.dt.strftime('%Y-%m-%d')
@@ -42,7 +46,18 @@ for i,(name,data) in enumerate(bars.groupby('symbol')):
 q['file']=q.symbol.map(ids)
 assert q.close.notna().sum()>0 and not q[q.close.notna()].file.isna().any()
 def records(frame): return json.loads(frame.to_json(orient='records',double_precision=6))
-meta=dict(schema=2,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
+from dashboard.components.swing_momentum import scan, SETUPS
+from dashboard.components.technical_history import ema_snapshot, PERIODS
+for period in PERIODS:
+    q[f"distance{period}"]=q.symbol.map(ema_snapshot(day,period)["Distance %"])
+signals={}
+for timeframe in ("Daily","Weekly"):
+    hits=scan(day,timeframe)
+    print(timeframe,len(hits))
+    for row in hits.to_dict("records"):
+        signals.setdefault(row["symbol"],[]).extend(f"{timeframe} / {name}" for name in SETUPS if row[name])
+q["swing"]=q.symbol.map(signals)
+meta=dict(schema=4,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
 (OUT/'status.json').write_text(json.dumps(meta))
 (OUT/'market.json').write_text(json.dumps(dict(**meta,indices=records(indices),rows=records(q)),separators=(',',':')))
 print(meta)

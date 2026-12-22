@@ -1,3 +1,7 @@
+import { lazy, Suspense } from "react";
+const Advanced = lazy(() =>
+  import("./Advanced").then((m) => ({ default: m.Advanced })),
+);
 import { currentSessions } from "./snapshot";
 import { Mood } from "./Mood";
 import { Intra } from "./Intra";
@@ -20,6 +24,19 @@ import { Chart } from "./Chart";
 import "./style.css";
 type Horizon = "Daily" | "Weekly" | "Monthly" | "Long term";
 type Stock = Partial<Record<Horizon, number>> & {
+  swing?: string[] | null;
+  week: number | null;
+  volume: number | null;
+  ema20: number | null;
+  ema50: number | null;
+  rs_20d: number | null;
+  quarter_return: number | null;
+  distance9: number | null;
+  distance20: number | null;
+  distance21: number | null;
+  distance50: number | null;
+  distance100: number | null;
+  distance200: number | null;
   shares: number | null;
   avg_cr: number | null;
   efficiency: number | null;
@@ -104,6 +121,7 @@ function saved() {
   }
 }
 function App({ market: m }: { market: Market }) {
+  const [advanced, terminal] = useState(false);
   const [page, nav] = useState(0),
     [query, search] = useState(""),
     [sector, group] = useState(""),
@@ -162,9 +180,10 @@ function App({ market: m }: { market: Market }) {
   const sectors = [
     ...new Set(m.rows.map((s) => s.macro_sector).filter(Boolean)),
   ].sort();
+  const labels = (s: Stock) => [...(s.pattern?.split(" + ") || []), ...(page === 1 ? s.swing || [] : [])];
   const patterns = [
     ...new Set(
-      m.rows.flatMap((s) => s.pattern?.split(" + ") || []).filter(Boolean),
+      m.rows.flatMap(labels).filter(Boolean),
     ),
   ].sort();
   const [rules, setRules] = useState(empty);
@@ -184,7 +203,7 @@ function App({ market: m }: { market: Market }) {
         (!industry || s.industry === industry) &&
         (page !== 3 || stars.includes(s.symbol)) &&
         (!sector || s.macro_sector === sector) &&
-        (!pattern || s.pattern?.split(" + ").includes(pattern)) &&
+        (!pattern || labels(s).includes(pattern)) &&
         (!cap || (s.cap != null && s.cap >= cap)) &&
         (s.symbol + " " + s.company_name + " " + s.industry)
           .toLowerCase()
@@ -548,73 +567,97 @@ function App({ market: m }: { market: Market }) {
                   : "No matches. Try resetting your filters."}
               </p>
             ) : page === 0 ? (
-              <div className="workspace">
-                <section>
-                  <div className="quote">
-                    <div>
-                      <strong>
-                        {active.symbol} {pin(active)}
-                      </strong>
-                      <small>
-                        {active.company_name} · {active.industry}
-                      </small>
-                    </div>
-                    <div>
-                      <b>₹{fmt(active.close)}</b>
-                      <Move v={active.change} />
-                    </div>
-                  </div>
-                  <Chart day={m.day} file={active.file} />
-                  <div className="metrics">
-                    {[
-                      ["RSI 14", fmt(active.rsi14)],
-                      [
-                        "Relative volume",
-                        active.volume_ratio == null
-                          ? "—"
-                          : fmt(active.volume_ratio) + "×",
-                      ],
-                      ["Delivery %", fmt(active.delivery)],
-                      ["Market cap · Cr", fmt(active.cap)],
-                    ].map(([l, v]) => (
-                      <div key={l}>
-                        <small>{l}</small>
-                        {v}
+              <>
+                <div className="tools">
+                  <button
+                    className={!advanced ? "on" : ""}
+                    onClick={() => terminal(false)}
+                  >
+                    Quick chart
+                  </button>
+                  <button
+                    className={advanced ? "on" : ""}
+                    onClick={() => terminal(true)}
+                  >
+                    Advanced terminal
+                  </button>
+                </div>
+                {advanced ? (
+                  <Suspense fallback={<p>Loading studies…</p>}>
+                    <Advanced rows={rows} day={m.day} symbol={symbol} />
+                  </Suspense>
+                ) : (
+                  <div className="workspace">
+                    <section>
+                      <div className="quote">
+                        <div>
+                          <strong>
+                            {active.symbol} {pin(active)}
+                          </strong>
+                          <small>
+                            {active.company_name} · {active.industry}
+                          </small>
+                        </div>
+                        <div>
+                          <b>₹{fmt(active.close)}</b>
+                          <Move v={active.change} />
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                  <p>
-                    {active.pattern || "No pattern recorded"} ·{" "}
-                    {active.state || active.reason || "Unrated"}
-                  </p>
-                </section>
-                <aside>
-                  <div className="listhead">
-                    SYMBOL <span>1D CHANGE</span>
-                  </div>
-                  {rows.slice(0, limit).map((s) => (
-                    <button
-                      key={s.symbol}
-                      className={active.symbol === s.symbol ? "selected" : ""}
-                      onClick={() => pick(s.symbol)}
-                    >
-                      <div>
-                        <b>{s.symbol}</b>
-                        <small>{s.company_name}</small>
+                      <Chart day={m.day} file={active.file} />
+                      <div className="metrics">
+                        {[
+                          ["RSI 14", fmt(active.rsi14)],
+                          [
+                            "Relative volume",
+                            active.volume_ratio == null
+                              ? "—"
+                              : fmt(active.volume_ratio) + "×",
+                          ],
+                          ["Delivery %", fmt(active.delivery)],
+                          ["Market cap · Cr", fmt(active.cap)],
+                        ].map(([l, v]) => (
+                          <div key={l}>
+                            <small>{l}</small>
+                            {v}
+                          </div>
+                        ))}
                       </div>
-                      <div>
-                        {fmt(s.close)}
-                        <Move v={s.change} />
+                      <p>
+                        {active.pattern || "No pattern recorded"} ·{" "}
+                        {active.state || active.reason || "Unrated"}
+                      </p>
+                    </section>
+                    <aside>
+                      <div className="listhead">
+                        SYMBOL <span>1D CHANGE</span>
                       </div>
-                    </button>
-                  ))}
-                  {rows.length > limit && (
-                    <button onClick={() => showMore(limit + 100)}>
-                      Show more
-                    </button>
-                  )}
-                </aside>
-              </div>
+                      {rows.slice(0, limit).map((s) => (
+                        <button
+                          key={s.symbol}
+                          className={
+                            active.symbol === s.symbol ? "selected" : ""
+                          }
+                          onClick={() => pick(s.symbol)}
+                        >
+                          <div>
+                            <b>{s.symbol}</b>
+                            <small>{s.company_name}</small>
+                          </div>
+                          <div>
+                            {fmt(s.close)}
+                            <Move v={s.change} />
+                          </div>
+                        </button>
+                      ))}
+                      {rows.length > limit && (
+                        <button onClick={() => showMore(limit + 100)}>
+                          Show more
+                        </button>
+                      )}
+                    </aside>
+                  </div>
+                )}
+              </>
             ) : (
               <section className="table">
                 <table>
@@ -665,7 +708,7 @@ function App({ market: m }: { market: Market }) {
                         <td>{fmt(s.rsi14)}</td>
                         <td>{fmt(s.volume_ratio)}</td>
                         <td>{fmt(s.cap)}</td>
-                        <td>{s.pattern || "—"}</td>
+                        <td>{labels(s).join(" + ") || "—"}</td>
                         <td>{fmt(s.rank_score)}</td>
                         {page === 6 && (
                           <>

@@ -53,3 +53,18 @@ for (const n of [1, 3, 5, 10, 20]) {
   assert(pool.columns[0] === "symbol" && pool.columns[1] === "date");
   assert(pool.data.every((row) => row[1] < day && Number.isFinite(row[4])));
 }
+
+const archive=read("archive")
+assert.equal(archive.day,day)
+assert(archive.last<=day && archive.forward<=day)
+const {gunzipSync}=await import("node:zlib")
+function unpack(name){
+ const obj=JSON.parse(gunzipSync(readFileSync("dist/data/"+name+".bin")).toString())
+ assert(obj.columns.length>0 && obj.data.every(r=>r.length===obj.columns.length))
+ return obj.data.length
+}
+let count=0
+for (const id of new Set(archive.entities.map(r=>Math.floor(r.entity_key/128))))count+=unpack("ledger-"+id)
+assert.equal(count,archive.total)
+for(const name of ["predictions","matured","signals"])assert(unpack(name)>0)
+console.log("Archive records",count)

@@ -10,6 +10,8 @@ def publish_research(day, db, out, q, data):
     radar = get_cached_early_radar_scores(day)
     radar = radar[radar.date.eq(pd.Timestamp(day))].sort_values("early_radar_score", ascending=False)
     scores = evaluate(day, data)
+    from archive import publish_archive
+    publish_archive(day,data,out,scores)
     records = lambda df: json.loads(df.to_json(orient="records", date_format="iso",double_precision=5))
     summary = {source:{str(n):records(scorecard(df,n).reset_index()) for n in (15,20)}
                for source,df in scores.groupby("source")}
