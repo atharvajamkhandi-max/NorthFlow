@@ -15,6 +15,7 @@ html{--panel:#000000;--line:#303030;--accent:#eeeeee}html.light{--panel:white;--
 section{border-radius:18px}button[type=submit],form button{background:var(--accent);color:var(--panel);font-weight:650}
 th{background:var(--bg);font-size:12px}tbody tr:hover{background:var(--bg)}
 </style><body><section><div class="row"><label>Watchlist<select id="lists"></select></label><form id="create"><label>New list name<input id="listName" maxlength="50" required></label><button>Create list</button></form></div></section>
+<div class="row"><button id="backup">Export lists</button><button id="restore">Import lists</button><input hidden type="file" accept=".json" id="transfer"></div>
 <section><h2>Track a stock</h2><form id="entry"><label>Symbol or company<input id="ticker" list="names" placeholder="Find a stock" required></label><datalist id="names"></datalist><label>Closing price alert<select id="direction"><option value="">Track only</option><option value="above">At or above</option><option value="below">At or below</option></select></label><label>Level (₹)<input id="level" type="number" step="any" min="0.0001" disabled></label><button>Save stock</button></form><p id="notice" role="status"></p><div id="results" class="scroll"></div></section>
 <script>/*STORE*/
 const q=/*QUOTES*/, $=id=>document.getElementById(id);
@@ -48,6 +49,34 @@ $("entry").onsubmit=e=>{e.preventDefault();const symbol=$("ticker").value.trim()
  const direction=$("direction").value,level=direction?Number($("level").value):null;
  if(direction&&!(Number.isFinite(level)&&level>0)){message("Enter a positive price level.");return}
  message("Saved "+symbol);transact(all=>{const l=all.find(l=>l.name===selected),i=l.items.findIndex(x=>x.symbol===symbol),item={symbol,direction,level};if(i<0)l.items.push(item);else l.items[i]=item});};
+$("backup").onclick=()=>{
+ try{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(readLists())],{type:"application/json"}));
+  a.download="northflow-watchlists.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ }catch{message("Could not export saved lists.")}
+};
+$("restore").onclick=()=>$("transfer").click();
+$("transfer").onchange=async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ try{
+  if(file.size>5000000)throw Error();
+  const incoming=JSON.parse(await file.text()),all=readLists();
+  if(!Array.isArray(incoming)||!incoming.length)throw Error();
+  for(const list of incoming){
+   if(typeof list.name!=="string"||!list.name.trim()||!Array.isArray(list.items))throw Error();
+   let name=list.name,n=2;
+   while(all.some(l=>l.name===name))name=list.name+" ("+(n++)+ ")";
+   const items=list.items.map(({symbol,direction="",level=null})=>{
+    if(typeof symbol!=="string"||!symbol.trim()||symbol.length>100||
+       !["","above","below"].includes(direction)||(direction&&!(Number.isFinite(level)&&level>0)))throw Error();
+    return {symbol,direction,level:direction?level:null};
+   });
+   all.push({name,items});
+  }
+  writeLists(all);selected=all[all.length-incoming.length].name;render();message("Imported "+incoming.length+" lists. Existing lists kept.");
+ }catch{message("Could not import this file. Check the backup and browser storage.");}
+};
 window.addEventListener("storage",event=>{
  if(event.key===watchKey){try{render()}catch{message("Could not refresh the saved lists.")}}
 });
