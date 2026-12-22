@@ -1,10 +1,13 @@
 name: Scheduled NSE Bhavcopy Pipeline
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bhavcopy_pipeline.yml']
   schedule:
-    # 16:47 to 23:17 IST, then 00:47 and 07:17 IST for late releases.
-    - cron: '17,47 11-17 * * 1-5'
-    - cron: '17 19 * * 1-5'
+    # 16:43 to 23:23 IST, then 23:41 and 07:17 IST for late releases.
+    - cron: '13,33,53 11-17 * * 1-5'
+    - cron: '11 18 * * 1-5'
     - cron: '47 1 * * 2-6'
 
   workflow_dispatch:
