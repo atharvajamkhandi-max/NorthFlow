@@ -72,7 +72,7 @@ def main():
         # If run locally with git available, automatically commit and push
         import subprocess, shutil
         git_cmd = shutil.which("git") or r"C:\Users\athar\AppData\Local\Programs\Git\cmd\git.exe"
-        if Path(git_cmd).exists() or shutil.which("git"):
+        if not os.getenv("GITHUB_ACTIONS") and (Path(git_cmd).exists() or shutil.which("git")):
             try:
                 base_dir = Path(__file__).resolve().parent.parent
                 trade_d = result.get('trade_date', 'today')

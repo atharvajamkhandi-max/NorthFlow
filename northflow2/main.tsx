@@ -1,3 +1,4 @@
+import { Mood } from "./Mood";
 import { Intra } from "./Intra";
 import { sessions, replay, asset, market, revision } from "./snapshot";
 import { Rules, empty, matches } from "./Rules";
@@ -16,7 +17,13 @@ import {
 } from "lucide-react";
 import { Chart } from "./Chart";
 import "./style.css";
-type Stock = {
+type Horizon = "Daily" | "Weekly" | "Monthly" | "Long term";
+type Stock = Partial<Record<Horizon, number>> & {
+  shares: number | null;
+  avg_cr: number | null;
+  efficiency: number | null;
+  breadth: number | null;
+  leadership_score: number | null;
   symbol: string;
   company_name: string;
   industry: string;
@@ -65,6 +72,8 @@ const tabs = [
     "Watchlist",
     "Research",
     "Intra",
+    "Setups & entries",
+    "Market mood",
   ],
   icons = [
     ChartCandlestick,
@@ -73,6 +82,8 @@ const tabs = [
     Star,
     Activity,
     ChartCandlestick,
+    ListFilter,
+    Activity,
   ];
 const key = "northflow.watchlists.v1";
 type List = {
@@ -147,7 +158,15 @@ function App({ market: m }: { market: Market }) {
   ].sort();
   const [rules, setRules] = useState(empty);
   const [industry, setIndustry] = useState("");
-  const rows = m.rows
+  const [horizon, choose] = useState<Horizon>("Monthly"),
+    [audit, inspect] = useState(false);
+  const rows = (
+    page === 6
+      ? m.rows
+          .filter((s) => audit || s.reason === "Qualified")
+          .map((s) => ({ ...s, rank_score: s[horizon] ?? s.rank_score }))
+      : m.rows
+  )
     .filter(
       (s) =>
         (page !== 1 || matches(s, rules)) &&
@@ -160,7 +179,7 @@ function App({ market: m }: { market: Market }) {
           .toLowerCase()
           .includes(query.trim().toLowerCase()) &&
         (tag === "All" ||
-          (tag === "Setups" && s.eligible && s.pattern) ||
+          (tag === "Setups" && s.reason === "Qualified") ||
           (tag === "Breakouts" && s.breakout) ||
           (tag === "Volume 2×" && (s.volume_ratio ?? 0) >= 2) ||
           (tag === "Recent IPOs" &&
@@ -217,7 +236,11 @@ function App({ market: m }: { market: Market }) {
                 key={t}
                 className={page === i ? "on" : ""}
                 onClick={() => {
-                  if (page === 3 || i === 3 || i === 2) reset();
+                  if (page === 3 || i === 3 || i === 2 || i === 6) {
+                    reset();
+                    inspect(false);
+                    rank("rank_score");
+                  }
                   setIndustry("");
                   nav(i);
                 }}
@@ -291,7 +314,15 @@ function App({ market: m }: { market: Market }) {
         {industry && page < 2 && (
           <button onClick={() => setIndustry("")}>{industry} ×</button>
         )}{" "}
-        {page === 5 ? (
+        {page === 7 ? (
+          <Mood
+            alerts={() => {
+              reset();
+              editor(true);
+              nav(3);
+            }}
+          />
+        ) : page === 5 ? (
           <Intra />
         ) : page === 4 ? (
           <Research
@@ -351,6 +382,42 @@ function App({ market: m }: { market: Market }) {
           </div>
         ) : (
           <>
+            {page === 6 && (
+              <>
+                <div className="tools">
+                  {(
+                    ["Daily", "Weekly", "Monthly", "Long term"] as Horizon[]
+                  ).map((h) => (
+                    <button
+                      key={h}
+                      className={h === horizon ? "on" : ""}
+                      onClick={() => {
+                        choose(h);
+                        rank("rank_score");
+                      }}
+                    >
+                      {h}
+                    </button>
+                  ))}
+                  <button
+                    className={audit ? "on" : ""}
+                    onClick={() => {
+                      reset();
+                      inspect(!audit);
+                    }}
+                  >
+                    {audit ? "Show qualified only" : "Check any stock"}
+                  </button>
+                </div>
+                <small>
+                  {m.rows.some((s) => s[horizon] != null)
+                    ? "Ranked by horizon"
+                    : "Archive · original scores only"}{" "}
+                  · Seven-session averages above ₹1 Cr and at least 40,000
+                  shares. Select a symbol to open its chart.
+                </small>
+              </>
+            )}
             {page === 1 && <Rules scan={rules} set={setRules} />}
             <div className={"filters " + (more ? "expanded" : "")}>
               <label>
@@ -548,6 +615,18 @@ function App({ market: m }: { market: Market }) {
                         "Cap ₹ Cr",
                         "Setup",
                         "Score",
+                        ...(page === 6
+                          ? [
+                              "Stage",
+                              "Reason",
+                              "Industry",
+                              "Avg ₹ Cr",
+                              "Avg shares",
+                              "Efficiency",
+                              "Breadth",
+                              "Leadership",
+                            ]
+                          : []),
                       ].map((t) => (
                         <th key={t}>{t}</th>
                       ))}
@@ -572,6 +651,22 @@ function App({ market: m }: { market: Market }) {
                         <td>{fmt(s.cap)}</td>
                         <td>{s.pattern || "—"}</td>
                         <td>{fmt(s.rank_score)}</td>
+                        {page === 6 && (
+                          <>
+                            <td>{s.state}</td>
+                            <td>{s.reason}</td>
+                            <td>{s.industry}</td>
+                            {[
+                              s.avg_cr,
+                              s.shares,
+                              s.efficiency,
+                              s.breadth,
+                              s.leadership_score,
+                            ].map((n, i) => (
+                              <td key={i}>{fmt(n)}</td>
+                            ))}
+                          </>
+                        )}
                       </tr>
                     ))}
                   </tbody>

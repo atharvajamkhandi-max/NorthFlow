@@ -17,7 +17,9 @@ assert set(q._day)=={day} and q.symbol.is_unique
 r = pd.read_sql_query("""select p.symbol,p.close,p.volume,p.delivery_percentage as delivery,
 m.return_1d as change,m.return_5d as week,m.return_20d as month,m.ema20,m.ema50,m.is_breakout_20d as breakout
 from daily_prices p join stock_metrics m using(symbol,date) where p.date=?""",db,params=[day])
-q=q[['symbol','company_name','industry','macro_sector','rs_20d','reason','avg_cr','eligible','rsi14','volume_ratio','pattern','rank_score','state']].merge(r,on='symbol',how='left',validate='1:1')
+for horizon,field,weight in [('Daily','rs_5d',.25),('Weekly','rs_20d',.2),('Monthly','quarter_return',.3),('Long term','quarter_return',.4)]:
+    q[horizon]=q.rank_score*(1-weight)+100*weight*q[field].rank(pct=True).fillna(0)
+q=q.drop(columns=['_day','_source','current_price']).merge(r,on='symbol',how='left',validate='1:1')
 caps=session_caps(day)
 q['cap']=q.symbol.map(caps)
 q['listed']=q.symbol.map(pd.read_csv(DATA/'nse_listings.csv').set_index('symbol').listed)
@@ -54,3 +56,26 @@ page=page.replace('/*STORE*/',store).replace('/*QUOTES*/',quotes.replace('<',r'\
 
 from research import publish_research
 publish_research(day,db,OUT,q,DATA)
+
+def publish_mood():
+    from dashboard.components.market_mood import snapshot,report
+    r, trend, history=snapshot(day,tuple(sorted(q.symbol)))
+    qtext=""
+    sectors = r.groupby("sector")[["1","5","above_50ema","stock_strength_score"]].mean().sort_values("1",ascending=False)
+    up, down = int(r["1"].gt(0).sum()), int(r["1"].lt(0).sum())
+    subset = r[(r.sector+" "+r.group+" "+r.index.astype(str)).str.contains(qtext,case=False,regex=False)]
+    groups = subset.groupby(["sector","group"])
+    tiles = groups[["1","5","21","63","above_50ema"]].mean()
+    tiles["count"] = groups.size()
+    leaders = sectors.dropna(subset=["1"]).head(4)
+    payload = dict(n=len(r),up=up,down=down,fast=r.above_20ema.mean()*100,slow=r.above_50ema.mean()*100,
+        counts=[int(x) for x in [r.is_breakout_20d.sum(),r.volume_ratio.gt(2).sum(),r.rebound.sum(),r.high.sum(),r.low.sum()]],
+        leaders=[(k,v["1"],v.stock_strength_score,history[k].tolist()) for k,v in leaders.iterrows()],
+        tiles=json.loads(tiles.reset_index().to_json(orient="records")),
+        trend=trend.tolist(),dates=trend.index.strftime("%d %b").tolist(),
+        bins=r["1"].clip(-10,10).round(0).value_counts().reindex(range(10,-11,-1),fill_value=0).tolist())
+
+    payload["lookup"]=records(r.reset_index()[["symbol","sector","group","1","5","21","63","above_50ema"]])
+    (OUT/"mood.json").write_text(json.dumps(payload,allow_nan=False))
+    (OUT/"market.pdf").write_bytes(report(day,sectors,f"{len(r)} equities   |   {up} rising   |   {down} falling   |   {r.above_50ema.mean():.1%} above EMA 50"))
+publish_mood()

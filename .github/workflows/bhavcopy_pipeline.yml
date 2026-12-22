@@ -44,7 +44,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 2
           token: ${{ secrets.GITHUB_TOKEN }}
 
       # ── 3. Python setup ───────────────────────────────────────────────────
@@ -153,6 +153,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git status --short
           git add data/overview_indices.csv
           if [ "${{ steps.pipeline.outputs.NEW_DATA }}" = "true" ] || [ "${{ github.event.inputs.force }}" = "true" ]; then
             git add data/nse_listings.csv data/suggestions.parquet data/radar_v1.parquet data/quality_scan.parquet data/market_flow.db data/archived_closes.parquet data/chart_history/
@@ -160,7 +161,8 @@ jobs:
             TRADE_DATE=$(tail -1 data/overview_indices.csv | cut -d, -f1)
             git diff --staged --quiet && exit 0
             git commit -m "chore(data): refresh delayed index closes $TRADE_DATE [skip ci]"
-            git pull --rebase --autostash origin main
+            git fetch origin main
+            git rebase --autostash FETCH_HEAD
             git push origin main
             exit 0
           fi
@@ -172,7 +174,8 @@ jobs:
               TRADE_DATE=$(python -c "import sqlite3; conn=sqlite3.connect('data/market_flow.db'); print(conn.execute('SELECT MAX(date) FROM daily_prices').fetchone()[0]); conn.close()")
             fi
             git commit -m "chore(data): automated bhavcopy update ${TRADE_DATE} [skip ci]"
-            git pull --rebase origin main
+            git fetch origin main
+            git rebase --autostash FETCH_HEAD
             git push origin main
             echo "✅ Successfully pushed updated market database to production."
           fi
