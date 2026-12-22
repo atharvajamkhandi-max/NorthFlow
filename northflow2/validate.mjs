@@ -1,0 +1,38 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import assert from "node:assert/strict";
+const files = readdirSync("dist", { recursive: true }).filter((p) =>
+  statSync("dist/" + p).isFile(),
+);
+assert(files.length < 20000);
+for (const path of files)
+  assert(statSync("dist/" + path).size < 25 * 1024 * 1024, path);
+const read = (name) =>
+  JSON.parse(readFileSync("dist/data/" + name + ".json", "utf8"));
+const { stocks, day, rows, charts } = read("market");
+assert.equal(rows.length, stocks);
+assert.equal(read("status").day, day);
+assert.equal(new Set(rows.map((r) => r.symbol)).size, stocks);
+for (const row of rows) {
+  if (row.file == null) {
+    assert.equal(row.close, null);
+    continue;
+  }
+  const bars = read(row.file);
+  assert(bars.length);
+  assert(
+    bars.every(
+      ([d, o, h, l, c], i) =>
+        d <= day &&
+        (!i || d > bars[i - 1][0]) &&
+        l > 0 &&
+        h >= Math.max(o, c) &&
+        l <= Math.min(o, c),
+    ),
+    row.symbol,
+  );
+  if (row.close != null) {
+    assert.equal(bars.at(-1)[0], day, row.symbol);
+    assert(Math.abs(bars.at(-1)[4] - row.close) < 0.001, row.symbol);
+  }
+}
+console.log({ day, stocks, charts, files: files.length });
