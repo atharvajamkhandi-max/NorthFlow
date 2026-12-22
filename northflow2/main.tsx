@@ -131,8 +131,7 @@ function App({ market: m }: { market: Market }) {
       try {
         const dates = await currentSessions();
         const day = Object.keys(dates).sort().pop()!;
-        if (day > m.day || (day === m.day && !revision))
-          region("Update available");
+        if (day > m.day) region("Update available");
       } catch {}
     }, 300000);
     fetch("/api/status")

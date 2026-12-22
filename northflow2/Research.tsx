@@ -6,6 +6,8 @@ type Data = {
   groups: Row[];
   radar: Row[];
   signals: Row[];
+  scale?: Record<string, number>;
+  changes?: Row[];
   rotation: Row[];
   scores: Record<string, Record<string, Row[]>>;
   days: Row[];
@@ -17,6 +19,10 @@ const views = [
   "Setup tracker",
   "Performance",
   "Data health",
+  "Historical similarity",
+  "Personal setups",
+  "Next day",
+  "Breakout failures",
 ];
 const val = (x: unknown) =>
   x == null
@@ -125,6 +131,8 @@ export function Research({
   const match = (v: string) => v?.toLowerCase().includes(query.toLowerCase());
   const signals = data.signals.filter(
     (r) =>
+      r.Liquid &&
+      (filter !== "Ignition" || r.Impulse) &&
       match(r.symbol) &&
       (!filter
         ? r.Stage !== "Inactive"
@@ -315,7 +323,7 @@ export function Research({
       {view === 3 && (
         <>
           <p>
-            {signals.length} matches · {data.signals.length} stocks with
+            {signals.length} liquid matches · {data.signals.length} stocks with
             lifecycle records
           </p>
           <Grid
@@ -359,6 +367,7 @@ export function Research({
           />
         </>
       )}
+      {view >= 6 && <Study key={view} data={data} view={view} stock={stock} />}
       {view === 5 && (
         <Grid
           rows={data.days}
@@ -371,5 +380,222 @@ export function Research({
         />
       )}
     </div>
+  );
+}
+
+function Study({
+  data,
+  view,
+  stock,
+}: {
+  data: Data;
+  view: number;
+  stock: (s: string) => void;
+}) {
+  const rows = data.signals.filter((s) => s.Liquid);
+  const [symbol, pick] = useState(rows[0]?.symbol || ""),
+    [h, set] = useState("5"),
+    [label, choose] = useState(""),
+    [confirmed, confirm] = useState(view === 8),
+    [clear, clean] = useState(false),
+    [hot, heat] = useState(false);
+  const [pool, load] = useState<{ columns: string[]; data: any[][] } | null>(),
+    [text, search] = useState("");
+  useEffect(() => {
+    if (view !== 6 || !data.scale) return;
+    const c = new AbortController();
+    load(undefined);
+    fetch(asset("matches" + h + ".json"), { signal: c.signal })
+      .then((r) => r.json())
+      .then((v) => {
+        if (!c.signal.aborted) load(v);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) load(null);
+      });
+    return () => c.abort();
+  }, [view, h, data]);
+  if (!data.scale) return <p>This archive predates detailed setup research.</p>;
+  const target = rows.find((s) => s.symbol === symbol);
+  if (view === 6) {
+    const matches: Row[] = [];
+    if (pool && target) {
+      const dims = Object.entries(data.scale).map(([k, w]) => ({
+        i: pool.columns.indexOf(k),
+        w,
+        v: target[k],
+      }));
+      const best = new Map<string, Row>();
+      for (const a of pool.data) {
+        const distance = Math.sqrt(
+          dims.reduce(
+            (sum, d) =>
+              d.v == null || a[d.i] == null
+                ? Infinity
+                : sum + ((a[d.i] - d.v) / d.w) ** 2,
+            0,
+          ) / dims.length,
+        );
+        if (distance <= 1 && distance < (best.get(a[0])?.Distance ?? Infinity))
+          best.set(a[0], {
+            Distance: distance,
+            ...Object.fromEntries(pool.columns.map((k, i) => [k, a[i]])),
+          });
+      }
+      matches.push(
+        ...[...best.values()]
+          .sort((a, b) => a.Distance - b.Distance)
+          .slice(0, 30),
+      );
+    }
+    return (
+      <>
+        <div className="tools">
+          <label>
+            Compare{" "}
+            <select value={symbol} onChange={(e) => pick(e.target.value)}>
+              {rows
+                .map((r) => r.symbol)
+                .sort()
+                .map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+            </select>
+          </label>
+          <label>
+            Forward sessions{" "}
+            <select value={h} onChange={(e) => set(e.target.value)}>
+              {[1, 3, 5, 10, 20].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p>
+          Closest match per stock across nine measures. Only outcomes completed
+          before the selected session. Lower distance means closer.
+        </p>
+        {pool ? (
+          <Grid
+            rows={matches}
+            fields={{
+              symbol: "Stock",
+              date: "Session",
+              Distance: "Distance",
+              Setup: "Setup",
+              Risk: "Risk",
+              RSI: "RSI",
+              "Volume x": "Vol ×",
+              "Forward %": "Return %",
+              "Best close %": "Best %",
+              "Worst close %": "Worst %",
+            }}
+            select={(r) => stock(r.symbol)}
+          />
+        ) : (
+          <p>{pool === null ? "History unavailable" : "Loading history…"}</p>
+        )}
+        <h3>{symbol} · Stage changes</h3>
+        <Grid
+          rows={data.changes?.filter((r) => r.symbol === symbol) || []}
+          fields={{
+            date: "Session",
+            Stage: "Stage",
+            "Prior setup": "Prior setup",
+            Risk: "Risk",
+            Close: "Close",
+            RSI: "RSI",
+          }}
+        />
+      </>
+    );
+  }
+  const key = view === 9 ? "Risk" : "Setup";
+  const labels = [
+    ...new Set<string>(
+      rows.flatMap((r) => (r[key] || "").split(" | ")).filter(Boolean),
+    ),
+  ].sort();
+  const hits = rows.filter(
+    (r) =>
+      r.symbol.includes(text.trim().toUpperCase()) &&
+      (!hot || r.Ignition) &&
+      (!confirmed || r.Stage === "Confirmed") &&
+      (!clear || !r.Risk) &&
+      (!label || r[key]?.split(" | ").includes(label)) &&
+      (view === 9
+        ? r.Risk
+        : view === 7
+          ? r.Setup
+          : !r.Risk &&
+            [
+              "Approaching EMA 21",
+              "Setup ready",
+              "Developing",
+              "Confirmed",
+            ].includes(r.Stage) &&
+            (r.Setup ||
+              r.Ignition ||
+              r["Hidden accumulation"] ||
+              r["Delivery accumulation"])),
+  );
+  return (
+    <>
+      <div className="tools">
+        <input
+          placeholder="Filter symbol"
+          value={text}
+          onChange={(e) => search(e.target.value)}
+        />
+        <select
+          aria-label={key + " family"}
+          value={label}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">All {key.toLowerCase()} types</option>
+          {labels.map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+        <button className={hot ? "on" : ""} onClick={() => heat(!hot)}>
+          Igniting industries
+        </button>
+        {view !== 9 && (
+          <button
+            className={confirmed ? "on" : ""}
+            onClick={() => confirm(!confirmed)}
+          >
+            Confirmed only
+          </button>
+        )}
+        {view === 7 && (
+          <button className={clear ? "on" : ""} onClick={() => clean(!clear)}>
+            No risk flags
+          </button>
+        )}
+      </div>
+      <p>
+        {hits.length} liquid stocks ·{" "}
+        {view === 9
+          ? "Select Lost breakout to isolate failures from other warning flags."
+          : view === 8
+            ? "Excludes flagged and extended stocks. Review at the next session."
+            : "Select a family to narrow the radar."}
+      </p>
+      <Grid
+        rows={hits}
+        fields={{
+          symbol: "Stock",
+          industry: "Industry",
+          Stage: "Stage",
+          Setup: "Setup",
+          Risk: "Risk",
+          RSI: "RSI",
+          "Volume x": "Vol ×",
+          "Sector breadth %": "Breadth %",
+        }}
+        select={(r) => stock(r.symbol)}
+      />
+    </>
   );
 }

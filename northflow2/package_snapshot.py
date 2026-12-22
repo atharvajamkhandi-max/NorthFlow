@@ -7,7 +7,7 @@ assert status['stocks']>=2000 and status['charts']>=status['stocks']*.95
 if (out/'status.json').exists():
     old=json.loads((out/'status.json').read_text())
     assert status['day']>=old['day'] and status['stocks']>=old['stocks']*.95
-for name in ['market.json','research.json','status.json','lists.html','market.pdf','mood.json']:
+for name in ['market.json','research.json','status.json','lists.html','market.pdf','mood.json',*[f'matches{n}.json' for n in [1,3,5,10,20]]]:
     shutil.copyfile(src/name,out/name)
 for row in json.loads((src/'market.json').read_text())['rows']:
     if row['file']:

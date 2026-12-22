@@ -41,11 +41,17 @@ export async function currentSessions() {
 }
 export async function market() {
   try {
-    const [published,local]=await Promise.all([currentSessions(),fetch("/data/status.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>null)])
- sessions=published
- const day=Object.keys(sessions).sort().pop()!
- if(!replay && local?.day>day)return (await fetch("/data/market.json")).json()
-    const id = sessions[replay || Object.keys(sessions).sort().pop()!];
+    const [published, local] = await Promise.all([
+      currentSessions(),
+      fetch("/data/status.json", { cache: "no-store" })
+        .then((r) => r.json())
+        .catch(() => null),
+    ]);
+    sessions = published;
+    const day = Object.keys(sessions).sort().pop()!;
+    if (!replay && local?.day > day)
+      return (await fetch("/data/market.json")).json();
+    const id = sessions[replay || day];
     if (!/^[a-f0-9]{40}$/.test(id)) throw Error();
     const response = await fetch(base + id + "/market.json", {
       signal: AbortSignal.timeout(12000),
@@ -54,10 +60,11 @@ export async function market() {
     if (
       !response.ok ||
       data.rows.length !== data.stocks ||
-      data.day!==(replay||day) ||
-      (replay && data.day !== replay)
+      data.day !== (replay || day)
     )
       throw Error();
+    if (local?.day === data.day && (data.schema ?? 1) < local.schema)
+      return (await fetch("/data/market.json")).json();
     revision = id;
     return data;
   } catch {

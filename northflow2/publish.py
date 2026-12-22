@@ -42,7 +42,7 @@ for i,(name,data) in enumerate(bars.groupby('symbol')):
 q['file']=q.symbol.map(ids)
 assert q.close.notna().sum()>0 and not q[q.close.notna()].file.isna().any()
 def records(frame): return json.loads(frame.to_json(orient='records',double_precision=6))
-meta=dict(day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
+meta=dict(schema=2,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
 (OUT/'status.json').write_text(json.dumps(meta))
 (OUT/'market.json').write_text(json.dumps(dict(**meta,indices=records(indices),rows=records(q)),separators=(',',':')))
 print(meta)
