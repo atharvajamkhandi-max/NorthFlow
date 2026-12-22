@@ -149,18 +149,21 @@ jobs:
         if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
         run: python -m analytics.screen_shadow --record
 
+      - name: Archive dated NSE market caps
+        run: python -m scripts.archive_session_caps
+
       - name: Commit & Push Updated Database
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git status --short
-          git add data/overview_indices.csv
+          git add data/overview_indices.csv data/mcap????????.csv
           if [ "${{ steps.pipeline.outputs.NEW_DATA }}" = "true" ] || [ "${{ github.event.inputs.force }}" = "true" ]; then
             git add data/nse_listings.csv data/suggestions.parquet data/radar_v1.parquet data/quality_scan.parquet data/market_flow.db data/archived_closes.parquet data/chart_history/
           else
             TRADE_DATE=$(tail -1 data/overview_indices.csv | cut -d, -f1)
             git diff --staged --quiet && exit 0
-            git commit -m "chore(data): refresh delayed index closes $TRADE_DATE [skip ci]"
+            git commit -m "chore(data): refresh delayed market files $TRADE_DATE [skip ci]"
             git push origin HEAD:refs/heads/main
             exit 0
           fi
