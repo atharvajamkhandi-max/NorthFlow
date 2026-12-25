@@ -10,6 +10,16 @@ const read = (name) =>
   JSON.parse(readFileSync("dist/data/" + name + ".json", "utf8"));
 const { stocks, day, rows, charts } = read("market");
 assert.equal(rows.length, stocks);
+const board = read("market").tomorrow;
+if (board != null) {
+  const allowed = new Set(rows.filter(s=>s.eligible && s.close>0).map(s=>s.symbol));
+  assert.equal(new Set(board.map(s=>s.symbol)).size,board.length);
+  for (const s of board) {
+    assert(allowed.has(s.symbol));
+    assert(!s.surge || (s.observations >= 12 && s.multiple >= 1.5 && s.qty > 0));
+    assert(!s.lag || s.peers >= 3);
+  }
+}
 assert.equal(read("status").day, day);
 assert.equal(new Set(rows.map((r) => r.symbol)).size, stocks);
 for (const row of rows) {

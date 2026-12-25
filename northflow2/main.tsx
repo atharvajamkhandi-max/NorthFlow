@@ -1,3 +1,4 @@
+import { Tomorrow, type Candidate } from "./Tomorrow";
 import { lazy, Suspense } from "react";
 const Advanced = lazy(() =>
   import("./Advanced").then((m) => ({ default: m.Advanced })),
@@ -63,6 +64,7 @@ type Stock = Partial<Record<Horizon, number>> & {
   file: string | null;
 };
 type Market = {
+  tomorrow?: Candidate[] | null;
   day: string;
   indices: {
     index_name: string;
@@ -560,6 +562,7 @@ function App({ market: m }: { market: Market }) {
                 Last 365 calendar days by NSE listing date, including transfers.
               </small>
             )}
+            {page === 0 && <Tomorrow data={m.tomorrow} rows={rows} day={m.day} open={open} pin={pin} />}
             {!active ? (
               <p>
                 {page === 3 && !stars.length

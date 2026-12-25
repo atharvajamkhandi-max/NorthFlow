@@ -57,9 +57,11 @@ for timeframe in ("Daily","Weekly"):
     for row in hits.to_dict("records"):
         signals.setdefault(row["symbol"],[]).extend(f"{timeframe} / {name}" for name in SETUPS if row[name])
 q["swing"]=q.symbol.map(signals)
-meta=dict(schema=4,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
+from analytics.next_session import prepare
+tomorrow=prepare(db,day,q)
+meta=dict(schema=5,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
 (OUT/'status.json').write_text(json.dumps(meta))
-(OUT/'market.json').write_text(json.dumps(dict(**meta,indices=records(indices),rows=records(q)),separators=(',',':')))
+(OUT/'market.json').write_text(json.dumps(dict(**meta,tomorrow=None if tomorrow is None else records(tomorrow),indices=records(indices),rows=records(q)),separators=(',',':')))
 print(meta)
 
 assets=ROOT/'dashboard/assets'

@@ -131,6 +131,9 @@ def render_signal_desk(end):
     choice = shortcuts.segmented_control("Quick scans", list(presets),
         format_func=lambda label: f"{label} ({int(presets[label].sum())})",
         label_visibility="collapsed", key="desk_scan")
+    if st.toggle("Tomorrow’s watchlist", key="desk_next"):
+        show_next_session(ranked, end, query, presets.get(choice))
+        return
     if query or choice:
         matches = ranked[presets[choice]] if choice else ranked
         if query:
@@ -189,3 +192,54 @@ def render_context(ranked, end, rising, falling):
             <span>Above EMA 50<br><small>Advance / decline {ratio}</small></span></div>
           <div><small>Leading industries · 1D</small>{leaders or 'No eligible industries'}</div>
         </div>""")
+
+
+@st.cache_data(max_entries=3, ttl=300, show_spinner=False)
+def next_rows(day, version):
+    from analytics.next_session import prepare
+    universe = pd.read_parquet(DATA_DIR / "quality_scan.parquet")
+    if set(universe._day) != {day}:
+        return None
+    with closing(Database().get_connection()) as conn:
+        return prepare(conn, day, universe)
+
+
+def show_next_session(ranked, end, query, preset):
+    path = DATA_DIR / "quality_scan.parquet"
+    board = next_rows(str(end)[:10], path.stat().st_mtime_ns) if path.exists() else None
+    if board is None:
+        st.info("Next-session research needs a matching daily scan and 21 sessions of history.")
+        return
+    if preset is not None:
+        ranked = ranked[preset]
+    if query:
+        cols = ranked[["symbol","company_name","industry","macro_sector"]].fillna("")
+        ranked = ranked[cols.apply(lambda s: s.str.contains(query,case=False,regex=False)).any(axis=1)]
+    board = board[board.symbol.isin(ranked.symbol)]
+    groups = {"Priority":"priority", "Near breakout":"near", "Peers ahead":"lag", "Delivery":"surge"}
+    key = st.radio("Next trading session", list(groups), horizontal=True,
+                   format_func=lambda name: f"{name} ({int(board[groups[name]].sum())})")
+    picks = board[board[groups[key]]].copy()
+    if key == "Delivery":
+        picks = picks.sort_values("multiple", ascending=False)
+    st.caption("Delivery compares shares with the prior 20 sessions, requiring 12 valid observations. "
+               "Higher delivery can also accompany selling. Peer returns exclude the stock itself.")
+    if picks.empty:
+        st.info("No matches in this group for the selected filters.")
+        return
+    picks["Evidence"] = picks.apply(lambda row: " · ".join(label for field,label in
+        [("near","Near high"),("lag","Peers ahead"),("surge","Delivery surge"),
+         ("tight","Tighter ranges"),("qualified","Qualified setup")] if row[field])
+         + ("" if row.firm else " · Weak close"), axis=1)
+    picks["Industry"] = picks.symbol.map(ranked.set_index("symbol").industry)
+    picks["vs high %"] = -picks.gap
+    table = picks[["symbol","Evidence","multiple","qty","typical","observations","delivery_pct",
+                   "vs high %","move","peer","breadth","leaders","Industry"]].rename(columns={
+      "symbol":"Stock","multiple":"Delivery ×","qty":"Delivered","typical":"Median",
+      "observations":"Days / 20","delivery_pct":"Delivery %","move":"5D %","peer":"Peers 5D %",
+      "breadth":"Peers rising %","leaders":"Leading peers"}).round(2)
+    st.dataframe(table, hide_index=True, height=min(325,40+36*len(table)))
+    st.caption("Priority requires a firm close near the prior 20-day high plus supporting evidence. "
+               "Peers ahead requires 3+ peers, 60% rising and a 2-point lead. Peer moves capped at ±10%.")
+    ordered = picks[["symbol"]].merge(ranked,on="symbol",how="left")
+    inline_results(ordered, end, "next_" + groups[key])
