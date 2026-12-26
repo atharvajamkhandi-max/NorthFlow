@@ -1,0 +1,17 @@
+{
+  "raw": 1987501,
+  "invalid_or_prelisting": 14121,
+  "unmapped": 105075,
+  "files": {
+    "data\\chart_history\\2024.parquet": "384d62efd865e7951acb008c37e58e333b053b0f295d0e8885f1d9ffac781cd7",
+    "data\\chart_history\\2025.parquet": "37d2d21dcfc6b06ae90afffaf29cc51904ae33f1e30c261e99ec6d4f83148a0f",
+    "data\\chart_history\\2026.parquet": "893f2558b78c3d83f8e7c99dc1ea3be606cf71cce6903e19d566bb27a99851d1"
+  },
+  "delivery_rows": 1360166,
+  "sessions": 695,
+  "jumps_over_25pct": 374,
+  "span": [
+    "2024-03-18",
+    "2026-12-24"
+  ]
+}

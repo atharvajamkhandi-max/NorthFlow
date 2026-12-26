@@ -1,0 +1,2 @@
+# Decision · Research only
+No promotion. Require dated constituent history, verified action adjustment, costed fill and capacity tests, an untouched prospective sample, reliable calibration versus base rates and positive net results with multiplicity-adjusted incremental evidence across regimes. Do not replace the frozen ranking or publish experimental probabilities. Daily UI and market pipeline unchanged.

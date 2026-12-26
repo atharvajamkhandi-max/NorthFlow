@@ -1,0 +1,4 @@
+# Classification
+classification.csv records 3,363 symbols from stocks, linking the Indian market to macro_sector, industry, basic_industry and symbol. Reference sector, source, confidence and effective fields come from classification_v3 and are not independently verified history. Missing fields stay unknown. Optional corrections.csv keyed by symbol can override snapshot fields with a correction note. Apply only after review. No historical remapping by effective date is claimed.
+
+[Nifty historical reports](https://www.niftyindices.com/reports/historical-data) provide an official index reference. A price series does not identify historical members. Use archived membership changes and corporate identifiers before promotion. No point-in-time capitalizations were available. Static membership creates survivorship and taxonomy bias.

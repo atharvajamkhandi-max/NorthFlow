@@ -1,0 +1,4 @@
+# Models
+SF01-P base uses strategy-specific daily percentile sums in scores(). Combined weights sector strength and stock percentile equally. Sector_first requires sector strength ≥0.70 then ranks stocks. Hierarchy adds within-sector rank to strength. v32 reconstructs screen_shadow with frozen weights and Smallcap 250 excess when available. It is not an archive of actual published calls. Exclude missing v32 from its own ranking. Missing optional benchmark uses synthetic market instead and must receive a new experiment ID.
+
+Logit fits a regularized expanding sample. Rolling limits training to 252 sessions after purge. Analog uses ridge over Gaussian similarities to 24 historical landmarks. Ranking uses the 7% target only. Clipped similarity scores are not probabilities. These learned models are for the three specific strategies. Broad leader is a rule comparator.

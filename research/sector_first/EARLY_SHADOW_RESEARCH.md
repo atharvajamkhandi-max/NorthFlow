@@ -1,0 +1,2 @@
+# Shadow
+Require a leading sector, at least three percentage points of 15-session underperformance versus other members and exclusion of prior top-decile leaders. SF01-P later shadow. Positive peer-relative recovery, volume above average and expanding breadth produced 44.6% hits on 344 selections versus 53.1% on 510 gap-ranked selections. Net exits averaged −2.6% versus −4.3%. Requiring recent gains by earlier leaders hit 43.9%. Coverage differs. These are lagged associations, not evidence of causal transmission.

@@ -1,0 +1,2 @@
+# Early reversal
+Require a drawdown of at least 15% from the prior rolling 45-session high three sessions ago and positive three-session recovery. SF01-F later reversal. Wider three-day ranges gave a 9.12 percentage point high-minus-low quintile hit spread, with −1.68 points in exit return spread. SF01-P later reversal sector_first improved average net exit to −1.00% from −2.8% for v32. The paired interval includes zero. No reliable reversal trigger established.

@@ -1,0 +1,8 @@
+{
+  "trades.parquet": "bd3925c2210bcb7594d15727a641758eba441114c36e6211e141ecf884ead026",
+  "benchmark.parquet": "e4219fa15a7c78c820f232fa14069af06af19dc563a19a643b803eb2dbea3a3f",
+  "nse_listings.csv": "d0156fdf560572137120ab06a401834cd6c03859deb6d8ffccc8a1d9ca794761",
+  "overview_indices.csv": "88474a0825729441f5b3c5fd9658c6065338b9447c6589848c39356d371d9c16",
+  "classification_v3.csv": "71a6c0236bf8b0e856efac13d81c8edea84d3451d35b5bd2da79a976f9d7ddc4",
+  "classification.csv": "4a14b5c2626e779a2a78333547b1117cd0d9fa21ad9812bb675fcd5e8a3d2b36"
+}
