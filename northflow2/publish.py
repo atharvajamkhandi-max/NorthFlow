@@ -46,7 +46,7 @@ bars=bars[bars.symbol.isin(q.symbol)&(bars.date<=day)&(bars.low>0)&(bars.high>=b
 bars['date']=bars.date.dt.strftime('%Y-%m-%d')
 # Drop pre-listing ticker history for newly listed names with reused symbols.
 dates=bars.symbol.map(listings.listed)
-bars=bars[dates.isna() | bars.date.ge(dates)].copy()
+bars=bars[bars.date.ge(dates.fillna(""))].copy()
 q['sessions']=q.symbol.map(bars.groupby('symbol').size()).fillna(0).astype(int)
 # Four compressed blocks for on-demand rule scans, not downloaded on startup.
 import gzip
