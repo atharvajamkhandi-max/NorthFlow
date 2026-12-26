@@ -1,3 +1,15 @@
+import { Builder } from "./Builder";
+import { type Plan } from "./signals";
+import { Controls, defaults, Mark, SectorIcon } from "./Display";
+import {
+  LayoutGrid,
+  Table2,
+  Maximize2,
+  TrendingUp,
+  TrendingDown,
+  Sparkles,
+  Radio,
+} from "lucide-react";
 import { Tomorrow, type Candidate } from "./Tomorrow";
 import { lazy, Suspense } from "react";
 const Advanced = lazy(() =>
@@ -55,6 +67,8 @@ type Stock = Partial<Record<Horizon, number>> & {
   cap: number | null;
   delivery: number | null;
   listed: string | null;
+  sessions?: number;
+  ipo?: string | null;
   pattern: string | null;
   reason: string | null;
   rank_score: number | null;
@@ -94,6 +108,7 @@ const tabs = [
     "Intra",
     "Setups & entries",
     "Market mood",
+    "Recent IPOs",
   ],
   icons = [
     ChartCandlestick,
@@ -104,6 +119,7 @@ const tabs = [
     ChartCandlestick,
     ListFilter,
     Activity,
+    Sparkles,
   ];
 const key = "northflow.watchlists.v1";
 type List = {
@@ -124,7 +140,45 @@ function saved() {
 }
 function App({ market: m }: { market: Market }) {
   const [advanced, terminal] = useState(false);
-  const [page, nav] = useState(0),
+  const [age, setAge] = useState(365);
+  const [layout, view] = useState(2),
+    [settings, configure] = useState(defaults);
+  const [custom, filterBy] = useState<Set<string> | null>(null),
+    [stage, qualify] = useState("All");
+  const [deskList, focusList] = useState<Stock[] | null>(null);
+  const [intra, seed] = useState("");
+  function apply(hits: Set<string> | null, spec?: Plan) {
+    filterBy(hits);
+    pick("");
+    if (!spec) return;
+    const terms = spec.groups.flatMap((g) =>
+      g.rules.flatMap((r) => [r.a, r.b]),
+    );
+    const tf =
+      terms.find((t) =>
+        ["EMA", "SMA", "RSI", "MACD", "Signal", "Histogram"].includes(t.field),
+      )?.tf || terms[0].tf;
+    const ns = (name: string) => [
+      ...new Set(
+        terms.filter((t) => t.tf === tf && t.field === name).map((t) => t.n),
+      ),
+    ];
+    const mac = terms.find(
+      (t) => t.tf === tf && ["MACD", "Signal", "Histogram"].includes(t.field),
+    );
+    configure({
+      ...defaults,
+      tf,
+      ema: ns("EMA").join(","),
+      sma: ns("SMA").join(","),
+      rsi: ns("RSI")[0] || 0,
+      macd: !!mac,
+      fast: mac?.n || 12,
+      slow: mac?.slow || 26,
+      signal: mac?.signal || 9,
+    });
+  }
+  const [page, nav] = useState(7),
     [query, search] = useState(""),
     [sector, group] = useState(""),
     [pattern, setup] = useState(""),
@@ -182,30 +236,44 @@ function App({ market: m }: { market: Market }) {
   const sectors = [
     ...new Set(m.rows.map((s) => s.macro_sector).filter(Boolean)),
   ].sort();
-  const labels = (s: Stock) => [...(s.pattern?.split(" + ") || []), ...(page === 1 ? s.swing || [] : [])];
-  const patterns = [
-    ...new Set(
-      m.rows.flatMap(labels).filter(Boolean),
-    ),
-  ].sort();
+  const labels = (s: Stock) => [
+    ...(s.pattern?.split(" + ") || []),
+    ...(s.swing || []),
+    ...(s.ipo ? ["IPO / " + s.ipo] : []),
+  ];
+  const patterns = [...new Set(m.rows.flatMap(labels).filter(Boolean))].sort();
   const [rules, setRules] = useState(empty);
   const [industry, setIndustry] = useState("");
   const [horizon, choose] = useState<Horizon>("Monthly"),
     [audit, inspect] = useState(false);
-  const rows = (
+  const pool = (
     page === 6
       ? m.rows
-          .filter((s) => audit || s.reason === "Qualified")
+          .filter(
+            (s) =>
+              audit || s.reason === "Qualified" || !!s.swing?.length || !!s.ipo,
+          )
           .map((s) => ({ ...s, rank_score: s[horizon] ?? s.rank_score }))
-      : m.rows
+      : page === 0 && deskList
+        ? deskList
+        : m.rows
   )
     .filter(
       (s) =>
-        (page !== 1 || matches(s, rules)) &&
+        page !== 8 ||
+        !!(
+          s.listed &&
+          s.listed <= m.day &&
+          Date.parse(m.day) - Date.parse(s.listed) <= age * 86400000
+        ),
+    )
+    .filter(
+      (s) =>
+        (page !== 1 ||
+          (matches(s, rules) && (!custom || custom.has(s.symbol)))) &&
         (!industry || s.industry === industry) &&
         (page !== 3 || stars.includes(s.symbol)) &&
         (!sector || s.macro_sector === sector) &&
-        (!pattern || labels(s).includes(pattern)) &&
         (!cap || (s.cap != null && s.cap >= cap)) &&
         (s.symbol + " " + s.company_name + " " + s.industry)
           .toLowerCase()
@@ -219,18 +287,81 @@ function App({ market: m }: { market: Market }) {
             s.listed <= m.day &&
             Date.parse(m.day) - Date.parse(s.listed) <= 365 * 86400000)),
     )
-    .sort(
-      (a, b) =>
-        (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity) ||
-        a.symbol.localeCompare(b.symbol),
+    .sort((a, b) =>
+      page === 0 && deskList
+        ? 0
+        : (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity) ||
+          a.symbol.localeCompare(b.symbol),
     );
+  const stages = ["All", "Qualified", "Reclaim", "Forming", "Swing", "IPO"];
+  const stageMatch = (s: Stock, t: string) =>
+    t === "All" ||
+    s.state === t ||
+    s.reason === t ||
+    (t === "Swing" && !!s.swing?.length) ||
+    (t === "IPO" && !!s.ipo);
+  const base = pool.filter((s) => stageMatch(s, stage));
+  const counts = new Map<string, number>();
+  for (const s of base)
+    for (const label of new Set(labels(s)))
+      if (label) counts.set(label, (counts.get(label) || 0) + 1);
+  const rows = base.filter((s) => !pattern || labels(s).includes(pattern));
+  if ((page === 8 || tag === "Recent IPOs") && sort === "rank_score")
+    rows.sort((a, b) => (b.listed || "").localeCompare(a.listed || ""));
   const [limit, showMore] = useState(80);
   useEffect(() => showMore(80), [query, sector, pattern, cap, sort, tag, page]);
   const active = rows.find((x) => x.symbol === symbol) || rows[0];
+  const index = active ? rows.indexOf(active) : 0;
+  const size = Math.max(1, layout) * 2,
+    first = Math.floor(index / size) * size;
+  useEffect(() => {
+    if (![0, 1, 3, 6, 8].includes(page) || (page === 3 && manage)) return;
+    function keys(e: KeyboardEvent) {
+      if (
+        !rows.length ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        (e.target as HTMLElement)?.closest(
+          "input,textarea,select,[contenteditable=true],.plot",
+        )
+      )
+        return;
+      const step = page !== 0 && layout ? layout : 1;
+      const delta = (
+        {
+          ArrowDown: step,
+          ArrowUp: -step,
+          ArrowLeft: -1,
+          ArrowRight: 1,
+        } as Record<string, number>
+      )[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      const next = Math.max(0, Math.min(rows.length - 1, index + delta));
+      pick(rows[next].symbol);
+      showMore((n) => Math.max(n, next + 1));
+      requestAnimationFrame(() =>
+        document
+          .querySelector(
+            ".workspace aside .selected,.gridcard.active,.table tr.active",
+          )
+          ?.scrollIntoView({ block: "nearest" }),
+      );
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  });
   const rising = m.rows.filter((x) => (x.change ?? 0) > 0).length,
     falling = m.rows.filter((x) => (x.change ?? 0) < 0).length;
   function reset() {
+    setAge(365);
     setRules(empty);
+    filterBy(null);
+    qualify("All");
+    focusList(null);
+    pick("");
     setIndustry("");
     search("");
     group("");
@@ -238,7 +369,12 @@ function App({ market: m }: { market: Market }) {
     min(0);
     scan("All");
   }
-  function open(s: Stock) {
+  function open(s: Stock, advancedMode = false) {
+    if (page !== 0) {
+      reset();
+      focusList(rows);
+    }
+    terminal(advancedMode);
     pick(s.symbol);
     nav(0);
     window.scrollTo(0, 0);
@@ -268,12 +404,14 @@ function App({ market: m }: { market: Market }) {
                 key={t}
                 className={page === i ? "on" : ""}
                 onClick={() => {
-                  if (page === 3 || i === 3 || i === 2 || i === 6) {
+                  if (page !== i || deskList) {
                     reset();
                     inspect(false);
                     rank("rank_score");
                   }
                   setIndustry("");
+                  seed("");
+                  terminal(false);
                   nav(i);
                 }}
               >
@@ -352,15 +490,58 @@ function App({ market: m }: { market: Market }) {
           <button onClick={() => setIndustry("")}>{industry} ×</button>
         )}{" "}
         {page === 7 ? (
-          <Mood
-            alerts={() => {
-              reset();
-              editor(true);
-              nav(3);
-            }}
-          />
+          <>
+            <div className="moodstats">
+              <div>
+                <TrendingUp />
+                Advancing<strong>{rising.toLocaleString()}</strong>
+                <progress value={rising} max={rising + falling || 1} />
+              </div>
+              <div>
+                <TrendingDown />
+                Declining<strong>{falling.toLocaleString()}</strong>
+                <progress value={falling} max={rising + falling || 1} />
+              </div>
+              <button
+                onClick={() => {
+                  reset();
+                  scan("Breakouts");
+                  nav(1);
+                }}
+              >
+                <Radio />
+                20D breakouts
+                <strong>{m.rows.filter((s) => s.breakout).length}</strong>
+                <small>Explore charts →</small>
+              </button>
+              <button
+                onClick={() => {
+                  reset();
+                  setAge(365);
+                  nav(8);
+                }}
+              >
+                <Sparkles />
+                New listings · ≤ 5 bars
+                <strong>
+                  {
+                    m.rows.filter((s) => s.ipo && (s.sessions ?? 99) <= 5)
+                      .length
+                  }
+                </strong>
+                <small>Browse recent IPOs →</small>
+              </button>
+            </div>
+            <Mood
+              alerts={() => {
+                reset();
+                editor(true);
+                nav(3);
+              }}
+            />
+          </>
         ) : page === 5 ? (
-          <Intra />
+          <Intra initial={intra} />
         ) : page === 4 ? (
           <Research
             day={m.day}
@@ -399,7 +580,9 @@ function App({ market: m }: { market: Market }) {
                     nav(1);
                   }}
                 >
-                  <b>{n}</b>
+                  <b>
+                    <SectorIcon name={n} /> {n}
+                  </b>
                   <Move
                     v={
                       valid.length
@@ -443,19 +626,49 @@ function App({ market: m }: { market: Market }) {
                       inspect(!audit);
                     }}
                   >
-                    {audit ? "Show qualified only" : "Check any stock"}
+                    {audit ? "Show setup candidates" : "Check any stock"}
                   </button>
                 </div>
                 <small>
                   {m.rows.some((s) => s[horizon] != null)
                     ? "Ranked by horizon"
                     : "Archive · original scores only"}{" "}
-                  · Seven-session averages above ₹1 Cr and at least 40,000
-                  shares. Select a symbol to open its chart.
+                  · Qualified uses the liquidity gate. Swing and IPO
+                  observations are shown separately.
                 </small>
               </>
             )}
-            {page === 1 && <Rules scan={rules} set={setRules} />}
+            {page === 8 && (
+              <div className="tools">
+                {[7, 30, 90, 365].map((n) => (
+                  <button
+                    key={n}
+                    className={age === n ? "on" : ""}
+                    onClick={() => {
+                      setAge(n);
+                      pick("");
+                    }}
+                  >
+                    Last {n} days
+                  </button>
+                ))}
+                <small>
+                  NSE listing dates include transfers · Newest first · Listing
+                  range uses actual post-listing bars
+                </small>
+              </div>
+            )}
+            {page === 1 && (
+              <>
+                <Builder day={m.day} apply={apply} />
+                <Rules scan={rules} set={setRules} />
+              </>
+            )}
+            {page === 0 && deskList && (
+              <button onClick={reset}>
+                Filtered list · {deskList.length} ×
+              </button>
+            )}
             <div className={"filters " + (more ? "expanded" : "")}>
               <label>
                 <Search size={16} />
@@ -463,7 +676,10 @@ function App({ market: m }: { market: Market }) {
                   aria-label="Search"
                   placeholder="Symbol, company or industry"
                   value={query}
-                  onChange={(e) => search(e.target.value)}
+                  onChange={(e) => {
+                    focusList(null);
+                    search(e.target.value);
+                  }}
                 />
               </label>
               <button className="mobile" onClick={() => expand(!more)}>
@@ -509,7 +725,13 @@ function App({ market: m }: { market: Market }) {
                   <button
                     key={t}
                     className={tag === t ? "on" : ""}
-                    onClick={() => scan(t)}
+                    onClick={() => {
+                      scan(t);
+                      setup("");
+                      qualify("All");
+                      pick("");
+                      focusList(null);
+                    }}
                   >
                     {t}
                   </button>
@@ -551,6 +773,75 @@ function App({ market: m }: { market: Market }) {
                 Export CSV
               </button>
             </div>
+            {(page === 1 || page === 6 || page === 8) && (
+              <>
+                <div className="tools">
+                  {stages.map((t) => (
+                    <button
+                      key={t}
+                      className={stage === t ? "on" : ""}
+                      onClick={() => {
+                        qualify(t);
+                        setup("");
+                        pick("");
+                      }}
+                    >
+                      {t} · {pool.filter((s) => stageMatch(s, t)).length}
+                    </button>
+                  ))}
+                </div>
+                <div className="chips">
+                  <button
+                    className={!pattern ? "on" : ""}
+                    onClick={() => {
+                      setup("");
+                      pick("");
+                    }}
+                  >
+                    All patterns · {base.length}
+                  </button>
+                  {[
+                    ...new Set([
+                      ...(page === 8
+                        ? []
+                        : [
+                            "Base-to-Boost",
+                            "Coil Release",
+                            "Daily / Hidden divergence",
+                          ]),
+                      ...counts.keys(),
+                      ...(pattern ? [pattern] : []),
+                    ]),
+                  ].map((p) => (
+                    <button
+                      key={p}
+                      className={pattern === p ? "on" : ""}
+                      onClick={() => {
+                        setup(pattern === p ? "" : p);
+                        pick("");
+                      }}
+                    >
+                      {p} <b>{counts.get(p) || 0}</b>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {page !== 0 && (
+              <div className="tools">
+                {[2, 3, 0].map((n) => (
+                  <button
+                    key={n}
+                    className={layout === n ? "on" : ""}
+                    onClick={() => view(n)}
+                  >
+                    {n ? <LayoutGrid size={15} /> : <Table2 size={15} />}
+                    {n ? n + " columns" : "Table"}
+                  </button>
+                ))}
+                <small>{rows.length} matches · ← → adjacent · ↑ ↓ row</small>
+              </div>
+            )}
             {cap > 0 && (
               <small>
                 Market cap available for {m.caps} of {m.rows.length}. Unknown
@@ -562,7 +853,15 @@ function App({ market: m }: { market: Market }) {
                 Last 365 calendar days by NSE listing date, including transfers.
               </small>
             )}
-            {page === 0 && <Tomorrow data={m.tomorrow} rows={rows} day={m.day} open={open} pin={pin} />}
+            {page === 0 && (
+              <Tomorrow
+                data={m.tomorrow}
+                rows={rows}
+                day={m.day}
+                open={open}
+                pin={pin}
+              />
+            )}
             {!active ? (
               <p>
                 {page === 3 && !stars.length
@@ -585,9 +884,25 @@ function App({ market: m }: { market: Market }) {
                     Advanced terminal
                   </button>
                 </div>
+                <div className="tools">
+                  <button
+                    onClick={() => {
+                      seed(active.symbol);
+                      nav(5);
+                    }}
+                  >
+                    Intraday · {active.symbol}
+                  </button>
+                  <small>
+                    {index + 1} / {rows.length} · ↑ ↓ or ← → to change stock{" "}
+                    {active.listed && " · Listed " + active.listed}{" "}
+                    {active.sessions && " · " + active.sessions + " bars"}{" "}
+                    {active.ipo}
+                  </small>
+                </div>
                 {advanced ? (
                   <Suspense fallback={<p>Loading studies…</p>}>
-                    <Advanced rows={rows} day={m.day} symbol={symbol} />
+                    <Advanced rows={rows} day={m.day} symbol={active.symbol} />
                   </Suspense>
                 ) : (
                   <div className="workspace">
@@ -595,6 +910,7 @@ function App({ market: m }: { market: Market }) {
                       <div className="quote">
                         <div>
                           <strong>
+                            <Mark key={active.symbol} symbol={active.symbol} />{" "}
                             {active.symbol} {pin(active)}
                           </strong>
                           <small>
@@ -643,7 +959,9 @@ function App({ market: m }: { market: Market }) {
                           onClick={() => pick(s.symbol)}
                         >
                           <div>
-                            <b>{s.symbol}</b>
+                            <b>
+                              <Mark symbol={s.symbol} /> {s.symbol}
+                            </b>
                             <small>{s.company_name}</small>
                           </div>
                           <div>
@@ -660,6 +978,75 @@ function App({ market: m }: { market: Market }) {
                     </aside>
                   </div>
                 )}
+              </>
+            ) : layout ? (
+              <>
+                <Controls value={settings} set={configure} />
+                <div className="tools">
+                  <button
+                    disabled={!first}
+                    onClick={() => pick(rows[first - size].symbol)}
+                  >
+                    ← Previous
+                  </button>
+                  {first + 1}–{Math.min(first + size, rows.length)} of{" "}
+                  {rows.length}
+                  <button
+                    disabled={first + size >= rows.length}
+                    onClick={() => pick(rows[first + size].symbol)}
+                  >
+                    Next →
+                  </button>
+                </div>
+                <div className={"chartgrid cols" + layout}>
+                  {rows.slice(first, first + size).map((s) => (
+                    <article
+                      key={s.symbol}
+                      className={"gridcard " + (s === active ? "active" : "")}
+                      onClick={() => pick(s.symbol)}
+                    >
+                      <div className="quote">
+                        <button title={s.company_name} onClick={() => open(s)}>
+                          <Mark symbol={s.symbol} />
+                          <b>{s.symbol}</b>
+                        </button>
+                        <span>
+                          ₹{fmt(s.close)} <Move v={s.change} />
+                        </span>
+                        {pin(s)}
+                      </div>
+                      <small>
+                        {s.company_name} · {s.industry}{" "}
+                        {s.listed && " · Listed " + s.listed}{" "}
+                        {s.sessions != null && " · " + s.sessions + " bars"}{" "}
+                        {s.close == null && " · Historical only"}
+                      </small>
+                      {s.file ? (
+                        <Chart settings={settings} file={s.file} day={m.day} />
+                      ) : (
+                        <p>No chart available</p>
+                      )}
+                      <div className="tools">
+                        <span>
+                          {labels(s).join(" · ") || s.reason || "Unrated"}{" "}
+                          {s.state}
+                        </span>
+                        <button onClick={() => open(s, true)}>
+                          <Maximize2 size={14} />
+                          Advanced
+                        </button>
+                        <button
+                          onClick={() => {
+                            seed(s.symbol);
+                            nav(5);
+                          }}
+                        >
+                          Intra
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </>
             ) : (
               <section className="table">
@@ -696,10 +1083,16 @@ function App({ market: m }: { market: Market }) {
                   </thead>
                   <tbody>
                     {rows.slice(0, limit).map((s) => (
-                      <tr key={s.symbol}>
+                      <tr
+                        className={s === active ? "active" : ""}
+                        key={s.symbol}
+                      >
                         <td>{pin(s)}</td>
                         <td>
-                          <button onClick={() => open(s)}>{s.symbol}</button>
+                          <button onClick={() => open(s)}>
+                            <Mark symbol={s.symbol} />
+                            {s.symbol}
+                          </button>
                         </td>
                         <td>{fmt(s.close)}</td>
                         <td>

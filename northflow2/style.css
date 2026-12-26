@@ -458,3 +458,42 @@ nav {
 .tomorrow .tools {margin:10px 0;flex-wrap:wrap}
 .tomorrow details {margin-top:12px;color:var(--dim)}
 @media(max-width:820px){.tomorrow article {grid-template-columns:1fr;gap:6px}.tomorrow summary small {display:block;margin:4px 0}}
+
+/* Discovery workspace */
+body, main, header, .ticker {background:#000}
+header{gap:15px}header nav{overflow:auto;scrollbar-width:thin}header nav button{white-space:nowrap}
+.mark{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;flex:none;border-radius:7px;background:#132a24;color:#8af1cd;font-size:10px;vertical-align:middle;overflow:hidden}
+.mark img{width:100%;height:100%;background:white;object-fit:contain;padding:2px}
+.sectors b,aside b,.builder summary{display:flex;align-items:center;gap:8px}
+.moodstats,.chartgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.moodstats>*{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:14px 16px;text-align:left;border:1px solid #2b2c2d;border-radius:12px;background:linear-gradient(125deg,#101413,#030303);color:#c2cac7;font-size:13px}
+.moodstats svg{grid-area:1/2;color:#49d8aa;width:18px}
+.moodstats strong,.moodstats small,.moodstats progress{grid-column:1/-1;color:white}
+.moodstats strong{font-size:24px}
+.moodstats progress{height:6px;width:100%;accent-color:#38d6a2}
+.moodstats>*:nth-child(2) svg{color:#ff6671}
+.moodstats>*:nth-child(2) progress{accent-color:#ff6671}
+.moodstats small{color:var(--mint)}
+.builder{border:1px solid #2a302e;padding:12px;border-radius:10px;background:#070807}
+.builder summary{color:var(--mint);cursor:pointer;font-weight:600}
+.builder fieldset{border:none;min-width:0;margin:0;padding:0}
+.builder .tools,.study{gap:6px;padding:5px 0}
+.builder :is(input,button,select),.study :is(input,button,select),.chips button{border:1px solid #292d30;border-radius:6px;padding:5px 8px;font-size:12px;width:auto;background:#101111;margin:0}
+.builder input[type=number],.study input[type=number]{width:65px}
+.builder button.run{background:#128268;color:white;font-weight:600;padding:7px 16px}
+.rulegroup{padding:5px 10px;border-left:2px solid #229779;margin:6px 0;background:#050605}
+.study label{flex:none;font-size:12px}.study input{width:118px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips b{color:#71d7b2}
+.chips button.on,.study button.on,.gridcard.active,tr.active{border-color:#23ac83;background:#071512;color:#8cf1cd}
+.chartgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gridcard{border:1px solid #292c2f;min-width:0;overflow:hidden;border-radius:10px;padding:8px 12px;background:#040404}
+.gridcard .quote{padding:0 0 4px;flex-wrap:wrap}
+.gridcard .quote b{font-size:14px;letter-spacing:0}
+.gridcard button{padding:4px;background:transparent}
+.gridcard>small,.gridcard .legend{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:22px;font-size:11px}
+.gridcard .plot{height:278px;background:black}
+.gridcard .tools{padding:6px 0 0;border-top:1px solid var(--edge);font-size:11px}
+.gridcard .tools span{margin-right:auto;max-width:62%}
+@media(max-width:1100px){.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.moodstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.chartgrid{grid-template-columns:100%}.moodstats>*{padding:10px;font-size:11px}.chips{flex-wrap:nowrap;overflow:auto}.chips button{white-space:nowrap}.builder select{max-width:135px}}

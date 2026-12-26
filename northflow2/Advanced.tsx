@@ -26,8 +26,12 @@ export function Advanced({
   symbol: string;
 }) {
   const [html, show] = useState(""),
-    [group, choose] = useState("Leaders"),
+    [group, choose] = useState("Filtered"),
     [start, page] = useState(0);
+  useEffect(() => {
+    page(0);
+    choose("Filtered");
+  }, [symbol]);
   const ranked = rows
     .filter((r) => r.file && r.stock_strength_score != null)
     .sort(
@@ -50,8 +54,27 @@ export function Advanced({
   const pool = groups[group],
     offset = start >= pool.length ? 0 : start;
   const focus = pool.find((r) => r.symbol === symbol);
-  const ordered = focus && group === "Leaders" ? [focus, ...pool.filter(r => r !== focus)] : pool;
+  const ordered =
+    focus && (group === "Leaders" || group === "Filtered")
+      ? [focus, ...pool.filter((r) => r !== focus)]
+      : pool;
   const batch = ordered.slice(offset, offset + 12);
+  useEffect(() => {
+    const change = (e: MessageEvent) => {
+      if (
+        e.source !==
+          document.querySelector<HTMLIFrameElement>(
+            'iframe[title="Advanced chart terminal"]',
+          )?.contentWindow ||
+        e.data?.type !== "nf-batch"
+      )
+        return;
+      if (e.data.next && offset + 12 < pool.length) page(offset + 12);
+      if (!e.data.next && offset >= 12) page(offset - 12);
+    };
+    window.addEventListener("message", change);
+    return () => window.removeEventListener("message", change);
+  }, [offset, pool.length]);
   const ids = batch.map((r) => r.symbol).join("|");
   useEffect(() => {
     const c = new AbortController();
@@ -79,6 +102,18 @@ export function Advanced({
         };
         show(
           template
+            .replace(
+              "</body>",
+              `<script>document.addEventListener("keydown",e=>{
+            if(e.target.closest("input,select,textarea,[contenteditable=true]")||!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))return
+            const all=Array.from(document.querySelectorAll("button.stock")),i=all.findIndex(x=>x.getAttribute("aria-pressed")==="true")
+            if(i<0)return
+            e.preventDefault();e.stopImmediatePropagation()
+            const j=i+(["ArrowDown","ArrowRight"].includes(e.key)?1:-1)
+            if(all[j]){all[j].click();document.querySelector('button.stock[aria-pressed="true"]')?.scrollIntoView({block:"nearest"})}
+            else parent.postMessage({type:"nf-batch",next:j>i},"*")
+            },true)</script></body>`,
+            )
             .replace(
               "<!-- CHART_ENGINE -->",
               () => "<script>" + engine + "</script>",

@@ -1,4 +1,6 @@
-import { aggregate, rsi } from "./studies";
+import { aggregate } from "./studies";
+import { series as study, term } from "./signals";
+import { type Settings, Controls, defaults } from "./Display";
 import { asset } from "./snapshot";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -10,19 +12,28 @@ import {
   type Time,
 } from "lightweight-charts";
 type Bar = [string, number, number, number, number, number];
-export function Chart({ file, day }: { file: string | null; day: string }) {
+export function Chart({
+  file,
+  day,
+  settings,
+}: {
+  settings?: Settings;
+  file: string | null;
+  day: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [range, zoom] = useState(65),
-    [ema, show] = useState(true),
     [error, fail] = useState("");
-  const [tf, frame] = useState("Daily"),
-    [end, until] = useState(""),
-    [osc, toggle] = useState(false),
-    [pair, periods] = useState("20/50");
+  const [local, configure] = useState(defaults);
+  const config = settings ?? local;
+  const { tf } = config;
+  const [end, until] = useState("");
+  const [notice, hint] = useState("");
   const [legend, set] = useState("");
   useEffect(() => {
     const ac = new AbortController();
     set("");
+    hint("");
     fail("");
     const chart = createChart(ref.current!, {
       autoSize: true,
@@ -73,55 +84,75 @@ export function Chart({ file, day }: { file: string | null; day: string }) {
           close,
         }));
         candles.setData(series);
-        vol.setData(
-          series.map(({ time, open, close }, i) => ({
-            time,
-            value: rows[i][5] || 0,
-            color: (close >= open ? up : down) + "69",
-          })),
-        );
-        if (osc) {
-          const values = rsi(
-            rows.map((r) => r[4]),
-            14,
+        if (config.volume)
+          vol.setData(
+            series.map(({ time, open, close }, i) => ({
+              time,
+              value: rows[i][5] || 0,
+              color: (close >= open ? up : down) + "69",
+            })),
           );
-          const line = chart.addSeries(
-            LineSeries,
-            { color: "#bc99ff", lineWidth: 2, priceLineVisible: false },
-            1,
-          );
-          line.setData(
-            series.flatMap(({ time }, i) =>
-              Number.isFinite(values[i]) ? [{ time, value: values[i] }] : [],
-            ),
-          );
-          for (const price of [40, 60, 80])
-            line.createPriceLine({
-              price,
-              color: "#505050",
-              lineWidth: 1,
-              axisLabelVisible: false,
-            });
-          chart.panes()[1].setHeight(110);
-        }
-        if (ema)
-          for (const n of pair.split("/").map(Number)) {
-            let v = series[0].close;
-            chart
-              .addSeries(LineSeries, {
-                color: n === +pair.split("/")[0] ? "#23caff" : "#ffab42",
-                lineWidth: 1,
-                priceLineVisible: false,
-                lastValueVisible: false,
-                crosshairMarkerVisible: false,
-              })
-              .setData(
-                series.map(({ time, close }) => ({
-                  time,
-                  value: (v += (2 * (close - v)) / (n + 1)),
-                })),
-              );
+        const missing: string[] = [];
+        const add = (field: string, n: number, color: string, pane = 0) => {
+          const t = {
+            ...term(field, n),
+            slow: config.slow,
+            signal: config.signal,
+          };
+          if (!Number.isInteger(n) || n < 1 || n > 500) {
+            missing.push(field + " invalid period");
+            return;
           }
+          const values = study(rows, t);
+          const points = series.flatMap(({ time }, i) =>
+            Number.isFinite(values[i]) ? [{ time, value: values[i] }] : [],
+          );
+          if (!points.length) {
+            missing.push(field + " " + n);
+            return;
+          }
+          chart
+            .addSeries(
+              LineSeries,
+              {
+                color,
+                lineWidth: 1,
+                lastValueVisible: false,
+                priceLineVisible: false,
+              },
+              pane,
+            )
+            .setData(points);
+        };
+        for (const [field, periods, colors] of [
+          ["EMA", config.ema, ["#52aafa", "#f5b255", "#c193ff"]],
+          ["SMA", config.sma, ["#f77fa4", "#64d6cc", "#e2eb85"]],
+        ] as const) {
+          [
+            ...new Set(
+              periods
+                .split(/[, /]+/)
+                .filter(Boolean)
+                .map(Number),
+            ),
+          ]
+            .slice(0, 6)
+            .forEach((n, i) => add(field, n, colors[i % 3]));
+        }
+        if (config.rsi) add("RSI", config.rsi, "#bd98ff", 1);
+        if (config.macd) {
+          const pane = chart.panes().length;
+          if (
+            config.fast < config.slow &&
+            [config.fast, config.slow, config.signal].every(
+              (v) => Number.isInteger(v) && v >= 1 && v <= 500,
+            )
+          ) {
+            add("MACD", config.fast, "#49c7ef", pane);
+            add("Signal", config.fast, "#f1a24c", pane);
+          } else missing.push("MACD invalid periods");
+        }
+        if (missing.length) hint("Unavailable · " + missing.join(", "));
         const describe = (r: Bar) =>
           set(
             r[0] +
@@ -141,7 +172,7 @@ export function Chart({ file, day }: { file: string | null; day: string }) {
           describe(rows.find((r) => r[0] === e.time) ?? rows.at(-1)!),
         );
         chart.timeScale().setVisibleLogicalRange({
-          from: Math.max(0, rows.length - range),
+          from: Math.min(rows.length - 12, Math.max(0, rows.length - range)),
           to: rows.length + 3,
         });
       })
@@ -152,65 +183,46 @@ export function Chart({ file, day }: { file: string | null; day: string }) {
       ac.abort();
       chart.remove();
     };
-  }, [range, ema, file, day, tf, end, osc, pair]);
+  }, [range, file, day, config, end]);
   return (
     <>
-      <div className="tools">
-        <select
-          aria-label="Interval"
-          value={tf}
-          onChange={(e) => frame(e.target.value)}
-        >
-          {["Daily", "Weekly", "Monthly"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <button className={osc ? "on" : ""} onClick={() => toggle(!osc)}>
-          RSI 14
-        </button>
-        <select
-          aria-label="EMA periods"
-          value={pair}
-          onChange={(e) => periods(e.target.value)}
-        >
-          {["20/50", "9/21", "9/15", "21/50", "50/200"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <label>
-          Chart through{" "}
-          <input
-            type="date"
-            value={end}
-            max={day}
-            onChange={(e) => until(e.target.value)}
-          />
-        </label>
-        {end && <button onClick={() => until("")}>Latest</button>}
-      </div>
-      {end && (
-        <small>
-          Chart replay only. Market metrics retain the selected session.
-        </small>
+      {!settings && (
+        <>
+          <Controls value={local} set={configure} />
+          <div className="tools">
+            <label>
+              Chart through{" "}
+              <input
+                type="date"
+                value={end}
+                max={day}
+                onChange={(e) => until(e.target.value)}
+              />
+            </label>
+            {end && <button onClick={() => until("")}>Latest</button>}
+          </div>
+          {end && (
+            <small>
+              Chart replay only. Market metrics retain the selected session.
+            </small>
+          )}
+          <div className="tools">
+            {["1M", "3M", "6M", "1Y", "All"].map((label, i) => {
+              const n = [22, 65, 130, 252, 99999][i];
+              return (
+                <button
+                  key={label}
+                  className={range === n ? "on" : ""}
+                  onClick={() => zoom(n)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
-      <div className="tools">
-        {["1M", "3M", "6M", "1Y", "All"].map((label, i) => {
-          const n = [22, 65, 130, 252, 99999][i];
-          return (
-            <button
-              key={label}
-              className={range === n ? "on" : ""}
-              onClick={() => zoom(n)}
-            >
-              {label}
-            </button>
-          );
-        })}
-        <button onClick={() => show(!ema)} aria-pressed={ema}>
-          {ema ? "✓ " : ""}
-          EMA {pair}
-        </button>
-      </div>
+      {notice && <small>{notice}</small>}
       <div className="legend">{error || legend || "Loading history…"}</div>
       <div ref={ref} className="plot" />
     </>

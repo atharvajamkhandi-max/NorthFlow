@@ -78,3 +78,18 @@ for (const id of new Set(archive.entities.map(r=>Math.floor(r.entity_key/128))))
 assert.equal(count,archive.total)
 for(const name of ["predictions","matured","signals"])assert(unpack(name)>0)
 console.log("Archive records",count)
+const lengths = new Map();
+for (let i = 0; i < 4; i++) {
+  const block = JSON.parse(gunzipSync(readFileSync("dist/data/candles-" + i + ".bin")));
+  for (const [symbol, series] of Object.entries(block)) {
+    assert(!lengths.has(symbol) && series.length > 0, symbol);
+    assert(series.every(bar => bar.length === 6 && bar[0] <= day), symbol);
+    lengths.set(symbol, series.length);
+  }
+}
+assert.equal(lengths.size, charts);
+for (const row of rows) {
+  assert.equal(lengths.get(row.symbol) ?? 0, row.sessions, row.symbol);
+  if (row.ipo === "Listing session") assert.equal(row.sessions, 1);
+}
+console.log("Verified scan histories", lengths.size);
