@@ -82,7 +82,7 @@ function analyze(b: Candle[], lo: number, hi: number) {
   }
   return { v, prev, labels, buying };
 }
-export function Intra() {
+export function Intra({ initial = "" }: { initial?: string }) {
   const [data, set] = useState<Record<string, Candle[]>>({}),
     [msg, say] = useState(""),
     [tf, frame] = useState("Both"),
@@ -90,7 +90,7 @@ export function Intra() {
     [hi, max] = useState(48),
     [end, date] = useState(""),
     [mode, filter] = useState("Matches"),
-    [symbols, input] = useState("");
+    [symbols, input] = useState(initial);
   function load(text: string, title: string) {
     const d = parse(text);
     set(d);
@@ -248,6 +248,54 @@ export function Intra() {
       <p>
         {msg} · {rows.length} series analysed
       </p>
+      <div className="chartgrid cols3">
+        {Object.entries(data).map(([k, values]) => {
+          if (tf !== "Both" && !k.endsWith(" " + tf)) return null;
+          const b = values
+            .filter((x) => !end || x.t.slice(0, 10) <= end)
+            .sort((a, b) => a.t.localeCompare(b.t));
+          if (
+            !b.length ||
+            b.length >= 44 ||
+            new Set(b.map((x) => x.t)).size !== b.length
+          )
+            return null;
+          const c = b.map((x) => x.c),
+            min = Math.min(...c),
+            span = Math.max(...c) - min || 1;
+          return (
+            <article className="gridcard" key={k}>
+              <b>
+                {k} min · ₹{c.at(-1)}
+              </b>
+              <svg width="100%" viewBox="0 0 260 70">
+                <polyline
+                  stroke="#41d8aa"
+                  strokeWidth="2"
+                  fill="none"
+                  points={c
+                    .map((y, i) =>
+                      [
+                        4 + (252 * i) / Math.max(1, c.length - 1),
+                        64 - (58 * (y - min)) / span,
+                      ].join(","),
+                    )
+                    .join(" ")}
+                />
+                <circle
+                  cx={c.length > 1 ? 256 : 4}
+                  cy={64 - (58 * (c.at(-1)! - min)) / span}
+                  r="3"
+                  fill="#41d8aa"
+                />
+              </svg>
+              <small>
+                {b.at(-1)!.t} · {b.length}/44 bars · Awaiting setup history
+              </small>
+            </article>
+          );
+        })}
+      </div>
       <div className="table">
         <table>
           <thead>

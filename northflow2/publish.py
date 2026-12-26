@@ -2,6 +2,7 @@
 from pathlib import Path
 import json, sqlite3, sys
 import pandas as pd
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -15,18 +16,25 @@ day = db.execute('select max(date) from daily_prices').fetchone()[0]
 q = pd.read_parquet(DATA/'quality_scan.parquet')
 assert set(q._day)=={day} and q.symbol.is_unique
 r = pd.read_sql_query("""select p.symbol,p.close,p.volume,p.delivery_percentage as delivery,
-m.return_1d as change,m.return_5d as week,m.return_20d as month,m.ema20,m.ema50,m.is_breakout_20d as breakout
-from daily_prices p join stock_metrics m using(symbol,date) where p.date=?""",db,params=[day])
+coalesce(m.return_1d,100.0*(p.close/nullif(p.previous_close,0)-1)) as change,m.return_5d as week,m.return_20d as month,m.ema20,m.ema50,m.is_breakout_20d as breakout
+from daily_prices p left join stock_metrics m using(symbol,date) where p.date=?""",db,params=[day])
 for horizon,field,weight in [('Daily','rs_5d',.25),('Weekly','rs_20d',.2),('Monthly','quarter_return',.3),('Long term','quarter_return',.4)]:
     q[horizon]=q.rank_score*(1-weight)+100*weight*q[field].rank(pct=True).fillna(0)
-q=q.drop(columns=['_day','_source','current_price']).merge(r,on='symbol',how='left',validate='1:1')
+# Inclusion is independent of model eligibility and history length.
+listings=pd.read_csv(DATA/'nse_listings.csv',keep_default_na=False).set_index('symbol')
+q=q.drop(columns=['_day','_source','current_price']).merge(r,on='symbol',how='outer',validate='1:1')
+q['company_name']=q.company_name.fillna(q.symbol.map(listings.company)).fillna(q.symbol)
+q['eligible']=q.eligible.eq(True)
+q['reason']=q.reason.fillna('Unranked · outside model coverage')
+q['macro_sector']=q.macro_sector.fillna('Unclassified')
+q['industry']=q.industry.fillna('Unclassified')
 from analytics.canonical_v3_2_service import get_canonical_stock_quant_score
 canonical=get_canonical_stock_quant_score(day)
 fields=["symbol","stock_strength_score","basic_industry","above_20ema","above_50ema","final_action","buy_zone_min","buy_zone_max","stop_loss_price","target_1_price","target_2_price"]
 q=q.merge(canonical.reindex(columns=fields),on="symbol",how="left",validate="1:1")
 caps=session_caps(day)
 q['cap']=q.symbol.map(caps)
-q['listed']=q.symbol.map(pd.read_csv(DATA/'nse_listings.csv').set_index('symbol').listed)
+q['listed']=q.symbol.map(listings.listed)
 indices=pd.read_csv(DATA/'overview_indices.csv').sort_values('date')
 indices=indices[indices.date<=day].copy()
 indices['change']=indices.groupby('index_name').close.pct_change()*100
@@ -36,13 +44,62 @@ frames.append(pd.read_sql_query("select date,symbol,open,high,low,close,volume,d
 bars=pd.concat(frames,ignore_index=True).drop_duplicates(['symbol','date'],keep='last')
 bars=bars[bars.symbol.isin(q.symbol)&(bars.date<=day)&(bars.low>0)&(bars.high>=bars[['open','close','low']].max(axis=1))&(bars.low<=bars[['open','close']].min(axis=1))].dropna(subset=['open','high','close']).sort_values('date')
 bars['date']=bars.date.dt.strftime('%Y-%m-%d')
+# Drop pre-listing ticker history for newly listed names with reused symbols.
+dates=bars.symbol.map(listings.listed)
+bars=bars[dates.isna() | bars.date.ge(dates)].copy()
+q['sessions']=q.symbol.map(bars.groupby('symbol').size()).fillna(0).astype(int)
+# Four compressed blocks for on-demand rule scans, not downloaded on startup.
+import gzip
+buckets=[{} for _ in range(4)]
+# Listing-range checks use only the available post-listing sessions.
+ipo={}
+technical={}
 ids={}
 for stale in OUT.glob('*.json'):
     if stale.stem.isdecimal():
         stale.unlink()
 for i,(name,data) in enumerate(bars.groupby('symbol')):
+    listed=listings.listed.get(name)
+    if listed and listed<=day and (pd.Timestamp(day)-pd.Timestamp(listed)).days<=365 and data.date.iloc[-1]==day:
+        if data.date.iloc[0]==listed:
+            ipo[name]=("Listing session" if len(data)==1 else
+                       "Above prior listing high" if data.close.iloc[-1]>data.high.iloc[:-1].max() else
+                       "Above first close" if data.close.iloc[-1]>data.close.iloc[0] else "At or below first close")
+    if data.date.iloc[-1]==day:
+        c=data.close.to_numpy(dtype=float)
+        stats={}
+        if len(c)>14:
+            moves=np.diff(c)
+            gain=np.maximum(moves,0)
+            loss=np.maximum(-moves,0)
+            # Wilder recursion with initial 14-session arithmetic means.
+            weights=(13/14)**np.arange(len(moves)-15,-1,-1)/14
+            def smooth(x):
+                return x[:14].mean()*(13/14)**(len(moves)-14)+weights@x[14:]
+            u,d=smooth(gain),smooth(loss)
+            stats["rsi14"]=100*u/(u+d) if u+d else 50
+        for length,col in [(1,"change"),(5,"week"),(20,"month")]:
+            if len(c)>length:
+                stats[col]=(c[-1]/c[-1-length]-1)*100
+        if len(c)>20:
+            average=data.volume.iloc[-21:-1].mean()
+            if average>0:
+                stats["volume_ratio"]=data.volume.iloc[-1]/average
+            stats["breakout"]=int(c[-1]>data.high.iloc[-21:-1].max())
+        for length in (20,50):
+            if len(c)>=length:
+                stats["ema"+str(length)]=data.close.ewm(span=length,adjust=False).mean().iloc[-1]
+        technical[name]=stats
     ids[name]=str(i)+"-"+day
+    buckets[i%4][name]=data[['date','open','high','low','close','volume']].to_json(orient='values')
     data.drop(columns='symbol').to_json(OUT/f'{ids[name]}.json',orient='values')
+for i,bucket in enumerate(buckets):
+    raw='{'+','.join(json.dumps(k)+':'+v for k,v in bucket.items())+'}'
+    (OUT/f'candles-{i}.bin').write_bytes(gzip.compress(raw.encode(),compresslevel=4,mtime=0))
+del buckets,raw
+for field,values in pd.DataFrame.from_dict(technical,orient="index").items():
+    q[field]=q[field].fillna(q.symbol.map(values))
+q['ipo']=q.symbol.map(ipo)
 q['file']=q.symbol.map(ids)
 assert q.close.notna().sum()>0 and not q[q.close.notna()].file.isna().any()
 def records(frame): return json.loads(frame.to_json(orient='records',double_precision=6))
@@ -59,7 +116,7 @@ for timeframe in ("Daily","Weekly"):
 q["swing"]=q.symbol.map(signals)
 from analytics.next_session import prepare
 tomorrow=prepare(db,day,q)
-meta=dict(schema=5,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
+meta=dict(schema=6,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
 (OUT/'status.json').write_text(json.dumps(meta))
 (OUT/'market.json').write_text(json.dumps(dict(**meta,tomorrow=None if tomorrow is None else records(tomorrow),indices=records(indices),rows=records(q)),separators=(',',':')))
 print(meta)
