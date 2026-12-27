@@ -1,0 +1,49 @@
+sectorTiming,leg,outcome,count
+Already leading,Extended,Ambiguous,955
+Already leading,Extended,Failure,2738
+Already leading,Extended,Success,1241
+Already leading,Extended,Unavailable,25
+Already leading,First,Ambiguous,6470
+Already leading,First,Failure,18428
+Already leading,First,Success,7828
+Already leading,First,Unavailable,100
+Already leading,Other,Ambiguous,57
+Already leading,Other,Failure,189
+Already leading,Other,Success,99
+Already leading,Other,Unavailable,2
+Already leading,Second,Ambiguous,3180
+Already leading,Second,Failure,8888
+Already leading,Second,Success,3762
+Already leading,Second,Unavailable,60
+Leading after five,Extended,Ambiguous,253
+Leading after five,Extended,Failure,596
+Leading after five,Extended,Success,350
+Leading after five,Extended,Unavailable,5
+Leading after five,First,Ambiguous,2933
+Leading after five,First,Failure,7203
+Leading after five,First,Success,3704
+Leading after five,First,Unavailable,21
+Leading after five,Other,Ambiguous,17
+Leading after five,Other,Failure,74
+Leading after five,Other,Success,34
+Leading after five,Other,Unavailable,1
+Leading after five,Second,Ambiguous,908
+Leading after five,Second,Failure,2262
+Leading after five,Second,Success,1110
+Leading after five,Second,Unavailable,20
+Neither,Extended,Ambiguous,1071
+Neither,Extended,Failure,2952
+Neither,Extended,Success,1410
+Neither,Extended,Unavailable,5
+Neither,First,Ambiguous,22058
+Neither,First,Failure,64403
+Neither,First,Success,26107
+Neither,First,Unavailable,326
+Neither,Other,Ambiguous,149
+Neither,Other,Failure,496
+Neither,Other,Success,240
+Neither,Other,Unavailable,4
+Neither,Second,Ambiguous,5300
+Neither,Second,Failure,14969
+Neither,Second,Success,5666
+Neither,Second,Unavailable,78

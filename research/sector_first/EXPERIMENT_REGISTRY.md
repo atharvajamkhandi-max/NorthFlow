@@ -19,3 +19,11 @@ Parent 8c63d34. [Design lock](../sf03/PROTOCOL.md) at 5d5e299. [Report](../sf03/
 - SF03-V · [Offline historical radar](../sf03/radar.html) and opt-in Vite mode sf03. No production ranking changes.
 
 July 2025 through September 2026 is reused development history. Outcomes through October 2026. Zero of four Holm rejections. No promotion. Preserve the first 126 NSE dates starting on or after 1 January 2027 plus 20 maturation dates, contingent on timestamped pre-outcome records. Reuse the external sf03 cache and checked-in CSVs before considering any rerun.
+
+## SF04 · Historical pattern intelligence
+
+Protocol 20c1418 on e3989ac. [Report](../sf04/README.md), [resume](../sf04/SF04_CHECKPOINT.md), [operations](../sf04/OPERATIONS.md). Development-only. No promotion.
+
+- SF04-D · [Movement frequencies](../sf04/frequency.csv), [matched controls](../sf04/matched.csv), [sector transitions](../sf04/transitions.csv) and [stock anatomy](../sf04/anatomy.csv). 7,657 separated stock episodes, 2,820 matched successes.
+- SF04-C, SF04-I, SF04-S · Continuation vs SF03 without compression, shadow vs SF03 and dated nonleaders vs momentum. [Primary tests](../sf04/comparisons.csv), [models](../sf04/models.csv) and [reliability](../sf04/reliability.csv). All point differences negative, no Holm rejections. Do not tune further on these dates.
+- SF04-V · Historical preview only. SF04-L · Local journal, frozen archive adapter, no external schedule. SF03 January reservation preserved.

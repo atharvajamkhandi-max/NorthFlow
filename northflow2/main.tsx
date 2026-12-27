@@ -99,6 +99,8 @@ function Move({ v }: { v: number | null }) {
     </span>
   );
 }
+const Lab =
+  import.meta.env.MODE === "sf04" ? lazy(() => import("./PatternLab")) : null;
 const tabs = [
     "Stock desk",
     "Screener",
@@ -109,6 +111,7 @@ const tabs = [
     "Setups & entries",
     "Market mood",
     "Recent IPOs",
+    ...(Lab ? ["Pattern lab"] : []),
   ],
   icons = [
     ChartCandlestick,
@@ -120,6 +123,7 @@ const tabs = [
     ListFilter,
     Activity,
     Sparkles,
+    Activity,
   ];
 const key = "northflow.watchlists.v1";
 type List = {
@@ -425,44 +429,48 @@ function App({ market: m }: { market: Market }) {
           Classic <ExternalLink size={14} />
         </a>
       </header>
-      <div className="ticker">
-        {m.indices.map((i) => (
-          <div key={i.index_name}>
-            {i.index_name} <b>{fmt(i.close)}</b> <Move v={i.change} />
-            {i.date !== m.day && " " + i.date}
-          </div>
-        ))}
-      </div>
-      <main>
-        <div className="title">
-          <h1>{tabs[page]}</h1>
-          <span>
-            {replay ? "Replay" : revision ? "Daily feed" : "Backup snapshot"} -
-            NSE close · {m.day}
-          </span>
-          <select
-            aria-label="Market session"
-            value={replay || ""}
-            onChange={(e) =>
-              location.assign(
-                e.target.value ? "/?session=" + e.target.value : "/",
-              )
-            }
-          >
-            <option value="">Latest session</option>
-            {Object.keys(sessions)
-              .sort()
-              .reverse()
-              .map((d) => (
-                <option key={d}>{d}</option>
-              ))}
-          </select>
-          <div className="breadth">
-            <Activity size={16} />
-            <span className="green">↑ {rising}</span>
-            <span className="red">↓ {falling}</span>
-          </div>
+      {page !== 9 && (
+        <div className="ticker">
+          {m.indices.map((i) => (
+            <div key={i.index_name}>
+              {i.index_name} <b>{fmt(i.close)}</b> <Move v={i.change} />
+              {i.date !== m.day && " " + i.date}
+            </div>
+          ))}
         </div>
+      )}
+      <main>
+        {page !== 9 && (
+          <div className="title">
+            <h1>{tabs[page]}</h1>
+            <span>
+              {replay ? "Replay" : revision ? "Daily feed" : "Backup snapshot"}{" "}
+              - NSE close · {m.day}
+            </span>
+            <select
+              aria-label="Market session"
+              value={replay || ""}
+              onChange={(e) =>
+                location.assign(
+                  e.target.value ? "/?session=" + e.target.value : "/",
+                )
+              }
+            >
+              <option value="">Latest session</option>
+              {Object.keys(sessions)
+                .sort()
+                .reverse()
+                .map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+            </select>
+            <div className="breadth">
+              <Activity size={16} />
+              <span className="green">↑ {rising}</span>
+              <span className="red">↓ {falling}</span>
+            </div>
+          </div>
+        )}
         {status === "Update available" && (
           <button onClick={() => location.reload()}>
             New session available · Refresh
@@ -489,7 +497,11 @@ function App({ market: m }: { market: Market }) {
         {industry && page < 2 && (
           <button onClick={() => setIndustry("")}>{industry} ×</button>
         )}{" "}
-        {page === 7 ? (
+        {page === 9 && Lab ? (
+          <Suspense fallback={<p>Loading research…</p>}>
+            <Lab />
+          </Suspense>
+        ) : page === 7 ? (
           <>
             <div className="moodstats">
               <div>

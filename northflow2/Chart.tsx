@@ -16,8 +16,10 @@ export function Chart({
   file,
   day,
   settings,
+  history,
 }: {
   settings?: Settings;
+  history?: Bar[];
   file: string | null;
   day: string;
 }) {
@@ -67,8 +69,12 @@ export function Chart({
       priceLineVisible: false,
     });
     vol.priceScale().applyOptions({ scaleMargins: { top: 0.83, bottom: 0 } });
-    fetch(asset(file + ".json"), { signal: ac.signal })
-      .then((r) => r.json())
+    (history
+      ? Promise.resolve(history)
+      : fetch(asset(file + ".json"), { signal: ac.signal }).then((r) =>
+          r.json(),
+        )
+    )
       .then((rows: Bar[]) => {
         if (ac.signal.aborted) return;
         rows = aggregate(
@@ -183,7 +189,7 @@ export function Chart({
       ac.abort();
       chart.remove();
     };
-  }, [range, file, day, config, end]);
+  }, [range, file, day, config, end, history]);
   return (
     <>
       {!settings && (
