@@ -8,3 +8,14 @@ Base 9c55588. audit.json and inputs.json identify the frozen local inputs. All C
 - SF01-B bank_check.csv. Descriptive comparison on overlapping archived NIFTY BANK dates only.
 
 Sessions run 18 Mar 2024 through 24 Dec 2026. Development starts Jan 2025. Validation 1 Jan–30 Jun 2026. Later evaluation 1 Jul–26 Nov 2026. These dates have appeared in older research and are not a pristine blind test. Quarterly refits purge 20 sessions. Later folds may train on earlier matured outcomes. No claim of independent samples.
+
+## SF03 · Locked sector and stock forecast comparisons
+
+Parent 8c63d34. [Design lock](../sf03/PROTOCOL.md) at 5d5e299. [Report](../sf03/README.md) and [scorecards](../sf03/SCORECARDS.md). Research branch only. No production change.
+
+- SF03-A · Reused SF01/SF02 features and ledger. [77 comparisons](../sf03/audit77.csv), [planning](../sf03/planning.csv) and [source checks](../sf03/fund_checks.csv).
+- SF03-S · [Four sector panels](../sf03/sectors.csv), 2/3/4/5/7/10 sessions, primary five-session emerging vs 20-session momentum.
+- SF03-C, SF03-I, SF03-R · Continuation vs H at ten sessions, shadow vs I at five, reversal vs G at ten. [Primary tests](../sf03/primary.csv), [paired comparisons](../sf03/contrasts.csv), [paths](../sf03/trades.csv) and [transmission](../sf03/transmission.csv).
+- SF03-V · [Offline historical radar](../sf03/radar.html) and opt-in Vite mode sf03. No production ranking changes.
+
+July 2025 through September 2026 is reused development history. Outcomes through October 2026. Zero of four Holm rejections. No promotion. Preserve the first 126 NSE dates starting on or after 1 January 2027 plus 20 maturation dates, contingent on timestamped pre-outcome records. Reuse the external sf03 cache and checked-in CSVs before considering any rerun.

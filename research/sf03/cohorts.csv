@@ -1,0 +1,40 @@
+strategy,field,level,signals,net,positive
+continuation,Impulse,"(0.0, 0.1]",19379,-0.010608068,0.38753037
+continuation,Impulse,"(0.1, 0.15]",9323,-0.010163193,0.39492364
+continuation,Impulse,"(0.15, 0.2]",4680,-0.010577593,0.3999572
+continuation,Impulse,"(0.2, 0.3]",2965,-0.015509807,0.38763096
+continuation,Impulse,"(0.3, inf]",1120,-0.0024867548,0.45218945
+continuation,Exhaustion,False,27864,-0.010925661,0.39267091
+continuation,Exhaustion,True,9603,-0.0098053888,0.39342723
+continuation,Tight 2D,False,11998,-0.0086642128,0.41167627
+continuation,Tight 2D,True,25469,-0.011568429,0.38400409
+continuation,Tight 3D,False,18697,-0.0094447957,0.40447873
+continuation,Tight 3D,True,18770,-0.011828365,0.38128805
+continuation,Tight 5D,False,27658,-0.0099110622,0.40061583
+continuation,Tight 5D,True,9809,-0.012690267,0.37100235
+continuation,Renewed volume,False,36411,-0.010573364,0.39351661
+continuation,Renewed volume,True,1056,-0.012886096,0.37037037
+continuation,Retention,"(-inf, 0.5]",6645,-0.0096938193,0.39273878
+continuation,Retention,"(0.5, 0.7]",8664,-0.011004406,0.38848422
+continuation,Retention,"(0.7, 0.9]",10688,-0.01188181,0.38527205
+continuation,Retention,"(0.9, inf]",11470,-0.0097518347,0.40332023
+continuation,Narrow range,False,29325,-0.010710359,0.39286568
+continuation,Narrow range,True,8142,-0.010379622,0.39286154
+reversal,Higher lows,False,4449,0.0010960502,0.45127166
+reversal,Higher lows,True,9800,0.00082050155,0.4454434
+reversal,Slope improving,False,2611,-0.0023990844,0.41602761
+reversal,Slope improving,True,11638,0.0016482519,0.4542717
+reversal,Reduced selling,False,5698,0.0047485845,0.45738886
+reversal,Reduced selling,True,8551,-0.0016537909,0.44051522
+reversal,Residual improvement,False,3709,0.0075984216,0.47799082
+reversal,Residual improvement,True,10540,-0.0014472013,0.43645517
+reversal,Downside contraction,False,4588,0.0093850902,0.4845181
+reversal,Downside contraction,True,9661,-0.0031248526,0.42954899
+shadow,Activated,False,11873,-0.0057899275,0.38882804
+shadow,Activated,True,1021,-0.0041373174,0.40098039
+shadow,Closing gap,False,8219,-0.0056080879,0.39026172
+shadow,Closing gap,True,4675,-0.0057488812,0.38896021
+shadow,Residual improvement,False,6447,-0.0055346737,0.39131109
+shadow,Residual improvement,True,6447,-0.0057836346,0.38826816
+shadow,Broadening,False,9838,-0.0049561315,0.39530154
+shadow,Broadening,True,3056,-0.0079211625,0.37205497

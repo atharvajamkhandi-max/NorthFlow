@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>North Flow · Sector Radar SF03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070a0e;color:#edf3fb;font:13px system-ui;font-variant-numeric:tabular-nums}main{padding:20px;max-width:1720px;margin:auto}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding-bottom:15px;border-bottom:1px solid #24303e}h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.6px}h2{font-size:15px}b,.pos{color:#42ddb6}.neg{color:#ff868b}p,small,summary,label{line-height:1.5;color:#a5b5c9}small{font-size:11px}header span{border:1px solid #694928;padding:4px 9px;color:#f9c372;border-radius:6px}strong{font-size:19px}.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin:15px 0}section{background:#0f1620;border:1px solid #253140;border-radius:11px;padding:14px;min-width:0}.scroll{overflow:auto;margin-top:12px;max-height:490px}table{border-collapse:collapse;white-space:nowrap;text-align:right;width:100%;font-size:12px}th{position:sticky;top:0;z-index:1;background:#192331;color:#a9bbd1;font-weight:500}td,th{padding:8px;border-bottom:1px solid #212b38}td:first-child,th:first-child{text-align:left}button,select,input{font:inherit;border-radius:6px;color:#d4e1f0;background:#162130;border:1px solid #2c3a4e;padding:7px;max-width:100%}select,button,summary{cursor:pointer}tr:hover{background:#192838}tr.sel,.active,button:hover{background:#10352e;color:#69efc8;border-color:#247b69}td button{border:none;background:none;padding:3px 1px}svg{display:block;width:100%}td svg{width:57px}i{display:block;height:3px;border-radius:2px;background:#30c9aa;margin-top:3px}.stats{display:flex;margin:12px 0;gap:20px;flex-wrap:wrap}.stats strong{display:block}nav label{font-size:12px}nav h2{margin-right:auto}.panel{background:#0b111a;border-radius:7px;padding:6px;margin-top:10px}#hint{min-height:24px}#names{color:#46e1bb}.gold{color:#f2bc60}#desc{margin:9px 0}details{padding:12px;line-height:1.7}details p{margin-top:8px}a{color:#74ccff}@media(max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr)}main{padding:10px}}@media(max-width:610px){section{padding:9px}.scroll{max-height:320px}.stats{gap:12px}input{width:100%}}
+</style><main><header><b>↗ NORTH FLOW</b><h1>Sector Radar</h1><span>SF03 · Research only</span><p id="stamp"></p></header>
+<div class="wrap"><section><nav><h2>Sector rankings</h2><label>Sort <select id="sort"></select></label></nav><div class="scroll"><table><thead><tr><th>Sector · 20D rank</th><th>Strength</th><th>Emerging</th><th>Accel.</th><th>5D rank Δ</th><th>Trend</th><th>Breadth</th><th>Setups</th></tr></thead><tbody id="ranks"></tbody></table></div><small>Strength is the 20-session return percentile. A positive rank change means an improvement. Setups can overlap.</small></section>
+<section><nav><h2 id="name"></h2><label>Compare <select id="compare"></select></label></nav><div id="stats" class="stats"></div>
+<nav><select id="metric" aria-label="Chart metric"></select><select id="window" aria-label="Chart window"><option>5</option><option>10</option><option>20</option><option>30</option><option selected>60</option><option>90</option></select><small>sessions</small></nav>
+<div class="panel"><svg id="plot" viewBox="0 0 560 212"></svg><p id="hint" aria-live="polite"></p></div>
+<div class="panel"><small>20-session rank · 1 is strongest</small><svg id="timeline" viewBox="0 0 560 105"></svg></div>
+<p id="names"></p><small>Turnover share is the group's fraction of eligible traded value. It does not measure fund inflows.</small></section></div>
+<section><nav><h2>Stock opportunities</h2><button data-k="continuation">Next leg</button><button data-k="reversal">Early reversal</button><button data-k="shadow">Early shadow</button><select id="scope" aria-label="Stock scope"><option>Selected sector</option><option>All sectors</option></select><input id="search" placeholder="Symbol or industry" aria-label="Search stocks"></nav><p id="desc"></p><div class="scroll"><table id="picks"></table></div></section>
+<details><summary>How to read these research scores</summary>
+<p>Each score is scaled to 100. It is not a probability. Strength ranks the 20-session return. Speed averages changes in rank over 2–5 sessions and acceleration. Acceleration averages the percentile of three-session relative return acceleration and that of rank acceleration. Emerging strength averages speed, residual improvement, downside resilience, trend shifts, expanding participation and turnover-share acceleration. Missing components default to the midpoint.</p>
+<p>Trend shifts combine a causal Kalman estimate and cumulative change detection. Participation combines change in breadth and dispersion of positive contributions. Breadth is the percentage above EMA 20. Durable strength averages momentum, consistency across horizons, resilience and breadth. Sector support averages emerging and durable strength.</p>
+<p>Stock scores give 20% weight to sector support and 80% to the four equally weighted groups described above each table. Values within each group use same-day candidate ranks. The selected sector changes the displayed list, not its underlying scores. The snapshots use dated fund holdings, not full-market verified membership. The historical tests found no statistically confirmed trading edge.</p></details></main>
+<script>
+const data=/*INPUT*/;
+const el=id=>document.getElementById(id),names=Object.keys(data.series),fields=['Strength','Emerging','Acceleration','Rank','Breadth','Turnover share','Sector support','5D return','Durable strength'],esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),pct=x=>x==null?'—':(100*x).toFixed(1)+'%',num=x=>x==null?'—':Math.round(100*x),delta=x=>x==null?'—':'<span class="'+(x<0?'neg':'pos')+'">'+(x>0?'+':'')+x+'</span>';
+let chosen=names.slice().sort((a,b)=>latest(b)[0]-latest(a)[0])[0],strategy='continuation';
+function latest(k){return data.series[k].at(-1)}
+const options=(id,arr)=>el(id).innerHTML=arr.map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');
+options('sort',[0,1,2,4,5,6,7].map(i=>[i,fields[i]]).concat([[9,'Setup count']]));
+options('metric',[0,1,2,4,5,6,7,8].map(i=>[i,fields[i]]));options('compare',[['','None'],...names.map((n,i)=>[i,n])]);
+el('stamp').textContent='Historical snapshot · '+data.dates.at(-1)+' · '+names.length+' sectors';
+function line(values,left,width,pos,color){let path='',gap=true;values.forEach((v,i)=>{if(v==null){gap=true;return}path+=(gap?'M':'L')+(left+i*width/(values.length-1))+','+pos(v);gap=false});return '<path fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke" d="'+path+'"/>'}
+function render(){
+const count=k=>Object.values(data.stocks).flat().filter(r=>r.sector===k).length;
+const val=k=>+el('sort').value===9?count(k):latest(k)[+el('sort').value];
+const items=names.slice().sort((a,b)=>val(b)-val(a));
+el('ranks').innerHTML=items.map(n=>{let a=latest(n),prev=data.series[n].at(-6)[3];return '<tr class="'+(n===chosen?'sel':'')+'"><td><button>#'+a[3]+' · '+esc(n)+'</button></td><td>'+num(a[0])+'<i style="width:'+num(a[0])+'%"></i></td><td>'+num(a[1])+'</td><td>'+num(a[2])+'</td><td>'+delta(prev==null?null:prev-a[3])+'</td><td><svg viewBox="0 0 60 21">'+line(data.series[n].slice(-20).map(v=>v[0]),1,58,x=>20-x*19,'#4fd9b8')+'</svg></td><td>'+pct(a[4])+'</td><td>'+count(n)+'</td></tr>'}).join('');
+el('ranks').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{chosen=items[i];el('scope').selectedIndex=0;render()});
+el('name').textContent=chosen;let a=latest(chosen);
+el('stats').innerHTML=[['Rank','#'+a[3]],['Emerging',num(a[1])],['5D return',pct(a[7])],['Breadth',pct(a[4])],['Turnover share',pct(a[5])]].map(([k,v])=>'<small>'+k+'<strong>'+v+'</strong></small>').join('');
+charts();stocks()}
+function charts(){
+const n=+el('window').value,m=+el('metric').value,dates=data.dates.slice(-n),comp=el('compare').value;
+let series=[chosen];if(comp!==''&&names[+comp]!==chosen)series.push(names[+comp]);
+const color=['#42ddb6','#f2bc60'],fmt=(v,k)=>v==null?'—':k===3?'#'+v:[4,5,7].includes(k)?pct(v):num(v);
+el('names').innerHTML=series.map((s,i)=>'<span style="color:'+color[i]+'">'+esc(s)+'</span>').join(' · ');
+function tooltip(i){el('hint').textContent=dates[i]+' · '+series.map(s=>s+' '+fmt(data.series[s].at(-n+i)[m],m)).join(' / ')}
+tooltip(n-1);
+function chart(id,k,height){
+const node=el(id),traces=series.map(s=>data.series[s].slice(-n).map(v=>v[k])),r=k===3,values=traces.flat().filter(x=>x!=null);
+let min=r?1:Math.min(0,...values),max=r?names.length:[5,7].includes(k)?Math.max(.01,...values):1;
+const y=v=>12+(height-34)*(r?(v-min):(max-v))/(max-min);
+node.innerHTML=[min,(max+min)/2,max].map(v=>'<path stroke="#253242" d="M55 '+y(v)+'h492"/><text x="2" y="'+(y(v)+4)+'" fill="#9ab0c6" font-size="11">'+fmt(r?Math.round(v):v,k)+'</text>').join('')+traces.map((a,i)=>line(a,55,492,y,color[i])).join('')+'<text x="55" y="'+(height-4)+'" fill="#9ab0c6" font-size="11">'+dates[0]+'</text><text x="482" y="'+(height-4)+'" fill="#9ab0c6" font-size="11">'+dates.at(-1)+'</text>';
+node.onpointermove=e=>tooltip(Math.max(0,Math.min(n-1,Math.round(((e.clientX-node.getBoundingClientRect().left)*560/node.getBoundingClientRect().width-55)/492*(n-1)))));
+}chart('plot',m,212);chart('timeline',3,105)}
+function stocks(){
+let items=data.stocks[strategy].filter(x=>(el('scope').selectedIndex||x.sector===chosen)&&(x.symbol+' '+x.industry).toLowerCase().includes(el('search').value.toLowerCase()));
+const parts={continuation:['Impulse quality, base compression, volume and closing structure, peer strength','Impulse|Retention|3D range',['impulse','retQuality','range3']],reversal:['Relative recovery, downside stabilization, residual improvement, buying pressure proxies','3D recovery|Low change|Downside ratio',['recovery','higherLow','downside']],shadow:['Participation gap, closure velocity, residual improvement, volume and prior leaders','Peer gap|3D closure|Volume Δ',['gap','closure','spa']]}[strategy];
+el('desc').textContent=items.length+' matches · '+parts[0]+'.';
+document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('active',strategy===b.dataset.k));
+el('picks').innerHTML='<thead><tr>'+('Symbol|Sector|Industry|Score|'+parts[1]).split('|').map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+items.map(x=>'<tr><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.sector)+'</td><td>'+esc(x.industry)+'</td><td>'+num(x.sf03)+'</td>'+parts[2].map(k=>'<td>'+(x[k]==null?'—':['spa','downside'].includes(k)?x[k].toFixed(2)+'×':pct(x[k]))+'</td>').join('')+'</tr>').join('')+'</tbody>';
+if(!items.length)el('picks').innerHTML='<tbody><tr><td>No matches. Choose All sectors or clear the search.</td></tr></tbody>'}
+el('sort').onchange=render;el('metric').onchange=el('window').onchange=el('compare').onchange=charts;el('scope').onchange=stocks;el('search').oninput=stocks;
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{strategy=b.dataset.k;stocks()});render()
+</script></html>

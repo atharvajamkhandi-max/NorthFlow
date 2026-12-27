@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { Archives } from "./Archives";
 import { asset } from "./snapshot";
 import { useEffect, useState } from "react";
@@ -26,6 +27,7 @@ const views = [
   "Breakout failures",
   "Model history",
   "Group comparison",
+  ...(import.meta.env.MODE === "sf03" ? ["SF03 research"] : []),
 ];
 const val = (x: unknown) =>
   x == null
@@ -169,6 +171,7 @@ export function Research({
           </button>
         ))}
       </div>
+      {import.meta.env.MODE === "sf03" && view === 12 && <ResearchSnapshot />}
       {view < 4 && (
         <div className="tools">
           <label>
@@ -677,5 +680,26 @@ function Compare({
         </table>
       </section>
     </>
+  );
+}
+
+// Research branch only. Vite removes this import from normal builds.
+function ResearchSnapshot() {
+  const [html, setHtml] = useState("");
+  useEffect(() => {
+    if (import.meta.env.MODE === "sf03") {
+      import("../research/sf03/radar.html?raw")
+        .then(({ default: markup }) => setHtml(markup))
+        .catch(() => setHtml("<p>Research snapshot unavailable.</p>"));
+    }
+  }, []);
+  if (!html) return <p>Loading historical research…</p>;
+  return (
+    <iframe
+      title="Historical SF03 Sector Radar"
+      sandbox="allow-scripts"
+      srcDoc={html}
+      style={{ width: "100%", height: "85vh", border: 0 }}
+    />
   );
 }

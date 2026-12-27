@@ -1,0 +1,97 @@
+strategy,model,omitted,net
+continuation,SF02,Financials,-0.0027072506
+continuation,SF02,Health,-0.0049843672
+continuation,SF02,Technology,-0.0026823847
+continuation,SF02,Chemicals,-0.003436962
+continuation,SF02,Consumer discretionary,-0.0038919844
+continuation,SF02,Industrials,-0.0041820668
+continuation,SF02,Banking,-0.0040142205
+continuation,SF02,Transport equipment,-0.0045462915
+continuation,SF02,Telecom,-0.0038793981
+continuation,SF02,Consumer staples,-0.0037435312
+continuation,SF02,Construction,-0.0041034527
+continuation,SF02,Transport,-0.0045657227
+continuation,SF02,Real estate,-0.0043331184
+continuation,SF02,Materials,-0.0050574124
+continuation,SF02,Power,-0.0045378977
+continuation,SF02,Energy,-0.0042056269
+continuation,sf03,Financials,-0.00090568172
+continuation,sf03,Health,-0.0042292345
+continuation,sf03,Technology,-0.0017191179
+continuation,sf03,Chemicals,-0.0019422834
+continuation,sf03,Consumer discretionary,-0.0018798937
+continuation,sf03,Industrials,-0.0054895071
+continuation,sf03,Banking,-0.0030059932
+continuation,sf03,Transport equipment,-0.0028951783
+continuation,sf03,Telecom,-0.0020108362
+continuation,sf03,Consumer staples,-0.0021588778
+continuation,sf03,Construction,-0.0025397857
+continuation,sf03,Transport,-0.0023126113
+continuation,sf03,Real estate,-0.0020598448
+continuation,sf03,Materials,-0.003537228
+continuation,sf03,Power,-0.0031085748
+continuation,sf03,Energy,-0.0019305258
+reversal,SF02,Health,-0.017015693
+reversal,SF02,Consumer discretionary,-0.015971873
+reversal,SF02,Chemicals,-0.015655016
+reversal,SF02,Financials,-0.018237121
+reversal,SF02,Materials,-0.015942417
+reversal,SF02,Industrials,-0.018365611
+reversal,SF02,Technology,-0.015903529
+reversal,SF02,Transport equipment,-0.015527846
+reversal,SF02,Real estate,-0.016597389
+reversal,SF02,Consumer staples,-0.016331765
+reversal,SF02,Energy,-0.01616534
+reversal,SF02,Banking,-0.015997911
+reversal,SF02,Construction,-0.015679674
+reversal,SF02,Telecom,-0.016744525
+reversal,SF02,Power,-0.016294519
+reversal,SF02,Transport,-0.016052965
+reversal,sf03,Health,-0.016478085
+reversal,sf03,Consumer discretionary,-0.014936275
+reversal,sf03,Chemicals,-0.015958517
+reversal,sf03,Financials,-0.015827204
+reversal,sf03,Materials,-0.016388434
+reversal,sf03,Industrials,-0.017340176
+reversal,sf03,Technology,-0.016496659
+reversal,sf03,Transport equipment,-0.016552359
+reversal,sf03,Real estate,-0.0169136
+reversal,sf03,Consumer staples,-0.016749293
+reversal,sf03,Energy,-0.016498908
+reversal,sf03,Banking,-0.016960578
+reversal,sf03,Construction,-0.016174517
+reversal,sf03,Telecom,-0.016711444
+reversal,sf03,Power,-0.016349947
+reversal,sf03,Transport,-0.016311917
+shadow,SF02,Power,-0.0053036506
+shadow,SF02,Financials,-0.0050646879
+shadow,SF02,Banking,-0.006272118
+shadow,SF02,Materials,-0.0057809064
+shadow,SF02,Transport,-0.0056823712
+shadow,SF02,Energy,-0.005878795
+shadow,SF02,Consumer discretionary,-0.0059023289
+shadow,SF02,Health,-0.006388051
+shadow,SF02,Chemicals,-0.0059343071
+shadow,SF02,Consumer staples,-0.0059454866
+shadow,SF02,Transport equipment,-0.006557771
+shadow,SF02,Technology,-0.0054458434
+shadow,SF02,Industrials,-0.0077840248
+shadow,SF02,Telecom,-0.0054997613
+shadow,SF02,Real estate,-0.0059276923
+shadow,SF02,Construction,-0.0059636846
+shadow,sf03,Power,-0.0045339987
+shadow,sf03,Financials,-0.0038721088
+shadow,sf03,Banking,-0.0051070194
+shadow,sf03,Materials,-0.0047791801
+shadow,sf03,Transport,-0.00438007
+shadow,sf03,Energy,-0.0040268425
+shadow,sf03,Consumer discretionary,-0.0047089313
+shadow,sf03,Health,-0.0040711105
+shadow,sf03,Chemicals,-0.0046929547
+shadow,sf03,Consumer staples,-0.004416411
+shadow,sf03,Transport equipment,-0.0047317706
+shadow,sf03,Technology,-0.003665389
+shadow,sf03,Industrials,-0.0062094112
+shadow,sf03,Telecom,-0.0045640734
+shadow,sf03,Real estate,-0.0047251788
+shadow,sf03,Construction,-0.0044938833
