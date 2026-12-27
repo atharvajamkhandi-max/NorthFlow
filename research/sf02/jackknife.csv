@@ -1,0 +1,513 @@
+period,strategy,model,omitted,picks,fills,net
+later,combined,A,Banking,920,917,-0.01671393546950959
+later,combined,A,Chemicals,920,916,-0.015379217664925449
+later,combined,A,Construction,920,917,-0.0159821182971476
+later,combined,A,Consumer discretionary,920,916,-0.015486594021871395
+later,combined,A,Consumer staples,920,917,-0.016020162597033948
+later,combined,A,Energy,920,917,-0.016472622469412952
+later,combined,A,Financials,920,917,-0.011741339419983468
+later,combined,A,Health,920,918,-0.017320819602865446
+later,combined,A,Industrials,920,919,-0.018959833691868586
+later,combined,A,Materials,920,917,-0.013257771848070194
+later,combined,A,Power,920,917,-0.015598160435148554
+later,combined,A,Real estate,920,917,-0.015447687832106833
+later,combined,A,Technology,920,917,-0.012791274643201372
+later,combined,A,Telecom,920,917,-0.019361706089372432
+later,combined,A,Transport,920,917,-0.016265431748470525
+later,combined,A,Transport equipment,920,916,-0.017278731464222402
+later,combined,H,Banking,920,912,0.0026373652151527437
+later,combined,H,Chemicals,920,912,0.0045962811324234895
+later,combined,H,Construction,920,912,0.0035505853747813867
+later,combined,H,Consumer discretionary,920,912,0.003738271288540552
+later,combined,H,Consumer staples,920,912,0.004299382992373608
+later,combined,H,Energy,920,916,0.0037024746490030586
+later,combined,H,Financials,920,915,0.006609968463800317
+later,combined,H,Health,920,912,0.0030207465510775893
+later,combined,H,Industrials,920,913,-0.003216870825502022
+later,combined,H,Materials,920,912,0.0025933713722917084
+later,combined,H,Power,920,912,0.0009553373189662073
+later,combined,H,Real estate,920,912,0.0031540194063632166
+later,combined,H,Technology,920,912,0.006915368432001089
+later,combined,H,Telecom,920,912,0.0038507989595764486
+later,combined,H,Transport,920,912,0.0034138749730202207
+later,combined,H,Transport equipment,920,912,0.003660747463938222
+later,combined,K,Banking,920,915,0.01135229320212545
+later,combined,K,Chemicals,920,915,0.011163878707408434
+later,combined,K,Construction,920,915,0.010974183717546727
+later,combined,K,Consumer discretionary,920,915,0.011055560035997372
+later,combined,K,Consumer staples,920,915,0.011153616117591645
+later,combined,K,Energy,920,915,0.010464822377299522
+later,combined,K,Financials,920,915,0.012090818891941286
+later,combined,K,Health,920,915,0.00983235197703882
+later,combined,K,Industrials,920,915,-0.0014447356861411308
+later,combined,K,Materials,920,917,0.010112931501934415
+later,combined,K,Power,920,914,0.008010464788020604
+later,combined,K,Real estate,920,915,0.013981799656549167
+later,combined,K,Technology,920,915,0.014392963180953513
+later,combined,K,Telecom,920,916,0.00889308837965359
+later,combined,K,Transport,920,915,0.012133505096013767
+later,combined,K,Transport equipment,920,915,0.012086558538476429
+later,combined,M,Banking,920,915,0.011679167976095571
+later,combined,M,Chemicals,920,915,0.011970151260379201
+later,combined,M,Construction,920,915,0.01178728024383703
+later,combined,M,Consumer discretionary,920,915,0.011031794368053264
+later,combined,M,Consumer staples,920,915,0.01189062903764245
+later,combined,M,Energy,920,915,0.011484843295327554
+later,combined,M,Financials,920,915,0.011735023420566966
+later,combined,M,Health,920,915,0.012596862578866318
+later,combined,M,Industrials,920,917,-0.00012442257834294895
+later,combined,M,Materials,920,917,0.012220923525079157
+later,combined,M,Power,920,914,0.006607337978046839
+later,combined,M,Real estate,920,915,0.015565899699742614
+later,combined,M,Technology,920,915,0.014284213799606474
+later,combined,M,Telecom,920,916,0.011972278954370487
+later,combined,M,Transport,920,915,0.013401416396934858
+later,combined,M,Transport equipment,920,915,0.01316687042977597
+early,combined,A,Banking,630,629,-0.0003345259285010083
+early,combined,A,Chemicals,630,629,0.0017517806823910019
+early,combined,A,Construction,630,629,0.0013827350936702152
+early,combined,A,Consumer discretionary,630,629,0.006071873206806196
+early,combined,A,Consumer staples,630,629,0.003011705647301457
+early,combined,A,Energy,630,629,0.0008445036681468841
+early,combined,A,Financials,630,629,-0.003117442866091414
+early,combined,A,Health,630,629,0.001929516779520253
+early,combined,A,Industrials,630,629,0.004080894803472708
+early,combined,A,Materials,630,629,-0.012791989706223424
+early,combined,A,Power,630,629,0.0046485283927685615
+early,combined,A,Real estate,630,629,0.0014519757242574885
+early,combined,A,Technology,630,629,0.0031700279259135704
+early,combined,A,Telecom,630,629,0.0021556906360024816
+early,combined,A,Transport,630,629,0.002942683095905254
+early,combined,A,Transport equipment,630,630,-0.00026618009366035245
+early,combined,H,Banking,630,628,-0.00035665222530709313
+early,combined,H,Chemicals,630,628,0.004464023587868534
+early,combined,H,Construction,630,628,0.0034722606664777285
+early,combined,H,Consumer discretionary,630,628,0.005403845832996197
+early,combined,H,Consumer staples,630,628,0.004928488673276502
+early,combined,H,Energy,630,628,0.004521719452854374
+early,combined,H,Financials,630,628,0.000981324913227325
+early,combined,H,Health,630,628,0.0017702592606008644
+early,combined,H,Industrials,630,628,0.00544227822864682
+early,combined,H,Materials,630,628,0.0017858467441897166
+early,combined,H,Power,630,628,0.00391513520249652
+early,combined,H,Real estate,630,628,0.0041364109823180655
+early,combined,H,Technology,630,628,0.005394982093679265
+early,combined,H,Telecom,630,628,0.004414401803538803
+early,combined,H,Transport,630,628,0.0037965171795868377
+early,combined,H,Transport equipment,630,630,-0.0014088200145064038
+early,combined,K,Banking,630,630,-0.020285756491011622
+early,combined,K,Chemicals,630,630,-0.013030120039201551
+early,combined,K,Construction,630,630,-0.011831210645211494
+early,combined,K,Consumer discretionary,630,630,-0.011872149042576984
+early,combined,K,Consumer staples,630,630,-0.013592001286928414
+early,combined,K,Energy,630,630,-0.012339265881163164
+early,combined,K,Financials,630,630,-0.013147838879588251
+early,combined,K,Health,630,630,-0.009966039155991447
+early,combined,K,Industrials,630,630,-0.013220476505584776
+early,combined,K,Materials,630,629,-0.01707484788228842
+early,combined,K,Power,630,630,-0.012773253415113445
+early,combined,K,Real estate,630,630,-0.01130439225316138
+early,combined,K,Technology,630,630,-0.016154794867224938
+early,combined,K,Telecom,630,630,-0.01249735593202964
+early,combined,K,Transport,630,630,-0.013289166521967995
+early,combined,K,Transport equipment,630,630,-0.01374425093047931
+early,combined,M,Banking,630,630,-0.0165916275931939
+early,combined,M,Chemicals,630,630,-0.012245545072477066
+early,combined,M,Construction,630,630,-0.0124137281999467
+early,combined,M,Consumer discretionary,630,630,-0.010893670848082508
+early,combined,M,Consumer staples,630,630,-0.012991910773173625
+early,combined,M,Energy,630,630,-0.010684267228829984
+early,combined,M,Financials,630,630,-0.011837742706079658
+early,combined,M,Health,630,630,-0.008882116473637278
+early,combined,M,Industrials,630,630,-0.011412838343614786
+early,combined,M,Materials,630,630,-0.01835595482756381
+early,combined,M,Power,630,630,-0.011733043461125879
+early,combined,M,Real estate,630,630,-0.009549046261320016
+early,combined,M,Technology,630,630,-0.013653009578974213
+early,combined,M,Telecom,630,630,-0.010927435500115518
+early,combined,M,Transport,630,630,-0.012372634459779562
+early,combined,M,Transport equipment,630,630,-0.01114432281931415
+later,continuation,A,Banking,912,909,-0.01278485845890838
+later,continuation,A,Chemicals,913,909,-0.011819025443436998
+later,continuation,A,Construction,913,910,-0.011364122943626147
+later,continuation,A,Consumer discretionary,913,909,-0.011603633492085423
+later,continuation,A,Consumer staples,913,910,-0.011505168162077892
+later,continuation,A,Energy,908,905,-0.012139469684941988
+later,continuation,A,Financials,913,910,-0.007847529384172538
+later,continuation,A,Health,909,907,-0.014131556722907597
+later,continuation,A,Industrials,906,905,-0.015909006316091018
+later,continuation,A,Materials,911,908,-0.011287053495759024
+later,continuation,A,Power,912,909,-0.011892495128939563
+later,continuation,A,Real estate,913,910,-0.011227540294439033
+later,continuation,A,Technology,913,910,-0.010728163559047014
+later,continuation,A,Telecom,913,910,-0.01522248541938422
+later,continuation,A,Transport,913,910,-0.011737525236754214
+later,continuation,A,Transport equipment,913,909,-0.013407306223283363
+later,continuation,H,Banking,912,907,0.002320885051217648
+later,continuation,H,Chemicals,913,908,0.004399598080715269
+later,continuation,H,Construction,913,908,0.0028149673666535008
+later,continuation,H,Consumer discretionary,913,907,0.0058361215873712555
+later,continuation,H,Consumer staples,913,908,0.0030097243091661424
+later,continuation,H,Energy,908,907,0.0016364473218798484
+later,continuation,H,Financials,913,908,0.005069749785065322
+later,continuation,H,Health,909,904,0.005913065920610035
+later,continuation,H,Industrials,906,901,-0.0016789266719416003
+later,continuation,H,Materials,911,906,0.0028348107698813896
+later,continuation,H,Power,912,907,0.0009744479129028061
+later,continuation,H,Real estate,913,908,0.0032995309960581858
+later,continuation,H,Technology,913,908,0.0045106600602675545
+later,continuation,H,Telecom,913,908,0.004251190957554694
+later,continuation,H,Transport,913,908,0.0021778203798998447
+later,continuation,H,Transport equipment,913,907,0.003783354252481906
+later,continuation,K,Banking,912,904,-0.005224940080809921
+later,continuation,K,Chemicals,913,905,-0.004427195121077584
+later,continuation,K,Construction,913,904,-0.006177583339742219
+later,continuation,K,Consumer discretionary,913,905,-0.0067840772034442835
+later,continuation,K,Consumer staples,913,905,-0.005376352280009017
+later,continuation,K,Energy,908,900,-0.005757744743676279
+later,continuation,K,Financials,913,908,-0.004821441743794417
+later,continuation,K,Health,909,902,-0.0047989542172825975
+later,continuation,K,Industrials,906,899,-0.009995847818298693
+later,continuation,K,Materials,911,904,-0.00487377994242108
+later,continuation,K,Power,912,904,-0.006878541418199608
+later,continuation,K,Real estate,913,903,-0.0009386365951274851
+later,continuation,K,Technology,913,905,-0.0032428405431019214
+later,continuation,K,Telecom,913,905,-0.006698464121997999
+later,continuation,K,Transport,913,904,-0.003914974589621698
+later,continuation,K,Transport equipment,913,905,-0.00248960281394665
+later,continuation,M,Banking,912,904,-0.004810876980333767
+later,continuation,M,Chemicals,913,905,-0.004624695413116515
+later,continuation,M,Construction,913,904,-0.006595164689330637
+later,continuation,M,Consumer discretionary,913,905,-0.005574533200909048
+later,continuation,M,Consumer staples,913,905,-0.005170895915468538
+later,continuation,M,Energy,908,900,-0.005092379436096025
+later,continuation,M,Financials,913,908,-0.0038654964714627026
+later,continuation,M,Health,909,901,-0.004705133790013383
+later,continuation,M,Industrials,906,899,-0.010261333779571967
+later,continuation,M,Materials,911,904,-0.004653292107928105
+later,continuation,M,Power,912,904,-0.007091797198898537
+later,continuation,M,Real estate,913,903,-0.0016463993929878643
+later,continuation,M,Technology,913,905,-0.0035123389403689574
+later,continuation,M,Telecom,913,904,-0.00594702105465081
+later,continuation,M,Transport,913,904,-0.004312348524671191
+later,continuation,M,Transport equipment,913,905,-0.003219487565688342
+early,continuation,A,Banking,629,628,0.005094108126064119
+early,continuation,A,Chemicals,630,629,0.007093331608887015
+early,continuation,A,Construction,630,629,0.006605647534129429
+early,continuation,A,Consumer discretionary,630,629,0.009955498924032332
+early,continuation,A,Consumer staples,630,629,0.007231721514395124
+early,continuation,A,Energy,630,629,0.00601313073542762
+early,continuation,A,Financials,628,627,0.0017435198842601848
+early,continuation,A,Health,630,629,0.006425420718340704
+early,continuation,A,Industrials,630,629,0.009363999448347614
+early,continuation,A,Materials,630,629,-0.008278818645763339
+early,continuation,A,Power,630,629,0.009989354153910978
+early,continuation,A,Real estate,630,629,0.0074282901086002665
+early,continuation,A,Technology,630,629,0.007202813464829356
+early,continuation,A,Telecom,630,629,0.007178199552284315
+early,continuation,A,Transport,630,629,0.008642730961067716
+early,continuation,A,Transport equipment,628,628,0.004845834289344771
+early,continuation,H,Banking,629,627,0.004297926895590505
+early,continuation,H,Chemicals,630,628,0.00737480089763271
+early,continuation,H,Construction,630,628,0.007199285306524384
+early,continuation,H,Consumer discretionary,630,628,0.009664821312186012
+early,continuation,H,Consumer staples,630,628,0.007869272743092398
+early,continuation,H,Energy,630,628,0.008535043137507138
+early,continuation,H,Financials,628,626,0.0039008414451036366
+early,continuation,H,Health,630,628,0.006425991994754198
+early,continuation,H,Industrials,630,628,0.01037832182559162
+early,continuation,H,Materials,630,628,0.0013354569053967936
+early,continuation,H,Power,630,628,0.0080335413372143
+early,continuation,H,Real estate,630,628,0.0073601327814030795
+early,continuation,H,Technology,630,628,0.0099055886832219
+early,continuation,H,Telecom,630,628,0.008117211675057967
+early,continuation,H,Transport,630,628,0.006872964823348964
+early,continuation,H,Transport equipment,628,628,0.0038020855048966525
+early,continuation,K,Banking,629,629,-0.007632622037412002
+early,continuation,K,Chemicals,630,630,0.002252910026658693
+early,continuation,K,Construction,630,630,-0.0013796494758961334
+early,continuation,K,Consumer discretionary,630,630,0.000997327528434064
+early,continuation,K,Consumer staples,630,630,0.00030169461408381323
+early,continuation,K,Energy,630,630,0.0019231256667015528
+early,continuation,K,Financials,628,628,-0.0034021751439257584
+early,continuation,K,Health,630,630,0.0028489081075510105
+early,continuation,K,Industrials,630,628,0.005986842439395368
+early,continuation,K,Materials,630,630,-0.006002186743173963
+early,continuation,K,Power,630,630,0.0003733704718833549
+early,continuation,K,Real estate,630,630,0.0022768378440432783
+early,continuation,K,Technology,630,630,0.0012223518617602977
+early,continuation,K,Telecom,630,630,0.0011443589131985852
+early,continuation,K,Transport,630,630,-0.0008674912703046994
+early,continuation,K,Transport equipment,628,628,0.0008111331282742067
+early,continuation,M,Banking,629,628,-0.00791510127187484
+early,continuation,M,Chemicals,630,629,0.0035854030332896376
+early,continuation,M,Construction,630,629,-0.0016682433023501734
+early,continuation,M,Consumer discretionary,630,629,0.001422117643946945
+early,continuation,M,Consumer staples,630,629,0.00021280900808526466
+early,continuation,M,Energy,630,629,0.002019524144735267
+early,continuation,M,Financials,628,627,-0.0037234086914506464
+early,continuation,M,Health,630,629,0.0014505866071719761
+early,continuation,M,Industrials,630,629,0.0026458855690808317
+early,continuation,M,Materials,630,629,-0.008542790356939157
+early,continuation,M,Power,630,629,0.000736003852895916
+early,continuation,M,Real estate,630,629,0.0013329720287821025
+early,continuation,M,Technology,630,629,0.0005888107446242932
+early,continuation,M,Telecom,630,629,0.0009364198567136332
+early,continuation,M,Transport,630,629,-0.0009906793082233873
+early,continuation,M,Transport equipment,628,628,-0.00011819201289405955
+later,reversal,A,Banking,913,913,-0.008115882547299069
+later,reversal,A,Chemicals,913,913,-0.006731345130809663
+later,reversal,A,Construction,914,914,-0.00660915177168067
+later,reversal,A,Consumer discretionary,911,911,-0.007153138878319766
+later,reversal,A,Consumer staples,914,914,-0.006897828182256005
+later,reversal,A,Energy,914,914,-0.012054608569879676
+later,reversal,A,Financials,914,913,-0.00638895880910058
+later,reversal,A,Health,913,913,-0.008984314151446873
+later,reversal,A,Industrials,914,913,-0.013058203404275825
+later,reversal,A,Materials,914,914,-0.00887923366317462
+later,reversal,A,Power,914,914,-0.007899540815400778
+later,reversal,A,Real estate,914,914,-0.007570183159338824
+later,reversal,A,Technology,912,912,-0.00409883180151043
+later,reversal,A,Telecom,914,914,-0.01001734039962957
+later,reversal,A,Transport,914,914,-0.00796181750943484
+later,reversal,A,Transport equipment,911,911,-0.00825847061193624
+later,reversal,H,Banking,913,912,-0.01093489467548489
+later,reversal,H,Chemicals,913,912,-0.010170409182843641
+later,reversal,H,Construction,914,913,-0.010699966830898845
+later,reversal,H,Consumer discretionary,911,910,-0.011136854109130338
+later,reversal,H,Consumer staples,914,914,-0.012469600639293409
+later,reversal,H,Energy,914,913,-0.013645052999513956
+later,reversal,H,Financials,914,913,-0.012500153497049454
+later,reversal,H,Health,913,911,-0.009807171693895358
+later,reversal,H,Industrials,914,913,-0.01585275473577517
+later,reversal,H,Materials,914,913,-0.015129087753412096
+later,reversal,H,Power,914,913,-0.011848562088138823
+later,reversal,H,Real estate,914,913,-0.012128383686662018
+later,reversal,H,Technology,912,911,-0.0065660116277337895
+later,reversal,H,Telecom,914,913,-0.0144554126080182
+later,reversal,H,Transport,914,913,-0.013410086417149417
+later,reversal,H,Transport equipment,911,910,-0.012693396783446833
+later,reversal,K,Banking,913,912,0.0024045168845212694
+later,reversal,K,Chemicals,913,912,0.003578406482267954
+later,reversal,K,Construction,914,913,0.002906104539631681
+later,reversal,K,Consumer discretionary,911,910,0.0021126179353428073
+later,reversal,K,Consumer staples,914,913,0.0023985464084214664
+later,reversal,K,Energy,914,913,0.0013997026138856889
+later,reversal,K,Financials,914,913,0.003247887028519223
+later,reversal,K,Health,913,913,-0.0013128967524936811
+later,reversal,K,Industrials,914,912,-0.006645919842557405
+later,reversal,K,Materials,914,913,0.0016392996099450054
+later,reversal,K,Power,914,913,0.0017033826446992287
+later,reversal,K,Real estate,914,913,0.002628545766386395
+later,reversal,K,Technology,912,911,0.005244510050930445
+later,reversal,K,Telecom,914,913,0.00013891581294656237
+later,reversal,K,Transport,914,913,0.0024021388706055545
+later,reversal,K,Transport equipment,911,910,0.001297516662065873
+later,reversal,M,Banking,913,911,0.004388535653434529
+later,reversal,M,Chemicals,913,911,0.004939414017689636
+later,reversal,M,Construction,914,912,0.004612711773161962
+later,reversal,M,Consumer discretionary,911,909,0.005156518268178737
+later,reversal,M,Consumer staples,914,912,0.004082251363174867
+later,reversal,M,Energy,914,912,0.004400749118835477
+later,reversal,M,Financials,914,912,0.006616831080475272
+later,reversal,M,Health,913,912,0.001466408550357282
+later,reversal,M,Industrials,914,912,-0.0022768260176007507
+later,reversal,M,Materials,914,912,0.004844531998397565
+later,reversal,M,Power,914,912,0.0014309502183820124
+later,reversal,M,Real estate,914,912,0.004472236140528741
+later,reversal,M,Technology,912,909,0.0071802714290106935
+later,reversal,M,Telecom,914,912,0.0006790997641239072
+later,reversal,M,Transport,914,912,0.004588101479264639
+later,reversal,M,Transport equipment,911,909,0.0026314220721653306
+early,reversal,A,Banking,618,616,-0.033663154446821934
+early,reversal,A,Chemicals,618,618,-0.03322258150071157
+early,reversal,A,Construction,618,616,-0.03380334480643152
+early,reversal,A,Consumer discretionary,617,614,-0.029034448164602378
+early,reversal,A,Consumer staples,618,616,-0.03328508816709014
+early,reversal,A,Energy,618,616,-0.03309875861299181
+early,reversal,A,Financials,612,610,-0.03988812422605003
+early,reversal,A,Health,616,614,-0.02946986597100343
+early,reversal,A,Industrials,617,613,-0.031686664003121756
+early,reversal,A,Materials,617,615,-0.03526653679105152
+early,reversal,A,Power,618,616,-0.030727940925520038
+early,reversal,A,Real estate,618,616,-0.03347464123896207
+early,reversal,A,Technology,618,616,-0.0337342983519904
+early,reversal,A,Telecom,618,616,-0.03371641185949586
+early,reversal,A,Transport,618,616,-0.034472809741683104
+early,reversal,A,Transport equipment,617,615,-0.035868615543636476
+early,reversal,H,Banking,618,618,-0.028360785106781833
+early,reversal,H,Chemicals,618,617,-0.027979807929667852
+early,reversal,H,Construction,618,618,-0.026789631354634427
+early,reversal,H,Consumer discretionary,617,617,-0.026546211624681862
+early,reversal,H,Consumer staples,618,618,-0.02839327694110099
+early,reversal,H,Energy,618,617,-0.02995306472148334
+early,reversal,H,Financials,612,612,-0.0348775637412427
+early,reversal,H,Health,616,616,-0.023977384745466908
+early,reversal,H,Industrials,617,617,-0.025762740934316915
+early,reversal,H,Materials,617,616,-0.029141037421776143
+early,reversal,H,Power,618,618,-0.027281448379025443
+early,reversal,H,Real estate,618,618,-0.027758541197019135
+early,reversal,H,Technology,618,617,-0.025121514849412205
+early,reversal,H,Telecom,618,618,-0.027407843255382945
+early,reversal,H,Transport,618,618,-0.028220728615711052
+early,reversal,H,Transport equipment,617,616,-0.031146858414315054
+early,reversal,K,Banking,618,618,-0.026826810956209618
+early,reversal,K,Chemicals,618,618,-0.026595585108313315
+early,reversal,K,Construction,618,618,-0.027130788657779945
+early,reversal,K,Consumer discretionary,617,617,-0.026515887009260886
+early,reversal,K,Consumer staples,618,618,-0.02774990241559068
+early,reversal,K,Energy,618,618,-0.027125469928323216
+early,reversal,K,Financials,612,612,-0.030383498757679928
+early,reversal,K,Health,616,616,-0.02268028343249673
+early,reversal,K,Industrials,617,617,-0.02405432915976958
+early,reversal,K,Materials,617,616,-0.028633308702411583
+early,reversal,K,Power,618,618,-0.02355302265248488
+early,reversal,K,Real estate,618,618,-0.026160344560181216
+early,reversal,K,Technology,618,618,-0.027809012970022702
+early,reversal,K,Telecom,618,618,-0.025860178620497887
+early,reversal,K,Transport,618,618,-0.02664533435603604
+early,reversal,K,Transport equipment,617,617,-0.029288164628125224
+early,reversal,M,Banking,618,618,-0.02193690109645438
+early,reversal,M,Chemicals,618,617,-0.02212761084998978
+early,reversal,M,Construction,618,618,-0.021401567384853576
+early,reversal,M,Consumer discretionary,617,617,-0.020539686291471272
+early,reversal,M,Consumer staples,618,617,-0.02228030625136953
+early,reversal,M,Energy,618,617,-0.023849304001867723
+early,reversal,M,Financials,612,612,-0.027919368381922313
+early,reversal,M,Health,616,616,-0.018858490449266962
+early,reversal,M,Industrials,617,617,-0.020058522151164326
+early,reversal,M,Materials,617,616,-0.026753474620256235
+early,reversal,M,Power,618,618,-0.019557911051625358
+early,reversal,M,Real estate,618,618,-0.022729209987402854
+early,reversal,M,Technology,618,618,-0.025223722846767965
+early,reversal,M,Telecom,618,618,-0.0213588274096305
+early,reversal,M,Transport,618,618,-0.021610990642470525
+early,reversal,M,Transport equipment,617,617,-0.024424166222772027
+later,shadow,A,Banking,920,915,0.002300320058711126
+later,shadow,A,Chemicals,920,915,0.0047250444382100736
+later,shadow,A,Construction,920,915,0.004585599416340035
+later,shadow,A,Consumer discretionary,920,915,0.003638398321891249
+later,shadow,A,Consumer staples,920,915,0.004357553555978605
+later,shadow,A,Energy,920,915,0.0034692986243620074
+later,shadow,A,Financials,920,915,0.00489385983872484
+later,shadow,A,Health,920,916,0.006344675041385266
+later,shadow,A,Industrials,920,914,-0.005503865505850115
+later,shadow,A,Materials,920,919,0.005174602438230088
+later,shadow,A,Power,920,914,0.0031191402850750775
+later,shadow,A,Real estate,920,915,0.006250302056587498
+later,shadow,A,Technology,920,915,0.004076320029786893
+later,shadow,A,Telecom,920,915,0.0056220895606430045
+later,shadow,A,Transport,920,915,0.004498901566497094
+later,shadow,A,Transport equipment,920,915,0.006014453876549187
+later,shadow,H,Banking,920,919,2.477990163527507e-05
+later,shadow,H,Chemicals,920,919,0.0021398973660611623
+later,shadow,H,Construction,920,919,0.001635500020862035
+later,shadow,H,Consumer discretionary,920,919,0.001942150676469294
+later,shadow,H,Consumer staples,920,919,0.0017155218630617005
+later,shadow,H,Energy,920,919,0.0011494532325800957
+later,shadow,H,Financials,920,919,0.001507924717636053
+later,shadow,H,Health,920,919,0.0039155313004840455
+later,shadow,H,Industrials,920,919,-0.005966994243297067
+later,shadow,H,Materials,920,920,0.0003686717715964353
+later,shadow,H,Power,920,919,0.001451986723071958
+later,shadow,H,Real estate,920,919,0.003294531259966092
+later,shadow,H,Technology,920,919,0.0016473426323782145
+later,shadow,H,Telecom,920,919,0.0009972329245187851
+later,shadow,H,Transport,920,919,0.0036837103931930126
+later,shadow,H,Transport equipment,920,919,0.004469336819775897
+later,shadow,K,Banking,920,916,0.01192706341038874
+later,shadow,K,Chemicals,920,916,0.012140388074989341
+later,shadow,K,Construction,920,916,0.012141175762058665
+later,shadow,K,Consumer discretionary,920,916,0.009688032810865199
+later,shadow,K,Consumer staples,920,916,0.012242152201195651
+later,shadow,K,Energy,920,916,0.012639743647270994
+later,shadow,K,Financials,920,916,0.014866266835817087
+later,shadow,K,Health,920,916,0.011605666715193282
+later,shadow,K,Industrials,920,915,0.0037672124369905087
+later,shadow,K,Materials,920,920,0.012568547254787116
+later,shadow,K,Power,920,915,0.011737869720647253
+later,shadow,K,Real estate,920,916,0.011663876582794072
+later,shadow,K,Technology,920,915,0.01225274199415041
+later,shadow,K,Telecom,920,916,0.013140928091670464
+later,shadow,K,Transport,920,916,0.01288239139787955
+later,shadow,K,Transport equipment,920,916,0.013720642248366896
+later,shadow,M,Banking,920,916,0.010891334079808296
+later,shadow,M,Chemicals,920,916,0.012242716904180348
+later,shadow,M,Construction,920,916,0.012153151631781553
+later,shadow,M,Consumer discretionary,920,916,0.010960402725674513
+later,shadow,M,Consumer staples,920,916,0.012059490194889685
+later,shadow,M,Energy,920,916,0.013817106643620443
+later,shadow,M,Financials,920,916,0.014020754092897403
+later,shadow,M,Health,920,916,0.013088944006587526
+later,shadow,M,Industrials,920,913,0.003288263801303022
+later,shadow,M,Materials,920,920,0.010791367115884359
+later,shadow,M,Power,920,915,0.01129317868044438
+later,shadow,M,Real estate,920,915,0.011499339672124844
+later,shadow,M,Technology,920,915,0.010804087106246646
+later,shadow,M,Telecom,920,916,0.014310536000520522
+later,shadow,M,Transport,920,916,0.01318274504239675
+later,shadow,M,Transport equipment,920,916,0.013862658749494832
+early,shadow,A,Banking,630,628,-0.01865587058610245
+early,shadow,A,Chemicals,630,628,-0.012939255231376547
+early,shadow,A,Construction,630,628,-0.012286404686934312
+early,shadow,A,Consumer discretionary,630,629,-0.01218525835228984
+early,shadow,A,Consumer staples,630,628,-0.012154879353928644
+early,shadow,A,Energy,630,628,-0.011736851592084114
+early,shadow,A,Financials,630,628,-0.010533013052611818
+early,shadow,A,Health,630,627,-0.00898591299609161
+early,shadow,A,Industrials,630,628,-0.012597407506328977
+early,shadow,A,Materials,630,628,-0.017243088497343986
+early,shadow,A,Power,630,628,-0.012494294527254389
+early,shadow,A,Real estate,630,628,-0.012407966127743267
+early,shadow,A,Technology,630,628,-0.009396713242447919
+early,shadow,A,Telecom,630,628,-0.012840596959918743
+early,shadow,A,Transport,630,628,-0.011854731385296694
+early,shadow,A,Transport equipment,630,628,-0.0169300465137237
+early,shadow,H,Banking,630,628,-0.010997537382440288
+early,shadow,H,Chemicals,630,628,-0.0032787583600503954
+early,shadow,H,Construction,630,628,-0.0030021549856556434
+early,shadow,H,Consumer discretionary,630,629,0.0008978537593873522
+early,shadow,H,Consumer staples,630,628,-0.0011815560314430568
+early,shadow,H,Energy,630,628,-0.002636864507188876
+early,shadow,H,Financials,630,628,-0.004055554661456696
+early,shadow,H,Health,630,628,-0.00019334764392795346
+early,shadow,H,Industrials,630,628,-0.0026793636302963686
+early,shadow,H,Materials,630,629,-0.007791647691647436
+early,shadow,H,Power,630,628,-0.0015646095186294846
+early,shadow,H,Real estate,630,628,-0.003100533388190557
+early,shadow,H,Technology,630,628,-0.0006712250788323201
+early,shadow,H,Telecom,630,628,-0.00249686424982198
+early,shadow,H,Transport,630,628,-0.002440687159674991
+early,shadow,H,Transport equipment,630,628,-0.006424642411917339
+early,shadow,K,Banking,630,630,-0.019285529618994116
+early,shadow,K,Chemicals,630,630,-0.01798783716917846
+early,shadow,K,Construction,630,630,-0.016268175100417587
+early,shadow,K,Consumer discretionary,630,630,-0.015990985147466427
+early,shadow,K,Consumer staples,630,630,-0.017618660644749717
+early,shadow,K,Energy,630,630,-0.0161561392969804
+early,shadow,K,Financials,630,630,-0.015193050178379098
+early,shadow,K,Health,630,630,-0.014450293254015069
+early,shadow,K,Industrials,630,630,-0.015828360921688718
+early,shadow,K,Materials,630,630,-0.0246378349542953
+early,shadow,K,Power,630,630,-0.016383191736761223
+early,shadow,K,Real estate,630,630,-0.01573668474536414
+early,shadow,K,Technology,630,630,-0.01492328267135613
+early,shadow,K,Telecom,630,630,-0.01499840634730897
+early,shadow,K,Transport,630,630,-0.016372744228742436
+early,shadow,K,Transport equipment,630,630,-0.014317317483588533
+early,shadow,M,Banking,630,630,-0.01093746175329165
+early,shadow,M,Chemicals,630,630,-0.00942308379009123
+early,shadow,M,Construction,630,630,-0.008348366835544328
+early,shadow,M,Consumer discretionary,630,630,-0.009624135276073467
+early,shadow,M,Consumer staples,630,630,-0.008835046443121265
+early,shadow,M,Energy,630,630,-0.007844207925961983
+early,shadow,M,Financials,630,630,-0.008743616158253495
+early,shadow,M,Health,630,630,-0.006701627656891088
+early,shadow,M,Industrials,630,630,-0.008968732547295235
+early,shadow,M,Materials,630,630,-0.023487921153542736
+early,shadow,M,Power,630,630,-0.009531835720861586
+early,shadow,M,Real estate,630,630,-0.008355284587184689
+early,shadow,M,Technology,630,630,-0.009375273883140951
+early,shadow,M,Telecom,630,630,-0.006083377815007174
+early,shadow,M,Transport,630,630,-0.00893534763282482
+early,shadow,M,Transport equipment,630,630,-0.006507636313834271

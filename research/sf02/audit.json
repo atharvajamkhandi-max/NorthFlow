@@ -1,0 +1,17 @@
+{
+  "start": "2024-03-18 00:00:00",
+  "end": "2026-10-30 00:00:00",
+  "sessions": 649,
+  "bars": 1581734,
+  "local": 1574748,
+  "agree": 1574748,
+  "classified": 324224,
+  "tickers": 675,
+  "issues": 685,
+  "industry": 53,
+  "paired": 291627,
+  "delivery": 244535,
+  "jumps": 481,
+  "resolved": 267,
+  "quarantined": 208
+}
