@@ -1,0 +1,127 @@
+.learn .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.learn .trace svg {
+  display: block;
+  width: 100%;
+  height: 148px;
+  margin: 8px 0;
+  overflow: visible;
+}
+.learn .trace {
+  font-size: 13px;
+}
+.learn .blue {
+  color: #82abf0;
+}
+.learn .pos {
+  color: var(--mint);
+}
+.learn .neg {
+  color: #fb9298;
+}
+.learn .modes select {
+  margin-left: auto;
+}
+.learn select {
+  max-width: 100%;
+  width: auto;
+}
+.learn input[type="range"] {
+  width: 100%;
+  accent-color: var(--mint);
+  padding: 0;
+}
+.learn table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.learn th button {
+  border: none;
+  font-size: 12px;
+  padding: 0;
+  background: transparent;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: #a2b6d0;
+}
+.learn th button svg:not(.mini) {
+  width: 11px;
+}
+.learn .stat {
+  flex: 1;
+  background: linear-gradient(120deg, #142233, #101a28);
+  min-width: 135px;
+}
+.learn .stat b {
+  font-size: 22px;
+}
+.learn button:disabled {
+  opacity: 0.4;
+}
+.learn .scroll {
+  max-height: 450px;
+}
+.learn .modes button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.learn td:first-child {
+  font-weight: 600;
+}
+.learn .row {
+  max-width: 100%;
+}
+@media (max-width: 840px) {
+  .learn .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learn .modes select {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .learn .stat {
+    min-width: 0;
+  }
+  .learn .stat:last-child {
+    grid-column: 1/-1;
+  }
+  .learn .modes button:last-of-type {
+    grid-column: 1/-1;
+  }
+  .learn .trace svg {
+    height: 115px;
+  }
+}
+@media (min-width: 841px) {
+  .sf4.learn .stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+.learn .trace small span {
+  display: inline-block;
+  margin-left: 9px;
+}
+.learn .trace .row {
+  gap: 6px;
+}
+body:has(.learn),
+body:has(.learn) #root,
+body:has(.learn) main {
+  background: #0a101a;
+}
+.learn .stat small {
+  line-height: 1.35;
+}
+.learn .stat {
+  border-radius: 9px;
+}
+.learn .trace svg {
+  cursor: crosshair;
+}

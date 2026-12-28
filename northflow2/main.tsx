@@ -100,7 +100,11 @@ function Move({ v }: { v: number | null }) {
   );
 }
 const Lab =
-  import.meta.env.MODE === "sf04" ? lazy(() => import("./PatternLab")) : null;
+  import.meta.env.MODE === "sf04" || import.meta.env.MODE === "sf05"
+    ? lazy(() => import("./PatternLab"))
+    : null;
+const Learning =
+  import.meta.env.MODE === "sf05" ? lazy(() => import("./LearningLab")) : null;
 const tabs = [
     "Stock desk",
     "Screener",
@@ -112,6 +116,7 @@ const tabs = [
     "Market mood",
     "Recent IPOs",
     ...(Lab ? ["Pattern lab"] : []),
+    ...(Learning ? ["Learning lab"] : []),
   ],
   icons = [
     ChartCandlestick,
@@ -124,6 +129,7 @@ const tabs = [
     Activity,
     Sparkles,
     Activity,
+    TrendingUp,
   ];
 const key = "northflow.watchlists.v1";
 type List = {
@@ -429,7 +435,7 @@ function App({ market: m }: { market: Market }) {
           Classic <ExternalLink size={14} />
         </a>
       </header>
-      {page !== 9 && (
+      {page < 9 && (
         <div className="ticker">
           {m.indices.map((i) => (
             <div key={i.index_name}>
@@ -440,7 +446,7 @@ function App({ market: m }: { market: Market }) {
         </div>
       )}
       <main>
-        {page !== 9 && (
+        {page < 9 && (
           <div className="title">
             <h1>{tabs[page]}</h1>
             <span>
@@ -497,7 +503,11 @@ function App({ market: m }: { market: Market }) {
         {industry && page < 2 && (
           <button onClick={() => setIndustry("")}>{industry} ×</button>
         )}{" "}
-        {page === 9 && Lab ? (
+        {page === 10 && Learning ? (
+          <Suspense fallback={<p>Loading learning history…</p>}>
+            <Learning />
+          </Suspense>
+        ) : page === 9 && Lab ? (
           <Suspense fallback={<p>Loading research…</p>}>
             <Lab />
           </Suspense>

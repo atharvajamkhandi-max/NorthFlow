@@ -1,0 +1,73 @@
+pool,model,error,n,count
+sector,frozen,wrong direction,4516,2160
+sector,frozen,round trip,4516,0
+sector,frozen,5% adverse,4516,286
+sector,frozen,gap >2%,4516,0
+sector,frozen,overconfidence,4516,297
+sector,frozen,cost sensitive,4516,0
+sector,frozen,weak market,4516,1359
+sector,frozen,loss,4516,1855
+sector,decay,wrong direction,4516,1997
+sector,decay,round trip,4516,0
+sector,decay,5% adverse,4516,334
+sector,decay,gap >2%,4516,0
+sector,decay,overconfidence,4516,1030
+sector,decay,cost sensitive,4516,0
+sector,decay,weak market,4516,1359
+sector,decay,loss,4516,1905
+sector,expanding,wrong direction,4515,2044
+sector,expanding,round trip,4515,0
+sector,expanding,5% adverse,4515,297
+sector,expanding,gap >2%,4515,0
+sector,expanding,overconfidence,4515,1045
+sector,expanding,cost sensitive,4515,0
+sector,expanding,weak market,4515,1359
+sector,expanding,loss,4515,1852
+shadow,frozen,wrong direction,7518,4043
+shadow,frozen,round trip,7518,84
+shadow,frozen,5% adverse,7518,2025
+shadow,frozen,gap >2%,7518,213
+shadow,frozen,overconfidence,7518,138
+shadow,frozen,cost sensitive,7518,487
+shadow,frozen,weak market,7518,2262
+shadow,frozen,loss,7518,4234
+shadow,decay,wrong direction,7514,4054
+shadow,decay,round trip,7514,104
+shadow,decay,5% adverse,7514,2087
+shadow,decay,gap >2%,7514,217
+shadow,decay,overconfidence,7514,91
+shadow,decay,cost sensitive,7514,456
+shadow,decay,weak market,7514,2262
+shadow,decay,loss,7514,4155
+shadow,expanding,wrong direction,7523,4247
+shadow,expanding,round trip,7523,97
+shadow,expanding,5% adverse,7523,2020
+shadow,expanding,gap >2%,7523,204
+shadow,expanding,overconfidence,7523,12
+shadow,expanding,cost sensitive,7523,506
+shadow,expanding,weak market,7523,2263
+shadow,expanding,loss,7523,4231
+continuation,frozen,wrong direction,7429,3441
+continuation,frozen,round trip,7429,443
+continuation,frozen,5% adverse,7429,3514
+continuation,frozen,gap >2%,7429,98
+continuation,frozen,overconfidence,7429,4
+continuation,frozen,cost sensitive,7429,290
+continuation,frozen,weak market,7429,2149
+continuation,frozen,loss,7429,3758
+continuation,decay,wrong direction,7451,3787
+continuation,decay,round trip,7451,727
+continuation,decay,5% adverse,7451,4368
+continuation,decay,gap >2%,7451,217
+continuation,decay,overconfidence,7451,1237
+continuation,decay,cost sensitive,7451,241
+continuation,decay,weak market,7451,2151
+continuation,decay,loss,7451,3764
+continuation,expanding,wrong direction,7449,3764
+continuation,expanding,round trip,7449,596
+continuation,expanding,5% adverse,7449,4034
+continuation,expanding,gap >2%,7449,164
+continuation,expanding,overconfidence,7449,511
+continuation,expanding,cost sensitive,7449,251
+continuation,expanding,weak market,7449,2151
+continuation,expanding,loss,7449,3710

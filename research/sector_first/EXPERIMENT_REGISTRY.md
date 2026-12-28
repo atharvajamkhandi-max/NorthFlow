@@ -27,3 +27,13 @@ Protocol 20c1418 on e3989ac. [Report](../sf04/README.md), [resume](../sf04/SF04_
 - SF04-D · [Movement frequencies](../sf04/frequency.csv), [matched controls](../sf04/matched.csv), [sector transitions](../sf04/transitions.csv) and [stock anatomy](../sf04/anatomy.csv). 7,657 separated stock episodes, 2,820 matched successes.
 - SF04-C, SF04-I, SF04-S · Continuation vs SF03 without compression, shadow vs SF03 and dated nonleaders vs momentum. [Primary tests](../sf04/comparisons.csv), [models](../sf04/models.csv) and [reliability](../sf04/reliability.csv). All point differences negative, no Holm rejections. Do not tune further on these dates.
 - SF04-V · Historical preview only. SF04-L · Local journal, frozen archive adapter, no external schedule. SF03 January reservation preserved.
+
+## SF05.1 · Historical learning
+
+Protocol f824d77 on b2829a2. [Results](../sf05/README.md), [paired tests](../sf05/contrasts.csv), [folds](../sf05/folds.csv), [resume](../sf05/CHECKPOINT.md). Historical development only. No production change.
+
+- SF05-A · Nonleader sector 5 sessions. Adaptive minus frozen −0.008 points, Holm .8490. Leadership and breadth diverged.
+- SF05-B · Continuation 20 sessions. +0.691 points, Holm .0948. Quarterly expanding led constrained history, all matched continuation portfolios negative in the SF04 comparison.
+- SF05-C · Shadow 5 sessions. +0.186 points, Holm .1376. Negative net portfolio.
+- SF05-D · Exploratory 3-session sector, 10-session continuation, broad stock history, matched benchmarks and learning curves. No post-selection promotion.
+- SF05-V · Opt-in research lab and replay. Expanding refit is descriptive. December stock-only check isolated. Preserve SF04 historical records and stop further tuning on these results.
