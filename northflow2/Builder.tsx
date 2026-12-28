@@ -45,7 +45,11 @@ const start: Plan = {
 export function Builder({
   day,
   apply,
+  children,
+  onClear,
 }: {
+  children?: React.ReactNode;
+  onClear: () => void;
   day: string;
   apply: (hits: Set<string> | null, plan?: Plan) => void;
 }) {
@@ -309,6 +313,7 @@ export function Builder({
             </button>
           </div>
         ))}
+        {children}
         <div className="tools">
           <button className="run" onClick={run}>
             <Play size={14} /> Run scan
@@ -325,7 +330,7 @@ export function Builder({
           </button>
           <button
             onClick={() => {
-              apply(null);
+              onClear();
               say("Rules off");
             }}
           >

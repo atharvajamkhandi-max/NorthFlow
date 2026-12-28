@@ -1,6 +1,5 @@
-import { Builder } from "./Builder";
 import { type Plan } from "./signals";
-import { Controls, defaults, Mark, SectorIcon } from "./Display";
+import { Controls, defaults, Mark } from "./Display";
 import {
   LayoutGrid,
   Table2,
@@ -12,6 +11,9 @@ import {
 } from "lucide-react";
 import { Tomorrow, type Candidate } from "./Tomorrow";
 import { lazy, Suspense } from "react";
+const Builder = lazy(() =>
+  import("./Builder").then((m) => ({ default: m.Builder })),
+);
 const Advanced = lazy(() =>
   import("./Advanced").then((m) => ({ default: m.Advanced })),
 );
@@ -19,10 +21,11 @@ import { currentSessions } from "./snapshot";
 import { Mood } from "./Mood";
 import { Intra } from "./Intra";
 import { sessions, replay, asset, market, revision } from "./snapshot";
+import { Directory, rankSectors, type History } from "./SectorViews";
 import { Rules, empty, matches } from "./Rules";
 import { Research } from "./Research";
 import { createRoot } from "react-dom/client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   ArrowUpRight,
   Star,
@@ -35,8 +38,12 @@ import {
 } from "lucide-react";
 import { Chart } from "./Chart";
 import "./style.css";
+import "./discovery.css";
 type Horizon = "Daily" | "Weekly" | "Monthly" | "Long term";
-type Stock = Partial<Record<Horizon, number>> & {
+export type Stock = Partial<Record<Horizon, number>> & {
+  stock_strength_score: number | null;
+  traded_cr?: number | null;
+  ipoBase?: string | null;
   swing?: string[] | null;
   week: number | null;
   volume: number | null;
@@ -78,6 +85,7 @@ type Stock = Partial<Record<Horizon, number>> & {
   file: string | null;
 };
 type Market = {
+  sectorHistory?: History;
   tomorrow?: Candidate[] | null;
   day: string;
   indices: {
@@ -151,8 +159,40 @@ function saved() {
 function App({ market: m }: { market: Market }) {
   const [advanced, terminal] = useState(false);
   const [age, setAge] = useState(365);
-  const [layout, view] = useState(2),
-    [settings, configure] = useState(defaults);
+  const [inspected, setInspected] = useState(""),
+    [panel, setPanel] = useState("");
+  const [ipoOrder, setIpoOrder] = useState("Newest"),
+    [ipoFilter, setIpoFilter] = useState("");
+  const board = useMemo(() => rankSectors(m.rows, m.day, m.sectorHistory), [m]);
+  const [grid, resize] = useState(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem("northflow.grid.v1") || "null");
+      if (
+        [v.cols, v.rows].every((n) => Number.isInteger(n) && n >= 1 && n <= 6)
+      )
+        return { cols: Number(v.cols), rows: Number(v.rows) };
+    } catch {}
+    return { cols: 3, rows: 3 };
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("northflow.grid.v1", JSON.stringify(grid));
+    } catch {}
+  }, [grid]);
+  const [details, showDetails] = useState(false);
+  const [listView, list] = useState(false);
+  const layout = listView ? 0 : grid.cols;
+  const [compact, setCompact] = useState(
+    () => matchMedia("(max-width: 680px)").matches,
+  );
+  useEffect(() => {
+    const q = matchMedia("(max-width: 680px)");
+    const update = () => setCompact(q.matches);
+    update();
+    q.addEventListener("change", update);
+    return () => q.removeEventListener("change", update);
+  }, []);
+  const [settings, configure] = useState(defaults);
   const [custom, filterBy] = useState<Set<string> | null>(null),
     [stage, qualify] = useState("All");
   const [deskList, focusList] = useState<Stock[] | null>(null);
@@ -200,6 +240,25 @@ function App({ market: m }: { market: Market }) {
   const [symbol, pick] = useState(""),
     [status, region] = useState(""),
     [err, warn] = useState("");
+  useEffect(() => {
+    const dismiss = (e: Event) => {
+      for (const item of document.querySelectorAll<HTMLDetailsElement>(
+        "details.moreOptions[open]",
+      )) {
+        if (
+          !item.contains(e.target as Node) ||
+          (e as KeyboardEvent).key === "Escape"
+        )
+          item.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, []);
   const [stars, save] = useState<string[]>(saved);
   const [manage, editor] = useState(false),
     [more, expand] = useState(false);
@@ -279,6 +338,7 @@ function App({ market: m }: { market: Market }) {
     )
     .filter(
       (s) =>
+        (!inspected || s.macro_sector === inspected) &&
         (page !== 1 ||
           (matches(s, rules) && (!custom || custom.has(s.symbol)))) &&
         (!industry || s.industry === industry) &&
@@ -310,22 +370,70 @@ function App({ market: m }: { market: Market }) {
     s.reason === t ||
     (t === "Swing" && !!s.swing?.length) ||
     (t === "IPO" && !!s.ipo);
-  const base = pool.filter((s) => stageMatch(s, stage));
+  const base = page === 6 ? pool.filter((s) => stageMatch(s, stage)) : pool;
+  const ipoMatches = (s: Stock, k: string) =>
+    !k || s.ipoBase === k || s.ipo === k;
+
   const counts = new Map<string, number>();
-  for (const s of base)
-    for (const label of new Set(labels(s)))
-      if (label) counts.set(label, (counts.get(label) || 0) + 1);
-  const rows = base.filter((s) => !pattern || labels(s).includes(pattern));
-  if ((page === 8 || tag === "Recent IPOs") && sort === "rank_score")
+  if (page === 6)
+    for (const s of base)
+      for (const label of new Set(labels(s)))
+        if (label) counts.set(label, (counts.get(label) || 0) + 1);
+  const rows = base.filter((s) =>
+    page === 8
+      ? ipoMatches(s, ipoFilter)
+      : !pattern || labels(s).includes(pattern),
+  );
+  if (page === 8) {
+    const key = ipoOrder === "Highest RS" ? "rs_20d" : "stock_strength_score";
+    rows.sort(
+      (a, b) =>
+        (ipoOrder === "Newest"
+          ? 0
+          : (b[key] ?? -Infinity) - (a[key] ?? -Infinity)) ||
+        (b.listed || "").localeCompare(a.listed || "") ||
+        a.symbol.localeCompare(b.symbol),
+    );
+  } else if (tag === "Recent IPOs" && sort === "rank_score")
     rows.sort((a, b) => (b.listed || "").localeCompare(a.listed || ""));
+  else if ([1, 2].includes(page) && sort === "rank_score")
+    rows.sort((a, b) => a.symbol.localeCompare(b.symbol));
   const [limit, showMore] = useState(80);
-  useEffect(() => showMore(80), [query, sector, pattern, cap, sort, tag, page]);
+  useEffect(
+    () => showMore(80),
+    [
+      query,
+      sector,
+      pattern,
+      cap,
+      sort,
+      tag,
+      page,
+      stage,
+      horizon,
+      age,
+      ipoOrder,
+      ipoFilter,
+      custom,
+      rules,
+      inspected,
+      listView,
+    ],
+  );
   const active = rows.find((x) => x.symbol === symbol) || rows[0];
   const index = active ? rows.indexOf(active) : 0;
-  const size = Math.max(1, layout) * 2,
+  useEffect(() => {
+    if (listView && index >= 80) showMore((n) => Math.max(n, index + 1));
+  }, [listView, index]);
+  const size = grid.cols * grid.rows,
     first = Math.floor(index / size) * size;
   useEffect(() => {
-    if (![0, 1, 3, 6, 8].includes(page) || (page === 3 && manage)) return;
+    if (
+      (page === 2 && !inspected) ||
+      ![0, 1, 2, 3, 6, 8].includes(page) ||
+      (page === 3 && manage)
+    )
+      return;
     function keys(e: KeyboardEvent) {
       if (
         !rows.length ||
@@ -338,7 +446,7 @@ function App({ market: m }: { market: Market }) {
         )
       )
         return;
-      const step = page !== 0 && layout ? layout : 1;
+      const step = page !== 0 && layout && !compact ? layout : 1;
       const delta = (
         {
           ArrowDown: step,
@@ -366,6 +474,12 @@ function App({ market: m }: { market: Market }) {
   const rising = m.rows.filter((x) => (x.change ?? 0) > 0).length,
     falling = m.rows.filter((x) => (x.change ?? 0) < 0).length;
   function reset() {
+    showDetails(false);
+    setInspected("");
+    setPanel("");
+    setIpoOrder("Newest");
+    setIpoFilter("");
+    rank("rank_score");
     setAge(365);
     setRules(empty);
     filterBy(null);
@@ -414,7 +528,7 @@ function App({ market: m }: { market: Market }) {
                 key={t}
                 className={page === i ? "on" : ""}
                 onClick={() => {
-                  if (page !== i || deskList) {
+                  if (page !== i || deskList || inspected) {
                     reset();
                     inspect(false);
                     rank("rank_score");
@@ -528,7 +642,7 @@ function App({ market: m }: { market: Market }) {
                 onClick={() => {
                   reset();
                   scan("Breakouts");
-                  nav(1);
+                  nav(0);
                 }}
               >
                 <Radio />
@@ -555,6 +669,13 @@ function App({ market: m }: { market: Market }) {
               </button>
             </div>
             <Mood
+              sectors={board}
+              inspect={(name) => {
+                reset();
+                nav(2);
+                setPanel(name);
+                window.scrollTo(0, 0);
+              }}
               alerts={() => {
                 reset();
                 editor(true);
@@ -588,42 +709,26 @@ function App({ market: m }: { market: Market }) {
             src={asset("lists.html")}
             style={{ width: "100%", height: 760, border: 0 }}
           />
-        ) : page === 2 ? (
-          <div className="sectors">
-            {sectors.map((n) => {
-              const members = m.rows.filter((s) => s.macro_sector === n),
-                valid = members.filter((s) => s.change != null);
-              const up = valid.filter((s) => s.change! > 0).length;
-              return (
-                <button
-                  key={n}
-                  onClick={() => {
-                    group(n);
-                    nav(1);
-                  }}
-                >
-                  <b>
-                    <SectorIcon name={n} /> {n}
-                  </b>
-                  <Move
-                    v={
-                      valid.length
-                        ? valid.reduce((v, x) => v + x.change!, 0) /
-                          valid.length
-                        : null
-                    }
-                  />
-                  <progress value={up} max={valid.length || 1} />
-                  <small>
-                    {up} rising · {valid.length} priced · {members.length}{" "}
-                    stocks
-                  </small>
-                </button>
-              );
-            })}
-          </div>
+        ) : page === 2 && !inspected ? (
+          <Directory
+            items={board}
+            selected={panel}
+            select={setPanel}
+            inspect={(name) => {
+              reset();
+              setInspected(name);
+              window.scrollTo(0, 0);
+            }}
+          />
         ) : (
           <>
+            {page === 2 && (
+              <div className="spread">
+                <button onClick={reset}>← All sectors</button>
+                <b>{inspected}</b>
+                <small>{rows.length} constituents</small>
+              </div>
+            )}
             {page === 6 && (
               <>
                 <div className="tools">
@@ -661,115 +766,383 @@ function App({ market: m }: { market: Market }) {
               </>
             )}
             {page === 8 && (
-              <div className="tools">
-                {[7, 30, 90, 365].map((n) => (
-                  <button
-                    key={n}
-                    className={age === n ? "on" : ""}
-                    onClick={() => {
-                      setAge(n);
-                      pick("");
-                    }}
-                  >
-                    Last {n} days
-                  </button>
-                ))}
+              <div className="ipoControls">
+                <div className="spread">
+                  <div className="switches">
+                    {[7, 30, 90, 365].map((n) => (
+                      <button
+                        key={n}
+                        className={age === n ? "on" : ""}
+                        onClick={() => {
+                          setAge(n);
+                          pick("");
+                        }}
+                      >
+                        {n} days
+                      </button>
+                    ))}
+                  </div>
+                  <div className="switches">
+                    {["Newest", "Highest RS", "Best IPOs"].map((k) => (
+                      <button
+                        className={ipoOrder === k ? "on" : ""}
+                        key={k}
+                        onClick={() => {
+                          setIpoOrder(k);
+                          pick("");
+                        }}
+                      >
+                        {k}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="switches">
+                  {[
+                    "",
+                    "In base",
+                    "IPO Launchpad",
+                    "Above prior listing high",
+                  ].map((k) => (
+                    <button
+                      key={k}
+                      className={ipoFilter === k ? "on" : ""}
+                      onClick={() => {
+                        setIpoFilter(k);
+                        pick("");
+                      }}
+                    >
+                      {k || "All listings"}{" "}
+                      <b>{base.filter((s) => ipoMatches(s, k)).length}</b>
+                    </button>
+                  ))}
+                </div>
                 <small>
-                  NSE listing dates include transfers · Newest first · Listing
-                  range uses actual post-listing bars
+                  {ipoOrder === "Newest"
+                    ? "Latest NSE listings first, including transfers"
+                    : ipoOrder === "Highest RS"
+                      ? "20-session relative strength · highest first"
+                      : "v3.2 stock strength · highest first"}{" "}
+                  · Missing scores appear last
                 </small>
+                <details>
+                  <summary>IPO base criteria</summary>
+                  <p>
+                    14–365 days since listing. The previous ten bars span at
+                    most 15%. In base means the close remains inside that range.
+                    Launchpad requires a close above it with RSI 14 at least 50.
+                  </p>
+                </details>
               </div>
             )}
             {page === 1 && (
-              <>
-                <Builder day={m.day} apply={apply} />
-                <Rules scan={rules} set={setRules} />
-              </>
+              <Suspense fallback={<p>Opening custom scan…</p>}>
+                <Builder day={m.day} apply={apply} onClear={reset}>
+                  <Rules scan={rules} set={setRules} />
+                </Builder>
+              </Suspense>
             )}
             {page === 0 && deskList && (
               <button onClick={reset}>
                 Filtered list · {deskList.length} ×
               </button>
             )}
-            <div className={"filters " + (more ? "expanded" : "")}>
-              <label>
-                <Search size={16} />
-                <input
-                  aria-label="Search"
-                  placeholder="Symbol, company or industry"
-                  value={query}
-                  onChange={(e) => {
-                    focusList(null);
-                    search(e.target.value);
-                  }}
-                />
-              </label>
-              <button className="mobile" onClick={() => expand(!more)}>
-                {more ? "Hide" : "Filters"}{" "}
-                {[sector, pattern, cap].filter(Boolean).length || ""}
-              </button>
-              <select
-                aria-label="Sector"
-                value={sector}
-                onChange={(e) => group(e.target.value)}
-              >
-                <option value="">All sectors</option>
-                {sectors.map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Setup"
-                value={pattern}
-                onChange={(e) => setup(e.target.value)}
-              >
-                <option value="">All patterns</option>
-                {patterns.map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-              <select
-                aria-label="Market cap"
-                value={cap}
-                onChange={(e) => min(+e.target.value)}
-              >
-                {[0, 500, 1000, 5000, 10000, 50000, 100000].map((n) => (
-                  <option key={n} value={n}>
-                    {n ? "≥ ₹" + fmt(n) + " Cr" : "All market caps"}
-                  </option>
-                ))}
-              </select>
-              <button onClick={reset}>Reset</button>
-            </div>
-            <div className="tools">
-              {["All", "Setups", "Breakouts", "Volume 2×", "Recent IPOs"].map(
-                (t) => (
-                  <button
-                    key={t}
-                    className={tag === t ? "on" : ""}
-                    onClick={() => {
-                      scan(t);
-                      setup("");
-                      qualify("All");
+            {(page === 0 || page === 3) && (
+              <>
+                {" "}
+                <div className={"filters " + (more ? "expanded" : "")}>
+                  <label>
+                    <Search size={16} />
+                    <input
+                      aria-label="Search"
+                      placeholder="Symbol, company or industry"
+                      value={query}
+                      onChange={(e) => {
+                        focusList(null);
+                        search(e.target.value);
+                      }}
+                    />
+                  </label>
+                  <button className="mobile" onClick={() => expand(!more)}>
+                    {more ? "Hide" : "Filters"}{" "}
+                    {[sector, pattern, cap].filter(Boolean).length || ""}
+                  </button>
+                  <select
+                    aria-label="Sector"
+                    value={sector}
+                    onChange={(e) => group(e.target.value)}
+                  >
+                    <option value="">All sectors</option>
+                    {sectors.map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Setup"
+                    value={pattern}
+                    onChange={(e) => setup(e.target.value)}
+                  >
+                    <option value="">All patterns</option>
+                    {patterns.map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Market cap"
+                    value={cap}
+                    onChange={(e) => min(+e.target.value)}
+                  >
+                    {[0, 500, 1000, 5000, 10000, 50000, 100000].map((n) => (
+                      <option key={n} value={n}>
+                        {n ? "≥ ₹" + fmt(n) + " Cr" : "All market caps"}
+                      </option>
+                    ))}
+                  </select>
+                  <button onClick={reset}>Reset</button>
+                </div>
+                <div className="tools">
+                  {[
+                    "All",
+                    "Setups",
+                    "Breakouts",
+                    "Volume 2×",
+                    "Recent IPOs",
+                  ].map((t) => (
+                    <button
+                      key={t}
+                      className={tag === t ? "on" : ""}
+                      onClick={() => {
+                        scan(t);
+                        setup("");
+                        qualify("All");
+                        pick("");
+                        focusList(null);
+                      }}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {page === 1 && (
+              <div className="scopeLine">
+                <label>
+                  <Search size={15} />
+                  <input
+                    aria-label="Search"
+                    placeholder="Filter results by symbol, company or industry"
+                    value={query}
+                    onChange={(e) => {
+                      search(e.target.value);
                       pick("");
-                      focusList(null);
+                    }}
+                  />
+                </label>
+                <select
+                  aria-label="Sector"
+                  value={sector}
+                  onChange={(e) => {
+                    group(e.target.value);
+                    pick("");
+                  }}
+                >
+                  <option value="">All sectors</option>
+                  {sectors.map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Market cap"
+                  value={cap}
+                  onChange={(e) => {
+                    min(+e.target.value);
+                    pick("");
+                  }}
+                >
+                  {[0, 500, 1000, 5000, 10000, 50000, 100000].map((n) => (
+                    <option value={n} key={n}>
+                      {n ? "≥ ₹" + fmt(n) + " Cr" : "All market caps"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {page === 6 && (
+              <>
+                <div className="stages switches">
+                  {stages.map((t) => (
+                    <button
+                      key={t}
+                      className={stage === t ? "on" : ""}
+                      onClick={() => {
+                        qualify(t);
+                        setup("");
+                        pick("");
+                      }}
+                    >
+                      {t}
+                      <b>{pool.filter((s) => stageMatch(s, t)).length}</b>
+                    </button>
+                  ))}
+                </div>
+                <div className="scopeLine">
+                  <label>
+                    <Search size={15} />
+                    <input
+                      aria-label="Search setups"
+                      placeholder="Symbol, company or industry"
+                      value={query}
+                      onChange={(e) => {
+                        search(e.target.value);
+                        pick("");
+                      }}
+                    />
+                  </label>
+                  <select
+                    aria-label="Pattern"
+                    value={pattern}
+                    onChange={(e) => {
+                      setup(e.target.value);
+                      pick("");
                     }}
                   >
-                    {t}
-                  </button>
-                ),
+                    <option value="">All patterns · {base.length}</option>
+                    {[
+                      ...new Set([
+                        ...counts.keys(),
+                        ...(pattern ? [pattern] : []),
+                      ]),
+                    ]
+                      .sort(
+                        (a, b) => (counts.get(b) || 0) - (counts.get(a) || 0),
+                      )
+                      .map((n) => (
+                        <option key={n} value={n}>
+                          {n} · {counts.get(n) || 0}
+                        </option>
+                      ))}
+                  </select>
+                  <details className="moreOptions" name="filters">
+                    <summary>
+                      More filters{sector || cap || tag !== "All" ? " •" : ""}
+                    </summary>
+                    <div>
+                      <select
+                        aria-label="Sector"
+                        value={sector}
+                        onChange={(e) => group(e.target.value)}
+                      >
+                        <option value="">All sectors</option>
+                        {sectors.map((n) => (
+                          <option key={n}>{n}</option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="Market cap"
+                        value={cap}
+                        onChange={(e) => min(+e.target.value)}
+                      >
+                        {[0, 500, 1000, 5000, 10000, 50000, 100000].map((n) => (
+                          <option value={n} key={n}>
+                            {n ? "≥ ₹" + fmt(n) + " Cr" : "All market caps"}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="Extra condition"
+                        value={tag}
+                        onChange={(e) => scan(e.target.value)}
+                      >
+                        {["All", "Breakouts", "Volume 2×", "Recent IPOs"].map(
+                          (t) => (
+                            <option key={t}>{t}</option>
+                          ),
+                        )}
+                      </select>
+                    </div>
+                  </details>
+                  <button onClick={reset}>Reset</button>
+                </div>
+              </>
+            )}
+            <div className="resultBar">
+              {page !== 0 && (
+                <>
+                  <div className="switches">
+                    <button
+                      className={layout ? "on" : ""}
+                      onClick={() => list(false)}
+                    >
+                      <LayoutGrid size={15} /> Charts
+                    </button>
+                    <button
+                      className={!layout ? "on" : ""}
+                      onClick={() => list(true)}
+                    >
+                      <Table2 size={15} /> Stock list
+                    </button>
+                  </div>
+                  {layout > 0 && (
+                    <>
+                      <div className="dimensions">
+                        {(["cols", "rows"] as const).map((k) => (
+                          <label key={k}>
+                            {k === "cols" ? "Columns" : "Rows"}
+                            <select
+                              aria-label={k === "cols" ? "Columns" : "Rows"}
+                              value={grid[k]}
+                              onChange={(e) => {
+                                resize({ ...grid, [k]: +e.target.value });
+                                pick("");
+                              }}
+                            >
+                              {[1, 2, 3, 4, 5, 6].map((n) => (
+                                <option key={n}>{n}</option>
+                              ))}
+                            </select>
+                          </label>
+                        ))}
+                      </div>
+                      <details className="moreOptions studies" name="filters">
+                        <summary>{settings.tf} · Indicators</summary>
+                        <div>
+                          <Controls value={settings} set={configure} />
+                        </div>
+                      </details>
+                    </>
+                  )}
+                </>
               )}
-              <select
-                aria-label="Sort"
-                value={sort}
-                onChange={(e) => rank(e.target.value as typeof sort)}
-              >
-                <option value="rank_score">Setup score</option>
-                <option value="change">1D return</option>
-                <option value="month">20D return</option>
-                <option value="volume_ratio">Volume ratio</option>
-              </select>
-              <small>{rows.length} matches</small>
+              {page === 6 && listView && (
+                <button
+                  className={details ? "on" : ""}
+                  aria-pressed={details}
+                  onClick={() => showDetails(!details)}
+                >
+                  All metrics
+                </button>
+              )}
+              {page !== 8 && (
+                <select
+                  aria-label="Sort"
+                  value={sort}
+                  onChange={(e) => {
+                    rank(e.target.value as typeof sort);
+                    pick("");
+                  }}
+                >
+                  <option value="rank_score">
+                    {page === 1 || page === 2 ? "Symbol A–Z" : "Setup score"}
+                  </option>
+                  <option value="change">1D return</option>
+                  <option value="month">20D return</option>
+                  <option value="volume_ratio">Volume ratio</option>
+                </select>
+              )}
+              <small className="matchCount">
+                {rows.length.toLocaleString("en-IN")} matches
+              </small>
               <button
                 disabled={!rows.length}
                 onClick={() => {
@@ -795,75 +1168,6 @@ function App({ market: m }: { market: Market }) {
                 Export CSV
               </button>
             </div>
-            {(page === 1 || page === 6 || page === 8) && (
-              <>
-                <div className="tools">
-                  {stages.map((t) => (
-                    <button
-                      key={t}
-                      className={stage === t ? "on" : ""}
-                      onClick={() => {
-                        qualify(t);
-                        setup("");
-                        pick("");
-                      }}
-                    >
-                      {t} · {pool.filter((s) => stageMatch(s, t)).length}
-                    </button>
-                  ))}
-                </div>
-                <div className="chips">
-                  <button
-                    className={!pattern ? "on" : ""}
-                    onClick={() => {
-                      setup("");
-                      pick("");
-                    }}
-                  >
-                    All patterns · {base.length}
-                  </button>
-                  {[
-                    ...new Set([
-                      ...(page === 8
-                        ? []
-                        : [
-                            "Base-to-Boost",
-                            "Coil Release",
-                            "Daily / Hidden divergence",
-                          ]),
-                      ...counts.keys(),
-                      ...(pattern ? [pattern] : []),
-                    ]),
-                  ].map((p) => (
-                    <button
-                      key={p}
-                      className={pattern === p ? "on" : ""}
-                      onClick={() => {
-                        setup(pattern === p ? "" : p);
-                        pick("");
-                      }}
-                    >
-                      {p} <b>{counts.get(p) || 0}</b>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {page !== 0 && (
-              <div className="tools">
-                {[2, 3, 0].map((n) => (
-                  <button
-                    key={n}
-                    className={layout === n ? "on" : ""}
-                    onClick={() => view(n)}
-                  >
-                    {n ? <LayoutGrid size={15} /> : <Table2 size={15} />}
-                    {n ? n + " columns" : "Table"}
-                  </button>
-                ))}
-                <small>{rows.length} matches · ← → adjacent · ↑ ↓ row</small>
-              </div>
-            )}
             {cap > 0 && (
               <small>
                 Market cap available for {m.caps} of {m.rows.length}. Unknown
@@ -1003,8 +1307,7 @@ function App({ market: m }: { market: Market }) {
               </>
             ) : layout ? (
               <>
-                <Controls value={settings} set={configure} />
-                <div className="tools">
+                <div className="tools paging">
                   <button
                     disabled={!first}
                     onClick={() => pick(rows[first - size].symbol)}
@@ -1020,7 +1323,15 @@ function App({ market: m }: { market: Market }) {
                     Next →
                   </button>
                 </div>
-                <div className={"chartgrid cols" + layout}>
+                <div
+                  className={
+                    "chartgrid flexible " + (layout >= 4 ? "dense" : "")
+                  }
+                  style={{
+                    gridTemplateColumns:
+                      "repeat(" + (compact ? 1 : layout) + ",minmax(0,1fr))",
+                  }}
+                >
                   {rows.slice(first, first + size).map((s) => (
                     <article
                       key={s.symbol}
@@ -1038,9 +1349,12 @@ function App({ market: m }: { market: Market }) {
                         {pin(s)}
                       </div>
                       <small>
-                        {s.company_name} · {s.industry}{" "}
-                        {s.listed && " · Listed " + s.listed}{" "}
-                        {s.sessions != null && " · " + s.sessions + " bars"}{" "}
+                        {s.company_name}
+                        {page !== 1 && page !== 2 && " · " + s.industry}
+                        {page === 8 && s.listed && " · Listed " + s.listed}
+                        {page === 8 &&
+                          s.sessions != null &&
+                          " · " + s.sessions + " bars"}
                         {s.close == null && " · Historical only"}
                       </small>
                       {s.file ? (
@@ -1050,8 +1364,19 @@ function App({ market: m }: { market: Market }) {
                       )}
                       <div className="tools">
                         <span>
-                          {labels(s).join(" · ") || s.reason || "Unrated"}{" "}
-                          {s.state}
+                          {page === 8 ? (
+                            <>
+                              {s.ipoBase || s.ipo} · RS {fmt(s.rs_20d)} ·
+                              Strength {fmt(s.stock_strength_score)}
+                            </>
+                          ) : page === 1 || page === 2 ? (
+                            s.industry
+                          ) : (
+                            <>
+                              {labels(s).join(" · ") || s.reason || "Unrated"}{" "}
+                              {s.state}
+                            </>
+                          )}
                         </span>
                         <button onClick={() => open(s, true)}>
                           <Maximize2 size={14} />
@@ -1071,82 +1396,160 @@ function App({ market: m }: { market: Market }) {
                 </div>
               </>
             ) : (
-              <section className="table">
+              <section
+                className={
+                  (page === 6 && details) || page === 3
+                    ? "table"
+                    : "table compactList"
+                }
+              >
                 <table>
-                  <thead>
-                    <tr>
-                      {[
-                        "",
-                        "Stock",
-                        "Close ₹",
-                        "1D",
-                        "20D",
-                        "RSI 14",
-                        "Vol ×",
-                        "Cap ₹ Cr",
-                        "Setup",
-                        "Score",
-                        ...(page === 6
-                          ? [
-                              "Stage",
-                              "Reason",
-                              "Industry",
-                              "Avg ₹ Cr",
-                              "Avg shares",
-                              "Efficiency",
-                              "Breadth",
-                              "Leadership",
-                            ]
-                          : []),
-                      ].map((t) => (
-                        <th key={t}>{t}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.slice(0, limit).map((s) => (
-                      <tr
-                        className={s === active ? "active" : ""}
-                        key={s.symbol}
-                      >
-                        <td>{pin(s)}</td>
-                        <td>
-                          <button onClick={() => open(s)}>
-                            <Mark symbol={s.symbol} />
-                            {s.symbol}
-                          </button>
-                        </td>
-                        <td>{fmt(s.close)}</td>
-                        <td>
-                          <Move v={s.change} />
-                        </td>
-                        <td>
-                          <Move v={s.month} />
-                        </td>
-                        <td>{fmt(s.rsi14)}</td>
-                        <td>{fmt(s.volume_ratio)}</td>
-                        <td>{fmt(s.cap)}</td>
-                        <td>{labels(s).join(" + ") || "—"}</td>
-                        <td>{fmt(s.rank_score)}</td>
-                        {page === 6 && (
-                          <>
-                            <td>{s.state}</td>
-                            <td>{s.reason}</td>
+                  {(page === 6 && details) || page === 3 ? (
+                    <>
+                      <thead>
+                        <tr>
+                          {[
+                            "",
+                            "Stock",
+                            "Close ₹",
+                            "1D",
+                            "20D",
+                            "RSI 14",
+                            "Vol ×",
+                            "Cap ₹ Cr",
+                            "Setup",
+                            "Score",
+                            ...(page === 6
+                              ? [
+                                  "Stage",
+                                  "Reason",
+                                  "Industry",
+                                  "Avg ₹ Cr",
+                                  "Avg shares",
+                                  "Efficiency",
+                                  "Breadth",
+                                  "Leadership",
+                                ]
+                              : []),
+                          ].map((t) => (
+                            <th key={t}>{t}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.slice(0, limit).map((s) => (
+                          <tr
+                            className={s === active ? "active" : ""}
+                            key={s.symbol}
+                          >
+                            <td>{pin(s)}</td>
+                            <td>
+                              <button onClick={() => open(s)}>
+                                <Mark symbol={s.symbol} />
+                                {s.symbol}
+                              </button>
+                            </td>
+                            <td>{fmt(s.close)}</td>
+                            <td>
+                              <Move v={s.change} />
+                            </td>
+                            <td>
+                              <Move v={s.month} />
+                            </td>
+                            <td>{fmt(s.rsi14)}</td>
+                            <td>{fmt(s.volume_ratio)}</td>
+                            <td>{fmt(s.cap)}</td>
+                            <td>{labels(s).join(" + ") || "—"}</td>
+                            <td>{fmt(s.rank_score)}</td>
+                            {page === 6 && (
+                              <>
+                                <td>{s.state}</td>
+                                <td>{s.reason}</td>
+                                <td>{s.industry}</td>
+                                {[
+                                  s.avg_cr,
+                                  s.shares,
+                                  s.efficiency,
+                                  s.breadth,
+                                  s.leadership_score,
+                                ].map((n, i) => (
+                                  <td key={i}>{fmt(n)}</td>
+                                ))}
+                              </>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </>
+                  ) : (
+                    <>
+                      <thead>
+                        <tr>
+                          {[
+                            "Stock",
+                            "Close ₹",
+                            "1D",
+                            "Traded ₹ Cr",
+                            "Mkt cap ₹ Cr",
+                            "Industry",
+                            ...(page === 6 ? ["Setup", "Score"] : []),
+                            ...(page === 8
+                              ? ["Listed", "20D RS", "Strength", "IPO base"]
+                              : []),
+                          ].map((t) => (
+                            <th key={t}>{t}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.slice(0, limit).map((s) => (
+                          <tr
+                            key={s.symbol}
+                            className={s === active ? "active" : ""}
+                            onClick={() => pick(s.symbol)}
+                          >
+                            <td>
+                              <button onClick={() => open(s)}>
+                                <Mark symbol={s.symbol} />
+                                <span>
+                                  {s.symbol}
+                                  <small>{s.company_name}</small>
+                                </span>
+                              </button>
+                            </td>
+                            <td>{fmt(s.close)}</td>
+                            <td>
+                              <Move v={s.change} />
+                            </td>
+                            <td>{fmt(s.traded_cr ?? null)}</td>
+                            <td>{fmt(s.cap)}</td>
                             <td>{s.industry}</td>
-                            {[
-                              s.avg_cr,
-                              s.shares,
-                              s.efficiency,
-                              s.breadth,
-                              s.leadership_score,
-                            ].map((n, i) => (
-                              <td key={i}>{fmt(n)}</td>
-                            ))}
-                          </>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
+                            {page === 6 && (
+                              <>
+                                <td>
+                                  <span
+                                    className="shortPattern"
+                                    title={labels(s).join(" · ")}
+                                  >
+                                    {pattern || labels(s)[0] || s.reason || "—"}
+                                  </span>
+                                </td>
+                                <td>{fmt(s.rank_score)}</td>
+                              </>
+                            )}
+                            {page === 8 && (
+                              <>
+                                <td>{s.listed}</td>
+                                <td>{fmt(s.rs_20d)}</td>
+                                <td>{fmt(s.stock_strength_score)}</td>
+                                <td>{s.ipoBase || s.ipo || "—"}</td>
+                              </>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </>
+                  )}
                 </table>
                 {rows.length > limit && (
                   <button onClick={() => showMore(limit + 100)}>
