@@ -1,0 +1,32 @@
+{
+  "checkedHashes": 96,
+  "zeroStockRows": {
+    "AVOID": 399404,
+    "REDUCE": 295346
+  },
+  "day": "2026-12-28",
+  "active": 2926,
+  "zeroLeadership": 0,
+  "canonicalParity": 2895,
+  "canonicalActions": {
+    "AVOID": 1562,
+    "REDUCE": 492,
+    "STRONG BUY": 432,
+    "NEUTRAL": 219,
+    "BUY": 131,
+    "WATCH": 59
+  },
+  "actualActions": {
+    "WATCH": 879,
+    "NEUTRAL": 732,
+    "BUY": 604,
+    "REDUCE": 476,
+    "STRONG BUY": 208,
+    "AVOID": 27
+  },
+  "placeholderActions": {
+    "AVOID": 1574,
+    "REDUCE": 1352
+  },
+  "roundTripPerArm": 12
+}
