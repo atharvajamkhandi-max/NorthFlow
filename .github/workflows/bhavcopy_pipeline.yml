@@ -145,6 +145,12 @@ jobs:
         continue-on-error: true
         run: python -m analytics.watch_performance
 
+      - name: Replay market and sector behaviour
+        id: behaviour
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python -m analytics.behaviour
+
       - name: Update research radar
         if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
         continue-on-error: true
@@ -162,6 +168,11 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git status --short
+          if [ "${{ steps.behaviour.outcome }}" = "success" ]; then
+            git add -f data/behaviour.json data/behaviour_patterns.parquet
+          else
+            echo "::warning::Behaviour refresh failed. Stale studies stay hidden."
+          fi
           if [ "${{ steps.watch.outcome }}" = "success" ]; then
             git add data/watch_history/
           else

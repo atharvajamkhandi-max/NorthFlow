@@ -254,8 +254,11 @@ def show_next_session(ranked, end, query, preset):
 
 
 def show_watch_performance(day):
-    mode=st.radio("Performance source", ["Saved lists","Historical replay","Early setup replay"], horizontal=True)
+    mode=st.radio("Performance source", ["Saved lists","Historical replay","Early setup replay","Market behaviour"], horizontal=True)
     horizon=st.selectbox("Holding sessions",[1,3,5,10,20],index=2)
+    if mode=="Market behaviour":
+        from dashboard.components.behaviour import show
+        return show(day,horizon)
     path=DATA_DIR / ("watch_history/live.json" if mode=="Saved lists" else "early_summary.json" if mode=="Early setup replay" else "watch_replay.json")
     if not path.exists():
         st.info("Performance unavailable for this snapshot.")

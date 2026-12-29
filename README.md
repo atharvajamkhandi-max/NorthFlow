@@ -214,3 +214,8 @@ pytest tests/ -v
 ```
 
 All calculations strictly enforce **zero look-ahead bias** (today's high/close is excluded when computing historical breakout reference prices and moving average volumes).
+
+
+### Market behaviour research
+
+[Second Strike, market and sector comparisons, daily refresh and developer handover](docs/MARKET_BEHAVIOUR.md)

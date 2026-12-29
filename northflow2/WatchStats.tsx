@@ -1,24 +1,25 @@
+import {Behaviour,type BehaviourData} from "./Behaviour";
 import {useState} from "react";
 type Metric={n:number;dates:number;net:number;win:number;median:number;loss:number};
 type Group={name:string;total:number;results:Record<string,Metric|null>};
 type PickRow={symbol:string;pattern:string;rank:number;trial:boolean}&Partial<Record<`net${number}`,number|null>>;
 type Report={start:string;day:string;sessions:number;groups:Group[];recent?:{day:string;picks:PickRow[]}[];weights?:Record<string,number>};
-export type Tracking={early?:Report;live?:Report;replay?:Report};
+export type Tracking={behaviour?:BehaviourData;early?:Report;live?:Report;replay?:Report};
 const percent=(x:number|null|undefined)=>x==null?"—":x.toFixed(2)+"%";
 
 export function WatchStats({tracking,day}:{tracking?:Tracking;day:string}){
- const [mode,select]=useState<"early"|"live"|"replay">("live");
+ const [mode,select]=useState<"behaviour"|"early"|"live"|"replay">("live");
  const [n,horizon]=useState(5);
  const [date,change]=useState("");
- const report=tracking?.[mode];
+ const report=mode==="behaviour"?undefined:tracking?.[mode];
  const batch=report?.recent?.find(x=>x.day===date)??report?.recent?.[0];
  const m=report?.groups.find(g=>g.name==="Priority")?.results[n];
  return <section className="watchStats">
  <div className="tools">
- {(["live","replay","early"] as const).map(k=><button key={k} className={k===mode?"on":""} onClick={()=>select(k)}>{k==="live"?"Saved lists":k==="early"?"Early setup replay":"Historical replay"}</button>)}
+ {(["live","replay","early","behaviour"] as const).map(k=><button key={k} className={k===mode?"on":""} onClick={()=>select(k)}>{k==="behaviour"?"Market behaviour":k==="live"?"Saved lists":k==="early"?"Early setup replay":"Historical replay"}</button>)}
  <select value={n} aria-label="Holding sessions" onChange={e=>horizon(Number(e.target.value))}>{[1,3,5,10,20].map(k=><option value={k} key={k}>{k} session{k===1?"":"s"}</option>)}</select>
  </div>
- {!report?<p>Performance unavailable for this snapshot.</p>:<>
+ {mode==="behaviour"&&tracking?.behaviour?.day===day?<Behaviour data={tracking.behaviour} n={n}/>:!report?<p>Performance unavailable for this snapshot.</p>:<>
  <small>Full watchlist · {report.start} to {report.day} · {report.sessions} lists · Desk filters do not apply</small>
  {mode!=="live"?<p>Reconstructed with current classifications and turnover estimates where missing. Delivery history is partial. These lists were not published at the time.</p>:<>
  {report.day<day&&<p>Tracking last updated {report.day}.</p>}
