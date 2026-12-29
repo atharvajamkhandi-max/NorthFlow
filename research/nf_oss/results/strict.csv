@@ -1,0 +1,10 @@
+model,days,dailyMedian
+frozen,1357,6.585158
+stockOnly,1357,7.262169
+expanding,1357,8.012678
+decay,1357,8.474369
+baseline,1357,11.14899
+mom_leadership,1357,10.47365
+mom_emerging,1357,10.75915
+mom_broadening,1357,10.46609
+mom_gap,1357,10.20768

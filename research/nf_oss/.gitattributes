@@ -1,0 +1,3 @@
+# Preserve Windows writer hashes for aggregate output files across checkouts.
+*.csv text eol=crlf
+*.json text eol=crlf

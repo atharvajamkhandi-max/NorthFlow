@@ -1,0 +1,7 @@
+id,base,forecasts,protocol,status,artifact,sha256
+NF-OSS-02,7c0e047,b7f24b6,6b28b7a,research,diagnosis.json,d9b368820e17a80d83642bec46e9f6313dab68b5e7d381dd06ec5b01fa6c6d13
+NF-OSS-03,7c0e047,b7f24b6,6b28b7a,research,results/clock.csv,6672e6532d0eac141b8989d0b2af7a9dbfee45e16a1c2e148aabc70609584432
+NF-OSS-04,7c0e047,b7f24b6,6b28b7a,research,results/continuation_paired.csv,ffa83d935c71f25f51003cfd3510ea42c3e7b11f56285450921ced1f4853ee30
+NF-OSS-05,7c0e047,b7f24b6,6b28b7a,research,results/continuation_episodes.csv,48e4e28fc5512fe3bdb8bada2c85a194af05d42682fcce4679f6c71866d91953
+NF-OSS-06,7c0e047,b7f24b6,6b28b7a,research,results/reference.json,0d6425717ee94cf0c8d3b909ecbe2edb16358eb0034a57b51d140ac4ded79694
+NF-OSS-07,7c0e047,b7f24b6,6b28b7a,research,results/evidence.json,2eac0a8f32a3846c5f5c7b45dea812c5464e8218df7cc4cdb37c24c88b28e323

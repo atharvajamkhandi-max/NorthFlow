@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { type Plan } from "./signals";
 import { Controls, defaults, Mark } from "./Display";
 import {
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import { Tomorrow, type Candidate } from "./Tomorrow";
 import { lazy, Suspense } from "react";
+const Evidence = import.meta.env.MODE === "oss" ? lazy(() => import("./Evidence")) : null;
 const Builder = lazy(() =>
   import("./Builder").then((m) => ({ default: m.Builder })),
 );
@@ -1227,6 +1229,16 @@ function App({ market: m }: { market: Market }) {
                         </div>
                       </div>
                       <Chart day={m.day} file={active.file} />
+                      {Evidence && active.file && (
+                        <Suspense fallback={null}>
+                          <Evidence
+                            key={m.day + active.file}
+                            day={m.day}
+                            file={active.file}
+                            sector={board.find((s) => s.name === active.macro_sector)}
+                          />
+                        </Suspense>
+                      )}
                       <div className="metrics">
                         {[
                           ["RSI 14", fmt(active.rsi14)],

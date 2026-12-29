@@ -1,0 +1,27 @@
+{
+  "version": "0.8.4",
+  "symbols": [
+    "20MICRONS",
+    "ARTEMISMED",
+    "BHARTIHEXA",
+    "DATAMATICS",
+    "EXIDEIND",
+    "GTL",
+    "INDIACEM",
+    "KECL",
+    "MAMATA",
+    "NAHARCAP",
+    "PAR",
+    "REDINGTON",
+    "SEQUENT",
+    "SUNDRMBRAK",
+    "UGARSUGAR",
+    "ZYDUSLIFE"
+  ],
+  "maxEMA20": 21.131806102009023,
+  "maxEMA20After200": 3.170382569805952e-07,
+  "maxSMA20": 2.9558577807620168e-12,
+  "maxRSI14": 4.263256414560601e-14,
+  "flatRsiNorthFlow": 50.0,
+  "flatRsiTalib": 50.0
+}
