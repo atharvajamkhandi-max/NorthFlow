@@ -9,6 +9,7 @@ import {
   Sparkles,
   Radio,
 } from "lucide-react";
+import type { Tracking } from "./WatchStats";
 import { Tomorrow, type Candidate } from "./Tomorrow";
 import { lazy, Suspense } from "react";
 const Builder = lazy(() =>
@@ -86,6 +87,7 @@ export type Stock = Partial<Record<Horizon, number>> & {
 };
 type Market = {
   sectorHistory?: History;
+  tracking?: Tracking;
   tomorrow?: Candidate[] | null;
   day: string;
   indices: {
@@ -1159,7 +1161,7 @@ function App({ market: m }: { market: Market }) {
             )}
             {page === 0 && (
               <Tomorrow
-                data={m.tomorrow}
+                tracking={m.tracking} data={m.tomorrow}
                 rows={rows}
                 day={m.day}
                 open={open}

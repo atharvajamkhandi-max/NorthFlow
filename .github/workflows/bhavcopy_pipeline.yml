@@ -140,6 +140,11 @@ jobs:
         if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
         run: python -m dashboard.components.scan_cache
 
+      - name: Freeze next-session lists and score mature outcomes
+        id: watch
+        continue-on-error: true
+        run: python -m analytics.watch_performance
+
       - name: Update research radar
         if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
         continue-on-error: true
@@ -157,6 +162,11 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git status --short
+          if [ "${{ steps.watch.outcome }}" = "success" ]; then
+            git add data/watch_history/
+          else
+            echo "::warning::Watchlist tracking failed. Next run will retry."
+          fi
           git add data/overview_indices.csv data/mcap????????.csv
           if [ "${{ steps.pipeline.outputs.NEW_DATA }}" = "true" ] || [ "${{ github.event.inputs.force }}" = "true" ]; then
             git add data/nse_listings.csv data/suggestions.parquet data/radar_v1.parquet data/quality_scan.parquet data/market_flow.db data/archived_closes.parquet data/chart_history/
