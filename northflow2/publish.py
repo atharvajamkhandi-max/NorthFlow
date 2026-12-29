@@ -15,7 +15,7 @@ db = sqlite3.connect((DATA/'market_flow.db').as_uri()+'?mode=ro&immutable=1',uri
 day = db.execute('select max(date) from daily_prices').fetchone()[0]
 q = pd.read_parquet(DATA/'quality_scan.parquet')
 assert set(q._day)=={day} and q.symbol.is_unique
-r = pd.read_sql_query("""select p.symbol,p.close,p.volume,p.delivery_percentage as delivery,
+r = pd.read_sql_query("""select p.symbol,p.close,p.volume,p.turnover/10000000.0 as traded_cr,p.delivery_percentage as delivery,
 coalesce(m.return_1d,100.0*(p.close/nullif(p.previous_close,0)-1)) as change,m.return_5d as week,m.return_20d as month,m.ema20,m.ema50,m.is_breakout_20d as breakout
 from daily_prices p left join stock_metrics m using(symbol,date) where p.date=?""",db,params=[day])
 for horizon,field,weight in [('Daily','rs_5d',.25),('Weekly','rs_20d',.2),('Monthly','quarter_return',.3),('Long term','quarter_return',.4)]:
@@ -52,7 +52,9 @@ q['sessions']=q.symbol.map(bars.groupby('symbol').size()).fillna(0).astype(int)
 import gzip
 buckets=[{} for _ in range(4)]
 # Listing-range checks use only the available post-listing sessions.
+from insights import sector_history, ipo_base, display_rows
 ipo={}
+ipo_bases={}
 technical={}
 ids={}
 for stale in OUT.glob('*.json'):
@@ -61,6 +63,7 @@ for stale in OUT.glob('*.json'):
 for i,(name,data) in enumerate(bars.groupby('symbol')):
     listed=listings.listed.get(name)
     if listed and listed<=day and (pd.Timestamp(day)-pd.Timestamp(listed)).days<=365 and data.date.iloc[-1]==day:
+        ipo_bases[name]=ipo_base(data,day,listed)
         if data.date.iloc[0]==listed:
             ipo[name]=("Listing session" if len(data)==1 else
                        "Above prior listing high" if data.close.iloc[-1]>data.high.iloc[:-1].max() else
@@ -100,6 +103,7 @@ del buckets,raw
 for field,values in pd.DataFrame.from_dict(technical,orient="index").items():
     q[field]=q[field].fillna(q.symbol.map(values))
 q['ipo']=q.symbol.map(ipo)
+q['ipoBase']=q.symbol.map(ipo_bases)
 q['file']=q.symbol.map(ids)
 assert q.close.notna().sum()>0 and not q[q.close.notna()].file.isna().any()
 def records(frame): return json.loads(frame.to_json(orient='records',double_precision=6))
@@ -116,9 +120,9 @@ for timeframe in ("Daily","Weekly"):
 q["swing"]=q.symbol.map(signals)
 from analytics.next_session import prepare
 tomorrow=prepare(db,day,q)
-meta=dict(schema=6,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
+meta=dict(schema=7,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
 (OUT/'status.json').write_text(json.dumps(meta))
-(OUT/'market.json').write_text(json.dumps(dict(**meta,tomorrow=None if tomorrow is None else records(tomorrow),indices=records(indices),rows=records(q)),separators=(',',':')))
+(OUT/'market.json').write_text(json.dumps(dict(**meta,sectorHistory=sector_history(db,day),tomorrow=None if tomorrow is None else records(tomorrow),indices=records(indices),rows=display_rows(db,records(q))),separators=(',',':')))
 print(meta)
 
 assets=ROOT/'dashboard/assets'

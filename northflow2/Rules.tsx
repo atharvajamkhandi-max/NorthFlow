@@ -57,7 +57,7 @@ export function Rules({ scan, set }: { scan: Scan; set: (s: Scan) => void }) {
   return (
     <details>
       <summary>
-        Custom rules · {scan.rules.filter((r) => r.value !== "").length} active
+        Additional numeric filters · {scan.rules.filter((r) => r.value !== "").length} active
       </summary>
       <div className="tools">
         <select
