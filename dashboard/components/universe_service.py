@@ -19,6 +19,61 @@ CAP_BANDS = {
     "₹50,000 Cr and above": (50000, None),
 }
 
+def cap_filter(key):
+    mode = st.selectbox("Market cap", [*CAP_BANDS, "Custom range"], key=key)
+    if mode != "Custom range":
+        return mode
+    state = st.session_state
+    low, high, bar = (key + suffix for suffix in ("_low", "_high", "_bar"))
+    stops = (0, 500, 1000, 2500, 5000, 10000, 20000, 25000, 50000, 75000,
+             100000, 200000, 500000, 1000000, 2500000, "No limit")
+
+    initial = state.pop(bar + "_reset", (0, "No limit"))
+    if state.pop(bar + "_changed", False):
+        state.pop(bar, None)
+
+    def slide():
+        a, b = state[bar]
+        state[low] = float(a) if a != "No limit" else float(stops[-2])
+        state[high] = float(b) if b != "No limit" else None
+
+    def resize(changed):
+        a, b = state[low], state[high]
+        if b is not None and b < a:
+            if changed == low:
+                state[high] = b = a
+            else:
+                state[low] = a = b
+        state[bar + "_changed"] = True
+        state[bar + "_reset"] = (max(x for x in stops[:-1] if x <= a),
+                      next((x for x in stops[:-1] if b is not None and x >= b), "No limit"))
+
+    st.select_slider("Range · ₹ crore", stops, value=initial, key=bar,
+                     format_func=lambda x: x if isinstance(x, str) else f"{x:,}", on_change=slide)
+    st.number_input("Minimum (₹ Cr)", min_value=0.0, key=low, on_change=resize, args=(low,))
+    st.number_input("Maximum (₹ Cr)", min_value=0.0, value=None, placeholder="No limit",
+                    key=high, on_change=resize, args=(high,))
+    return selected_cap(key)
+
+
+def selected_cap(key):
+    state = st.session_state
+    mode = state.get(key, "All market caps")
+    if mode != "Custom range":
+        return mode
+    a, b = state.get(key+"_low", 0), state.get(key+"_high")
+    return (a, b) if a or b is not None else "All market caps"
+
+
+def cap_mask(caps, band):
+    custom = isinstance(band, tuple)
+    lower, upper = band if custom else CAP_BANDS[band]
+    valid = caps.gt(0) & caps.ge(lower or 0)
+    if upper is not None:
+        valid &= caps.le(upper) if custom else caps.lt(upper)
+    return valid
+
+
 CLASSIFICATIONS = {"macro_sector": "Macro sector", "industry": "Major industry", "basic_industry": "Subindustry"}
 
 @st.cache_data(max_entries=4, ttl=300, show_spinner=False)
@@ -177,7 +232,7 @@ def resolve_user_universe(
     include_sme: bool,
     min_mcap_cr: float,
     min_turnover_lakhs: float,
-    cap_band: str = "All market caps",
+    cap_band: str | tuple = "All market caps",
     classifications: tuple = (),
 ) -> Dict[str, Any]:
     """
@@ -236,7 +291,7 @@ def resolve_user_universe(
         filtered_df = filtered_df[~sme_mask]
 
     # 2. Market Cap Filtering
-    lower, upper = CAP_BANDS[cap_band]
+    lower, upper = cap_band if isinstance(cap_band, tuple) else CAP_BANDS[cap_band]
     if lower is not None or min_mcap_cr > 0:
         from analytics.session_caps import session_caps
         verified = session_caps(selected_date)
@@ -245,9 +300,7 @@ def resolve_user_universe(
             st.warning("NSE market caps are unavailable for this session. Select another session to use a cap filter.")
     if lower is not None:
         cap = filtered_df["market_cap_cr"]
-        in_band = cap.gt(0) & cap.ge(lower)
-        if upper is not None:
-            in_band &= cap.lt(upper)
+        in_band = cap_mask(cap, cap_band)
         filtered_df = filtered_df[in_band]
     if min_mcap_cr > 0.0:
         filtered_df = filtered_df[filtered_df['market_cap_cr'] >= min_mcap_cr]
@@ -287,7 +340,7 @@ def get_current_universe_context(selected_date: str) -> Dict[str, Any]:
         min_mcap_cr = preset_meta["min_mcap_cr"]
         min_turnover_lakhs = preset_meta["min_turnover_lakhs"]
 
-    cap_band = st.session_state.get("global_market_cap", "All market caps")
+    cap_band = selected_cap("global_market_cap")
     classifications = tuple((col, tuple(sorted(st.session_state[f"class_filter_{col}"])))
                             for col in CLASSIFICATIONS if st.session_state.get(f"class_filter_{col}"))
     res = resolve_user_universe(selected_date, include_sme, min_mcap_cr, min_turnover_lakhs, cap_band, classifications)
@@ -297,6 +350,9 @@ def get_current_universe_context(selected_date: str) -> Dict[str, Any]:
     if chips:
         res["is_filtered"] = True
     if cap_band != "All market caps":
+        if isinstance(cap_band, tuple):
+            a, b = cap_band
+            cap_band = f"₹{a:,}–{b:,} Cr" if b is not None else f"≥ ₹{a:,} Cr"
         chips.append(cap_band)
         res["is_filtered"] = True
     if min_mcap_cr > 0:

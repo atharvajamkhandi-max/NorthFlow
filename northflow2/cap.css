@@ -1,0 +1,15 @@
+.capBox{width:min(390px,94vw);margin:auto;padding:20px;background:Canvas;color:CanvasText;border:1px solid var(--edge);border-radius:14px;white-space:normal;text-align:left}
+.capBox::backdrop{background:#0009}
+.capBox form{display:grid;gap:16px}
+.capFields,.capPresets,.capActions{display:flex;gap:8px}
+.capBox .capFields label{flex:1;min-width:0;display:grid;gap:5px}
+.capBox .capFields input{width:100%;min-width:0;font-size:16px}
+.capTrack{position:relative;height:5px;background:var(--edge);margin:12px 0;border-radius:6px}
+.capTrack span{position:absolute;height:100%;background:var(--mint)}
+.capBox .capTrack input[type=range]{appearance:none;position:absolute;inset:-12px 0 auto;width:100%;height:29px;margin:0;padding:0;border:0;background:transparent;pointer-events:none}
+.capTrack input::-webkit-slider-thumb{appearance:none;pointer-events:auto;background:var(--mint);border:2px solid Canvas;width:23px;height:23px;border-radius:50%;cursor:grab}
+.capTrack input::-moz-range-thumb{pointer-events:auto;background:var(--mint);border:2px solid Canvas;width:20px;height:20px;border-radius:50%;cursor:grab}
+.capPresets{flex-wrap:wrap}
+.capActions button:first-child{margin-right:auto}
+.capBox .capActions button:last-child{background:var(--mint);color:#000}
+@media(prefers-color-scheme:dark){.capBox{background:#000}}
