@@ -12,7 +12,7 @@ from analytics.next_session import prepare
 ROOT = Path(__file__).resolve().parents[1] / "data"
 DAYS = (1, 3, 5, 10, 20)
 COST = .30
-GROUPS = {"Priority":"priority", "Near breakout":"near", "Peers ahead":"lag", "Delivery":"surge",
+GROUPS = {"Priority":"priority", "Prime":"prime", "Early development":"early", "Quiet accumulation":"quiet", "Sector catch-up":"catchup", "Quality top 10":"quality_top", "Near breakout":"near", "Peers ahead":"lag", "Delivery":"surge",
           "Tight priority":"tight_priority", "Priority + delivery":"del_priority",
           "Priority + peers":"peer_priority", "Priority + setup":"setup_priority",
           "Priority top 10":"top", "Trial top 10":"trial"}
@@ -46,6 +46,8 @@ def freeze(board, universe, day, weights):
     x=annotate(board.assign(day=day))
     x['pattern']=x.symbol.map(universe.set_index('symbol').pattern).where(x.qualified,'').fillna('')
     x['rank']=np.arange(1,len(x)+1)
+    if 'quality' in x:
+        x['quality_top']=x.priority & x.quality.where(x.priority).rank(method='first',ascending=False).le(10)
     x['trial_score']=x.points.astype(float)
     for k,w in weights.items():
         x['trial_score']+=w*x[k].astype(float)
@@ -81,7 +83,7 @@ def summary(x):
         groups["Priority / "+pattern]=x.priority & x.pattern.str.split(" + ",regex=False).map(lambda a:pattern in a)
     result=[]
     for name,mask in groups.items():
-        g=x.loc[mask].set_index('day')
+        g=x.loc[mask.eq(True)].set_index('day')
         if g.empty:
             continue
         result.append(dict(name=name,total=len(g),results={str(h):metrics(g[f'net{h}']) for h in DAYS}))

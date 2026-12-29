@@ -216,7 +216,7 @@ def show_next_session(ranked, end, query, preset):
         cols = ranked[["symbol","company_name","industry","macro_sector"]].fillna("")
         ranked = ranked[cols.apply(lambda s: s.str.contains(query,case=False,regex=False)).any(axis=1)]
     board = board[board.symbol.isin(ranked.symbol)]
-    groups = {"Priority":"priority", "Near breakout":"near", "Peers ahead":"lag", "Delivery":"surge"}
+    groups = {"Priority":"priority", "Prime":"prime", "Early development":"early", "Quiet accumulation":"quiet", "Sector catch-up":"catchup", "Near breakout":"near", "Peers ahead":"lag", "Delivery":"surge"}
     key = st.radio("Next trading session", [*groups, "Performance"], horizontal=True,
                    format_func=lambda name: f"{name} ({int(board[groups[name]].sum())})" if name in groups else name)
     if key == "Performance":
@@ -230,15 +230,20 @@ def show_next_session(ranked, end, query, preset):
     if picks.empty:
         st.info("No matches in this group for the selected filters.")
         return
+    from dashboard.components.watch_review import review
+    picks=review(picks,groups[key],str(end)[:10])
+    if picks.empty:
+        st.info("No matches at this stage.")
+        return
     picks["Evidence"] = picks.apply(lambda row: " · ".join(label for field,label in
         [("near","Near high"),("lag","Peers ahead"),("surge","Delivery surge"),
          ("tight","Tighter ranges"),("qualified","Qualified setup")] if row[field])
          + ("" if row.firm else " · Weak close"), axis=1)
     picks["Industry"] = picks.symbol.map(ranked.set_index("symbol").industry)
     picks["vs high %"] = -picks.gap
-    table = picks[["symbol","Evidence","multiple","qty","typical","observations","delivery_pct",
+    table = picks[["symbol","stage","quality","change1","Evidence","multiple","qty","typical","observations","delivery_pct",
                    "vs high %","move","peer","breadth","leaders","Industry"]].rename(columns={
-      "symbol":"Stock","multiple":"Delivery ×","qty":"Delivered","typical":"Median",
+      "symbol":"Stock","stage":"Stage","quality":"Quality /100","change1":"Day %","multiple":"Delivery ×","qty":"Delivered","typical":"Median",
       "observations":"Days / 20","delivery_pct":"Delivery %","move":"5D %","peer":"Peers 5D %",
       "breadth":"Peers rising %","leaders":"Leading peers"}).round(2)
     st.dataframe(table, hide_index=True, height=min(325,40+36*len(table)))
@@ -249,9 +254,9 @@ def show_next_session(ranked, end, query, preset):
 
 
 def show_watch_performance(day):
-    mode=st.radio("Performance source", ["Saved lists","Historical replay"], horizontal=True)
+    mode=st.radio("Performance source", ["Saved lists","Historical replay","Early setup replay"], horizontal=True)
     horizon=st.selectbox("Holding sessions",[1,3,5,10,20],index=2)
-    path=DATA_DIR / ("watch_history/live.json" if mode=="Saved lists" else "watch_replay.json")
+    path=DATA_DIR / ("watch_history/live.json" if mode=="Saved lists" else "early_summary.json" if mode=="Early setup replay" else "watch_replay.json")
     if not path.exists():
         st.info("Performance unavailable for this snapshot.")
         return
@@ -260,7 +265,7 @@ def show_watch_performance(day):
         st.info("Select the latest session to view performance.")
         return
     st.caption(f"Full watchlist · {data['start']} to {data['day']} · {data['sessions']} lists. Desk filters do not apply.")
-    if mode=="Historical replay":
+    if mode!="Saved lists":
         st.caption("Reconstructed using current classifications, partial delivery history and estimated turnover where missing.")
     else:
         st.caption("Trial ranking learns from completed five-session outcomes after 40 comparison dates per factor. Priority remains unchanged.")
