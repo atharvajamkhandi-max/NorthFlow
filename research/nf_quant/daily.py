@@ -208,7 +208,7 @@ def updates(prior, bars):
     return dict(out)
 
 
-def generate(day, q, prior, bars):
+def generate(day, q, prior, bars, outcome_fn=updates):
     x = q[q.status.eq("Eligible")].copy()
     sectors = board(x)
     y = x[(x.impulse >= 0.05) & x.pullback.between(-0.15, 0)].copy()
@@ -279,7 +279,7 @@ def generate(day, q, prior, bars):
         reasons=dict(Counter(q.status)),
         sectors=sectors,
         picks=picks,
-        active=updates(prior, bars),
+        active=outcome_fn(prior, bars),
     )
 
 

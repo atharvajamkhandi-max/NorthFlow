@@ -1,0 +1,17 @@
+{
+  "protocol": "ec45757",
+  "base": "ef6e72fb7a8697f57de2aef48452c5adee7a6387",
+  "published": {
+    "PROTOCOL.md": "fde13a76a543d5d187edb7bf21b497111150f8873ba8ba633fb8e94ff1f71a58",
+    "results/eligibility.csv": "26626ebf496351f61fa7728f496657ac869d9998723dd74bd754dd25a6dc42af",
+    "results/matched.csv": "1b51421c8680e2fa435974f3e823a4916e534a5aa0a1a0ef37631ad3f64cfaa4",
+    "results/overlap.json": "48253524b3e5ce8cd23db39c99aea323e606ac3a0359474fdd3d436719baec0a",
+    "results/paired.csv": "a04399c03706098fab030d38fb4c4d3b821a907d62c665b0a2835c4ada95d018",
+    "results/segments.csv": "4f077ed90846319e3e9d34adda78172df28741c34a88f5bd45fa23430b6f0364",
+    "results/systems.csv": "b96a2e868e4cb900057fbc0127a105dcf964a6a97d8c3cb8f121340fa70c1662"
+  },
+  "local": {
+    "nf_oss/q2/choices.parquet": "8820cc8bf2e2701353654454d9e18e71dcb45d5bd110ab939a55d024ebc2f625",
+    "nf_oss/q2/eligibility.parquet": "e43264d98377a87f7d16a2af95fd7a9e5f2a717f0a01937e2b7bbd62e3053b06"
+  }
+}

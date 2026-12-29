@@ -16,6 +16,8 @@ import "./quant.css";
 
 type Queue = keyof typeof reference;
 type Pick = {
+  current: number | null;
+  setup: string;
   seq: number;
   window?: number;
   key: string;
@@ -39,6 +41,8 @@ type Pick = {
   momentumRank: number;
   outcome?: {
     broken?: boolean;
+    peak: number;
+    reason?: string;
     high: number;
     low: number;
     end: number;
@@ -60,6 +64,14 @@ type Feed = {
   model: string;
   day: string;
   created: string;
+  health: {
+    distinct: number;
+    slots: number;
+    repeats: number;
+    sectors: Record<string, number>;
+  };
+  breadth: number;
+  ipoCount: number;
   source: string;
   seq: number;
   total: number;
@@ -73,6 +85,9 @@ type Feed = {
     Queue,
     {
       n: number;
+      avg: number | null;
+      hits: (number | null)[];
+      windows: number;
       missing: number;
       median: number | null;
       hit7: number | null;
@@ -95,7 +110,7 @@ const amount = (x: number) =>
   "₹" + x.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 const cache = new Map<string, Promise<Feed>>();
 function load(day: string) {
-  const url = asset("opportunities.json");
+  const url = asset("q2.json");
   const key = day + url;
   if (!cache.has(key))
     cache.set(
@@ -106,7 +121,9 @@ function load(day: string) {
           const f = await r.json();
           if (
             f.day !== day ||
-            f.model !== "NF-Q1" ||
+            f.model !== "NF-Q2" ||
+            !f.health ||
+            !Array.isArray(f.history) ||
             !Array.isArray(f.picks) ||
             !f.sectors ||
             !f.monitoring
@@ -148,7 +165,8 @@ function Detail({
   return (
     <>
       <div className="quantCaption">
-        Continuation · {p.state} · rank {p.rank} in {labels[p.model]}
+        {p.setup || "Continuation"} · {p.state} · rank {p.rank} in{" "}
+        {labels[p.model]}
       </div>
       <button className="qsector" onClick={() => sector(p.sector)}>
         {p.sector} · #{p.sectorRank} among qualifying peers{" "}
@@ -248,7 +266,8 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
   const stamp = (
     <div className="qstamp">
       <b>
-        {f.model} · {old ? "Historical snapshot" : f.source}
+        {f.model} · {old ? "Historical snapshot · " : ""}
+        {f.source}
       </b>{" "}
       NSE close {day} · calculated {new Date(f.created).toLocaleString()} ·
       Experimental
@@ -278,7 +297,17 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
     );
   }
   const queue = tab === "Momentum" ? "continuation" : "discovery";
-  const picks = f.picks.filter((p) => p.model === queue);
+  const combined = tab === "Combined";
+  const ranks = (s: string) =>
+    f.picks
+      .filter((p) => p.symbol === s)
+      .map((p) => labels[p.model] + " #" + p.rank)
+      .join(" · ");
+  const picks = combined
+    ? f.picks.filter(
+        (p, i) => f.picks.findIndex((a) => a.symbol === p.symbol) === i,
+      )
+    : f.picks.filter((p) => p.model === queue);
   const current = picks.find((p) => p.symbol === choice) || picks[0];
   const active = current && name(current.symbol);
   const sectors = Object.entries(f.sectors);
@@ -286,10 +315,14 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
     <section className="quant">
       {stamp}
       <div className="qtabs">
-        {[TrendingUp, Compass, Layers, History].map((Icon, i) => {
-          const t = ["Momentum", "New discovery", "Sector radar", "Tracking"][
-            i
-          ];
+        {[TrendingUp, Compass, Layers, History, Activity].map((Icon, i) => {
+          const t = [
+            "Momentum",
+            "New discovery",
+            "Sector radar",
+            "Tracking",
+            "Combined",
+          ][i];
           return (
             <button
               key={t}
@@ -308,6 +341,12 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
       </div>
       {tab === "Tracking" ? (
         <>
+          <p>
+            {f.health.distinct} distinct stocks · {f.health.repeats} repeat
+            slots of {f.health.slots} · Largest sector{" "}
+            {Math.max(0, ...Object.values(f.health.sectors))} slots ·{" "}
+            {(f.breadth * 100).toFixed(1)}% above SMA 20
+          </p>
           <div className="qsplit">
             {(["continuation", "discovery"] as Queue[]).map((k) => {
               const a = f.monitoring[k];
@@ -320,8 +359,11 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                   </p>
                   {a.n ? (
                     <p>
-                      Median high {a.median}% · {a.hit7}% reached +7% ·
-                      Frequency by rank{" "}
+                      {a.windows} stock windows · Mean high {a.avg?.toFixed(2)}%
+                      · Median {a.median?.toFixed(2)}% · +5/7/10/15/20% reached{" "}
+                      {a.hits.join("% / ")}% · Historical +7%{" "}
+                      {k === "continuation" ? "58.29" : "50.61"}% (different
+                      universe) · Frequency by rank{" "}
                       {a.byRank
                         .map((v) => (v == null ? "—" : v + "%"))
                         .join(" / ")}
@@ -345,7 +387,8 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
           <h3>Recommendation history</h3>
           <p>
             Last 60 recorded sessions · First seen in this queue · High and low
-            since each signal close
+            over up to 20 sessions on the original price basis. Latest shows the
+            unadjusted close.
           </p>
           {[...f.picks, ...f.history].slice(0, limit).map((p) => {
             const z = p.outcome,
@@ -362,22 +405,29 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                 </span>
                 <b>
                   {p.symbol} · {amount(p.price)}
+                  <small>
+                    {" "}
+                    Latest {p.current == null ? "—" : amount(p.current)}
+                  </small>
                 </b>
                 <span>
-                  {p.state} · since {p.first}
+                  {p.state} · since {p.first} · {p.age} sessions · Seen{" "}
+                  {p.mentions}× {p.previous && " · prior " + p.previous}
                 </span>
                 <span>
                   {!z
                     ? "Awaiting next session"
                     : z.broken
-                      ? "Incomplete path"
+                      ? "Incomplete path · " + z.reason
                       : z.age +
                         "/20 · " +
-                        z.high +
+                        amount(z.peak) +
+                        " · " +
+                        z.high.toFixed(2) +
                         "% high · " +
-                        z.low +
+                        z.low.toFixed(2) +
                         "% low · " +
-                        z.end +
+                        z.end.toFixed(2) +
                         "% close" +
                         (z.touch ? " · +7% in " + z.touch : "")}
                 </span>
@@ -438,6 +488,17 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                   </small>
                   <small>
                     {a.n} eligible · 15-session leader {a.leader}
+                    {[
+                      ...new Set(
+                        f.picks
+                          .filter((p) => p.sector === s)
+                          .map((p) => p.symbol),
+                      ),
+                    ].map((x) => (
+                      <span key={x}>
+                        {x} · {ranks(x)}
+                      </span>
+                    ))}
                   </small>
                 </button>
               ))}
@@ -452,9 +513,14 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                 <small>{f.candidates} candidates</small>
               </div>
               <p>
-                {queue === "continuation"
-                  ? "Top 15-session price moves within qualifying pullbacks. Strong names may repeat."
-                  : "Prioritizes stocks absent from this list in the previous 20 sessions. Remaining slots can repeat."}
+                {combined
+                  ? f.health.distinct +
+                    " stocks from " +
+                    f.health.slots +
+                    " slots. Momentum first, then additional discoveries. Both ranks indicate overlap, with no confidence bonus."
+                  : queue === "continuation"
+                    ? "Top 15-session price moves within qualifying pullbacks. Strong names may repeat."
+                    : "Prioritizes stocks absent from this list in the previous 20 sessions. Remaining slots can repeat."}
               </p>
               {f.seq < 20 && (
                 <small>
@@ -476,10 +542,14 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                       );
                   }}
                 >
-                  <span className="qnumber">{p.rank}</span>
+                  <span className="qnumber">
+                    {combined
+                      ? (p.model === "continuation" ? "M" : "D") + p.rank
+                      : p.rank}
+                  </span>
                   <span>
                     <b>{p.symbol}</b>
-                    <small>{p.state}</small>
+                    <small>{combined ? ranks(p.symbol) : p.state}</small>
                   </span>
                   <span>
                     <b>{amount(p.price)}</b>
@@ -492,6 +562,10 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                 <summary>
                   Coverage · {f.eligible} of {f.total} eligible
                 </summary>
+                <p>
+                  {f.ipoCount} IPO flags across all securities, including
+                  ineligible names.
+                </p>
                 {Object.entries(f.reasons).map(([k, n]) => (
                   <p className="spread" key={k}>
                     {k}
@@ -525,6 +599,17 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                 </div>
                 <small>{active.company_name}</small>
                 <Detail item={current} feed={f} sector={sector} />
+                {combined &&
+                  f.picks
+                    .filter((p) => p.symbol === current.symbol && p !== current)
+                    .map((p) => (
+                      <details key={p.key}>
+                        <summary>
+                          Also {labels[p.model]} #{p.rank} · {p.state}
+                        </summary>
+                        <Detail item={p} feed={f} sector={sector} />
+                      </details>
+                    ))}
                 <details>
                   <summary>View chart & studies</summary>
                   <Chart key={active.symbol} day={day} file={active.file} />

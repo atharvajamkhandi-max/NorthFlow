@@ -1,0 +1,19 @@
+{
+  "days": 1117,
+  "dual": 672,
+  "daysWithBoth": 381,
+  "distribution": {
+    "0": 736,
+    "1": 239,
+    "2": 60,
+    "3": 32,
+    "4": 33,
+    "5": 17
+  },
+  "MOnly": 139,
+  "DOnly": 1554,
+  "shared": 271,
+  "union": 1964,
+  "grossSlots": 11168,
+  "jointTiming": 1391
+}

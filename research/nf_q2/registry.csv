@@ -1,0 +1,9 @@
+phase,base,checkpoint,decision
+NF-Q2-01,ef6e72f,../nf_quant/checkpoint.json,verified prior signatures and excluded zero scores
+NF-Q2-02,ec45757,results/paired.csv,preserve independent five-slot lists and consolidate cards
+NF-Q2-03,ec45757,results/eligibility.csv,retain eligibility safeguards and require verified input
+NF-Q2-04,ec45757,pipeline.py,append-only private state and separate marks
+NF-Q2-05,ec45757,daily.yml.disabled,local adapter tested and remote activation blocked
+NF-Q2-06,ec45757,../../northflow2/Quant.tsx,isolated quant build
+NF-Q2-07,ec45757,test_pipeline.py,see operational evidence
+NF-Q2-08,ec45757,OPERATIONS.md,do not deploy
