@@ -1,0 +1,34 @@
+{
+  "prior": "a58b18d",
+  "locked": "e0a98ae",
+  "phase": "NF-QUANT-08 private RC",
+  "published": {
+    "results/bands.csv": "3d56ed601359d803ae8785a0fa73c26fc124124efe717997fb32f0e56511c6b9",
+    "results/canonical.csv": "42408af75ce6697add96ae609b57ef034b09b72f0cbe46b8bec763cc36d8e2dc",
+    "results/fits.json": "8313c5c529e00028899ad7edc9306e5b72bda1b4493ab113b0da1a04a82daa01",
+    "results/paired.csv": "842bb6e830f8e0132c0e4357fff91a197b78c80049da3894d21010a9a5ccc09c",
+    "results/qa.json": "21b0d62c149c9d8fe6c247555c0ec86aef1c96a8b6df1d2262b36010cd2176d6",
+    "results/ranking.csv": "7b791a6d95eafcc05c74fb017ad073f24f498c293c5669419898ad2d41fc1349",
+    "results/ratings.csv": "a5c92ef2b3ab8019fdf1b712b076ec710713fb6fd5b2218e834c1c17fd804bb2",
+    "results/reference.json": "8f6829daaad1743807c16d6d4dc9999ce01258f8e775326b949cef17e99107b9",
+    "results/sectors.csv": "299c0c341dff0d2a7892872fe147185381b966173d6bc5404e24695d74922cea",
+    "results/segments.csv": "6161223e7e0bbb72a0d503e93f4a06c35ce59122419e45d94e4ba28817342564",
+    "results/structure.csv": "e6f133907af044f580405c233711f116b3e640c9fb7f9e001b33b6137e198e4e",
+    "models.json": "d354d1c932d1d8e6179c3361405f8fed9183d2fb9c02872218864f5197a32454",
+    "registry.csv": "f423674456e6355aabeca529bdf824f9fdfb3972b9478ba0acacea96f060b248",
+    "PROTOCOL.md": "d321df582b099fbf4dc162cb7d67c415745c6f5a6c21e15368cbacca41d96485"
+  },
+  "local": {
+    "nf_oss/close-v1/continuation.parquet": "c9fb987d536274df2b06c9c1c3a0f4b463a9ac9f97c1dfc42caf2f5007182818",
+    "sf05/forecasts_continuation/matured.pq": "4c1b19eee05481c741ea1cf52c02c460ea5409855433862f2fd5122e4d651241",
+    "sf05/returns.parquet": "b490fdb493aeb6dbbef59c0e43a620f652314950c34722efa7df1686e0eb1b0b",
+    "nf_oss/close-v1/continuation_episodes.parquet": "d8b0a2f4cf74081c2f885b5df3618616d65e18a3b55ca245d02e27fcd1f7c0f2",
+    "nf_oss/close-v1/sector.parquet": "d22832b580093dee0faa27820533175e6e282b63842ca7388c7e4ddd33b69e19",
+    "sf05/groups.parquet": "28a8cbf54af265577601e99252d497c81c72d5e549b849f4070c742efa4a2ad5",
+    "sf05/sector_labels.parquet": "1c035fefac47b4d0a5694e4c51154aa1e104e1297414373be9d2d2626754818b",
+    "nf_oss/quant1/ranked.parquet": "a7fd820d7272d80185a6a342afe3a9499249d172148ee2b6fac4935303dd0858",
+    "nf_oss/quant1/scores.parquet": "95bd393425e134dfe38ba4999c733635b371b0ef82b6d41287b1ff5e49400e5d",
+    "nf_oss/quant1/daily.csv": "a64f9308c2239beeac2e360a1f668ed2a1fdc92e6c07d0b1f23f6a29890343d9",
+    "nf_oss/quant1/discovery.csv": "8a082badf6ee081813f049da80c4f127f54385dccc7c0aca5bec339a4f7536bc"
+  }
+}

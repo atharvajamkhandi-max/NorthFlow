@@ -1,0 +1,17 @@
+{
+  "version":"NF-Q1",
+  "status":"private release candidate",
+  "production":"unchanged v3.2",
+  "reference":"daily close after publication",
+  "evaluation":"sessions 1 through 20",
+  "continuation":"baseline",
+  "discovery":"freshMom",
+  "selection":"descending 15-session change then symbol, up to five per queue",
+  "eligibility":"classified non-fund EQ, 24 clean observed sessions, close >= INR 10, trailing 20-session mean turnover >= INR 1 crore",
+  "pattern":"prior 20-session impulse ending t-3 >= 5%, close within 15% of trailing 23-session high",
+  "memory":"discovery gives priority to symbols absent in its preceding 20 recorded sessions",
+  "shadow":"SF05 decay retained offline for the five-session research cohort",
+  "challengers":["pair","point","normalized","freshPair"],
+  "promotion":"disabled",
+  "confidence":"ordinal, no probability or directional Buy labels"
+}

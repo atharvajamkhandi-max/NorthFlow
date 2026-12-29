@@ -13,6 +13,7 @@ import {
 import { Tomorrow, type Candidate } from "./Tomorrow";
 import { lazy, Suspense } from "react";
 const Evidence = import.meta.env.MODE === "oss" ? lazy(() => import("./Evidence")) : null;
+const Quant = import.meta.env.MODE === "quant" ? lazy(() => import("./Quant")) : null;
 const Builder = lazy(() =>
   import("./Builder").then((m) => ({ default: m.Builder })),
 );
@@ -119,6 +120,7 @@ const tabs = [
     "Setups & entries",
     "Market mood",
     "Recent IPOs",
+    ...(Quant ? ["Opportunities"] : []),
   ],
   icons = [
     ChartCandlestick,
@@ -130,6 +132,7 @@ const tabs = [
     ListFilter,
     Activity,
     Sparkles,
+    TrendingUp,
   ];
 const key = "northflow.watchlists.v1";
 type List = {
@@ -605,8 +608,15 @@ function App({ market: m }: { market: Market }) {
         {industry && page < 2 && (
           <button onClick={() => setIndustry("")}>{industry} ×</button>
         )}{" "}
-        {page === 7 ? (
+        {Quant && page === 9 ? (
+          <Suspense fallback={<p>Loading opportunities…</p>}>
+            <Quant day={m.day} rows={m.rows} open={open} sector={(name) => {
+              reset(); nav(2); setPanel(name); window.scrollTo(0,0);
+            }}/>
+          </Suspense>
+        ) : page === 7 ? (
           <>
+            {Quant && <button className="on" onClick={()=>{reset();nav(9)}}><TrendingUp size={16}/>Explore opportunities →</button>}
             <div className="moodstats">
               <div>
                 <TrendingUp />
@@ -1229,6 +1239,7 @@ function App({ market: m }: { market: Market }) {
                         </div>
                       </div>
                       <Chart day={m.day} file={active.file} />
+                      {Quant && <Suspense fallback={null}><Quant day={m.day} rows={m.rows} open={open} selected={active.symbol} sector={(name)=>{reset();nav(2);setPanel(name)}}/></Suspense>}
                       {Evidence && active.file && (
                         <Suspense fallback={null}>
                           <Evidence

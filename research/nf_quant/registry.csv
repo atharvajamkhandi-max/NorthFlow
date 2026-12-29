@@ -1,0 +1,9 @@
+id,protocol,artifact,decision
+NF-QUANT-01,e0a98ae,SOURCES.md,independent adaptations
+NF-QUANT-02,e0a98ae,results/canonical.csv,keep provenance separate
+NF-QUANT-03,e0a98ae,results/paired.csv,retain momentum
+NF-QUANT-04,e0a98ae,results/ranking.csv,add freshMom queue
+NF-QUANT-05,e0a98ae,results/sectors.csv,context only
+NF-QUANT-06,e0a98ae,models.json,ordinal ranks only
+NF-QUANT-07,e0a98ae,ui.cjs,quant mode only
+NF-QUANT-08,e0a98ae,results/qa.json,private post-export runner

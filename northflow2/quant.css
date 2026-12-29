@@ -1,0 +1,201 @@
+section.quant:not(.qpanel),
+section.qevidence {
+  border: 0;
+  border-radius: 0;
+}
+header:has(+ .ticker + main .quant) > strong {
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .quant > .qtabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.quant {
+  color: #e9efec;
+  min-width: 0;
+}
+.qstamp,
+.quant small {
+  font-size: 12px;
+  color: #a6b1ae;
+}
+.qstamp b {
+  color: var(--mint);
+  margin-right: 10px;
+}
+.qtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 16px 0;
+}
+.qtabs button,
+.quant .spread button {
+  border: 1px solid var(--edge);
+  background: #0d1010;
+}
+.qsplit {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.8fr) minmax(0, 1.35fr);
+  gap: 16px;
+  align-items: start;
+}
+.qpanel {
+  padding: 18px;
+  border: 1px solid #262e2d;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #0e1312, #070808);
+  min-width: 0;
+}
+.quant p {
+  font-size: 13px;
+  color: #b6bfbd;
+}
+.quant strong {
+  font-size: 18px;
+}
+.qrow {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 24px 1fr auto;
+  padding: 12px 10px;
+  text-align: left;
+  margin: 6px 0;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.qrow.on {
+  border-color: #275849;
+  background: #0a241c;
+  box-shadow: none;
+}
+.qrow b {
+  display: block;
+  font-size: 15px;
+}
+.qrow span:last-child {
+  text-align: right;
+}
+.qrow span:last-child small,
+.quantCaption,
+.qsector {
+  color: var(--mint);
+}
+.qnumber {
+  color: #97aca7;
+}
+.quantCaption {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.qsector {
+  background: transparent;
+  text-align: left;
+  padding: 6px 0;
+}
+.qline {
+  font-size: 13px;
+  color: #d2dbd8;
+  margin: 10px 0;
+}
+.qline b {
+  display: inline-block;
+  color: #83e7c0;
+  min-width: 88px;
+}
+.qline.caution b {
+  color: #e8b269;
+}
+.qevidence {
+  margin-top: 18px;
+  border-top: 1px solid #25302d;
+  padding-top: 16px;
+}
+.qvalues {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 13px;
+}
+.qvalues > div {
+  background: #141a19;
+  border-radius: 8px;
+  padding: 10px;
+}
+.qvalues b {
+  display: block;
+  font-size: 17px;
+  margin-top: 3px;
+}
+.quant summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: #b9c9c5;
+  font-size: 13px;
+}
+.quant details {
+  border-top: 1px solid var(--edge);
+  margin-top: 12px;
+}
+.qradar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: 12px;
+}
+.qradar button {
+  display: grid;
+  text-align: left;
+  gap: 8px;
+}
+.qbar {
+  height: 5px;
+  background: #27322f;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.qbar i {
+  display: block;
+  height: 100%;
+  background: #66d4ad;
+}
+.qtrack {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.3fr;
+  text-align: left;
+  width: 100%;
+  padding: 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.quant .spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quant b {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .qsplit,
+  .qtrack {
+    grid-template-columns: 1fr;
+  }
+  .qpanel {
+    padding: 13px;
+  }
+  .qvalues {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .qtabs button {
+    padding: 7px;
+  }
+  .quant .qrow {
+    padding: 9px 5px;
+  }
+  .qrow b {
+    font-size: 14px;
+  }
+}

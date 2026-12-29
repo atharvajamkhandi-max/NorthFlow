@@ -14,6 +14,7 @@ export function asset(name: string) {
   );
 }
 export async function currentSessions() {
+  if (import.meta.env.MODE === "quant" && !replay) return {};
   let ref = "nf2-data";
   try {
     const r = await fetch(
@@ -40,6 +41,11 @@ export async function currentSessions() {
   throw Error();
 }
 export async function market() {
+  if (import.meta.env.MODE === "quant" && !replay) {
+    const response = await fetch("/data/market.json", {cache:"no-store"});
+    if (!response.ok) throw Error("Missing private snapshot");
+    return response.json();
+  }
   try {
     const [published, local] = await Promise.all([
       currentSessions(),

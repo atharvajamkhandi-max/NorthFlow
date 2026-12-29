@@ -1,0 +1,71 @@
+// Uses the workspace's existing Playwright Core installation and local Chromium.
+const {chromium}=require("playwright-core"),assert=require("node:assert/strict"),path=require("node:path");
+(async()=>{
+const root=process.env.NORTHFLOW_REPLAY_DIR;
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
+try{
+for(const width of [1440,390]){
+ const p=await browser.newPage({viewport:{width,height:width>900?940:844}});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ p.setDefaultTimeout(9000);
+ let flag='valid';
+ await p.route('**/*',async route=>{
+  const url=route.request().url();
+  if(!url.startsWith('http://127.0.0.1:'))return route.abort();
+  if(url.endsWith('opportunities.json')){
+   if(flag==='missing')return route.fulfill({status:404,body:''});
+   if(flag==='stale')return route.fulfill({status:200,json:{day:'2001-01-01'}});
+  }
+  return route.continue();
+ });
+ const click=txt=>p.getByText(txt,{exact:true}).first().click();
+ const url=process.argv[2];
+ const start=Date.now();
+ await p.goto(url);
+ await p.locator('.moodstats').waitFor();
+ const ready=Date.now();
+ await click('Explore opportunities →');
+ await p.locator('.qrow').first().waitFor();
+ const seen=Date.now();
+ console.log(width,'mood ms',ready-start,'panel ms',seen-ready);
+ await p.evaluate(()=>window.scrollTo(0,0));
+ await p.screenshot({path:path.resolve(root,'quant-'+width+'.png'),fullPage:true});
+ const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);
+ await fits();
+ assert.equal(await p.locator('.qrow').count(),5);
+ await click('New discovery');
+ await p.locator('.qrow').nth(1).click();
+ const selected=await p.locator('.qrow.on b').first().innerText();
+ assert.equal(await p.locator('.qsplit strong').nth(1).innerText(),selected);
+ await click('View chart & studies');
+ await p.locator('.quant canvas').first().waitFor();
+ await fits();
+ await p.locator('.quant .qpanel .spread button').first().click();
+ await p.locator('.workspace .quant').waitFor();
+ await p.locator('nav button').filter({hasText:'Opportunities'}).click();
+ await click('Tracking');
+ assert.equal(await p.locator('.qtrack').count(),10);
+ await click('Sector radar');
+ await p.locator('.qradar button').first().waitFor();
+ await fits();
+ await p.screenshot({path:path.resolve(root,'sectors-'+width+'.png')});
+ await p.locator('.qradar button').first().click();
+ await p.getByText('Inspect sector',{exact:false}).first().click();
+ await p.locator('dialog.sectorPanel').waitFor({state:'hidden'});
+ for (const tab of ['Screener','Setups & entries','Recent IPOs','Watchlist']){
+   await p.locator('nav button').filter({hasText:tab}).first().click();
+   await p.locator('h1').filter({hasText:tab}).first().waitFor();
+ }
+ for (flag of ['stale','missing']){
+  await p.reload();
+  await click('Explore opportunities →');
+  await p.getByText('No verified opportunity snapshot',{exact:false}).waitFor();
+  assert.equal(await p.locator('.qrow').count(),0);
+ }
+ assert.deepEqual(errors,[]);
+ console.log('pass',width);
+ await p.close();
+}
+}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
