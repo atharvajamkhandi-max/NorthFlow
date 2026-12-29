@@ -217,8 +217,11 @@ def show_next_session(ranked, end, query, preset):
         ranked = ranked[cols.apply(lambda s: s.str.contains(query,case=False,regex=False)).any(axis=1)]
     board = board[board.symbol.isin(ranked.symbol)]
     groups = {"Priority":"priority", "Near breakout":"near", "Peers ahead":"lag", "Delivery":"surge"}
-    key = st.radio("Next trading session", list(groups), horizontal=True,
-                   format_func=lambda name: f"{name} ({int(board[groups[name]].sum())})")
+    key = st.radio("Next trading session", [*groups, "Performance"], horizontal=True,
+                   format_func=lambda name: f"{name} ({int(board[groups[name]].sum())})" if name in groups else name)
+    if key == "Performance":
+        show_watch_performance(str(end)[:10])
+        return
     picks = board[board[groups[key]]].copy()
     if key == "Delivery":
         picks = picks.sort_values("multiple", ascending=False)
@@ -243,3 +246,34 @@ def show_next_session(ranked, end, query, preset):
                "Peers ahead requires 3+ peers, 60% rising and a 2-point lead. Peer moves capped at ±10%.")
     ordered = picks[["symbol"]].merge(ranked,on="symbol",how="left")
     inline_results(ordered, end, "next_" + groups[key])
+
+
+def show_watch_performance(day):
+    mode=st.radio("Performance source", ["Saved lists","Historical replay"], horizontal=True)
+    horizon=st.selectbox("Holding sessions",[1,3,5,10,20],index=2)
+    path=DATA_DIR / ("watch_history/live.json" if mode=="Saved lists" else "watch_replay.json")
+    if not path.exists():
+        st.info("Performance unavailable for this snapshot.")
+        return
+    data=json.loads(path.read_text(encoding="utf8"))
+    if data["day"]>day:
+        st.info("Select the latest session to view performance.")
+        return
+    st.caption(f"Full watchlist · {data['start']} to {data['day']} · {data['sessions']} lists. Desk filters do not apply.")
+    if mode=="Historical replay":
+        st.caption("Reconstructed using current classifications, partial delivery history and estimated turnover where missing.")
+    else:
+        st.caption("Trial ranking learns from completed five-session outcomes after 40 comparison dates per factor. Priority remains unchanged.")
+    rows=[]
+    for g in data["groups"]:
+        m=g["results"][str(horizon)] or {}
+        rows.append({"Group":g["name"],"Graded":m.get("n",0),"Listed":g["total"],"Dates":m.get("dates",0),
+                     "Avg net %":m.get("net"),"Positive %":m.get("win"),"Median %":m.get("median")})
+    st.dataframe(pd.DataFrame(rows), hide_index=True)
+    st.caption("Next open to selected close less 0.30% assumed costs. Average and positive rate weight dates equally. "
+               "Groups overlap. Pending, late and unavailable observations are excluded.")
+    batches={r["day"]:r["picks"] for r in data.get("recent",[]) if r["picks"]}
+    if batches:
+        date=st.selectbox("Priority by list date",list(batches))
+        st.dataframe(pd.DataFrame(batches[date])[["rank","symbol","pattern","trial",f"net{horizon}"]].rename(
+            columns={"trial":"Trial top 10",f"net{horizon}":"Net %"}),hide_index=True)

@@ -120,9 +120,15 @@ for timeframe in ("Daily","Weekly"):
 q["swing"]=q.symbol.map(signals)
 from analytics.next_session import prepare
 tomorrow=prepare(db,day,q)
-meta=dict(schema=7,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
+tracking={}
+for mode, path in [('live',DATA/'watch_history/live.json'),('replay',DATA/'watch_replay.json')]:
+    if path.exists():
+        item=json.loads(path.read_text(encoding='utf8'))
+        if item['day']<=day:
+            tracking[mode]=item
+meta=dict(schema=8,day=day,stocks=len(q),charts=len(ids),caps=int(q.cap.count()))
 (OUT/'status.json').write_text(json.dumps(meta))
-(OUT/'market.json').write_text(json.dumps(dict(**meta,sectorHistory=sector_history(db,day),tomorrow=None if tomorrow is None else records(tomorrow),indices=records(indices),rows=display_rows(db,records(q))),separators=(',',':')))
+(OUT/'market.json').write_text(json.dumps(dict(**meta,tracking=tracking,sectorHistory=sector_history(db,day),tomorrow=None if tomorrow is None else records(tomorrow),indices=records(indices),rows=display_rows(db,records(q))),separators=(',',':')))
 print(meta)
 
 assets=ROOT/'dashboard/assets'

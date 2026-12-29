@@ -497,3 +497,4 @@ header{gap:15px}header nav{overflow:auto;scrollbar-width:thin}header nav button{
 .gridcard .tools span{margin-right:auto;max-width:62%}
 @media(max-width:1100px){.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.moodstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:740px){.chartgrid{grid-template-columns:100%}.moodstats>*{padding:10px;font-size:11px}.chips{flex-wrap:nowrap;overflow:auto}.chips button{white-space:nowrap}.builder select{max-width:135px}}
+.watchTable{overflow:auto;max-height:340px;margin:12px 0}.watchTable table{width:100%;white-space:nowrap}.watchTable td,.watchTable th{padding:9px;text-align:right;border-bottom:1px solid var(--edge)}.watchTable td:first-child,.watchTable th:first-child{text-align:left}.watchStats{min-width:0}.watchStats strong{display:block;margin:12px 0}
