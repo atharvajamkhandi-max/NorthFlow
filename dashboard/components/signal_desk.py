@@ -123,14 +123,19 @@ def render_signal_desk(end):
         "Volume > 2×": ranked.volume_ratio.gt(2),
         "Above EMA 20 & 50": ranked.above_20ema.eq(1) & ranked.above_50ema.eq(1),
     }
-    context, shortcuts = st.columns([2,1],gap="small",vertical_alignment="center")
-    with context:
-        render_context(ranked, end, rising, falling)
-    shortcuts = shortcuts.container(border=True, gap=None, key="shortcut_panel")
-    shortcuts.html('<small class="scan-title">Custom screener shortcuts</small>')
-    choice = shortcuts.segmented_control("Quick scans", list(presets),
-        format_func=lambda label: f"{label} ({int(presets[label].sum())})",
-        label_visibility="collapsed", key="desk_scan")
+    active_scan = st.session_state.get("desk_scan")
+    summary = "Market snapshot & quick scans"
+    if active_scan in presets:
+        summary += " · " + active_scan
+    with st.expander(summary, expanded=False):
+        context, shortcuts = st.columns([2,1],gap="small",vertical_alignment="center")
+        with context:
+            render_context(ranked, end, rising, falling)
+        shortcuts = shortcuts.container(border=True, gap=None, key="shortcut_panel")
+        shortcuts.html('<small class="scan-title">Custom screener shortcuts</small>')
+        choice = shortcuts.segmented_control("Quick scans", list(presets),
+            format_func=lambda label: f"{label} ({int(presets[label].sum())})",
+            label_visibility="collapsed", key="desk_scan")
     if st.toggle("Tomorrow’s watchlist", key="desk_next"):
         show_next_session(ranked, end, query, presets.get(choice))
         return

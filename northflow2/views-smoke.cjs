@@ -74,8 +74,10 @@ const { chromium } = require("playwright-core"),
     await count(".gridcard .plot", 9);
     await css(".gridcard canvas").first().waitFor();
     await shot("scan");
+    await css(".studies summary").click();
     await p.getByLabel("Columns", { exact: true }).selectOption("5");
     await p.getByLabel("Rows", { exact: true }).selectOption("2");
+    await css(".studies summary").click();
     await count(".gridcard", 10);
     await css(".gridcard").first().scrollIntoViewIfNeeded();
     await shot("five");
@@ -99,6 +101,7 @@ const { chromium } = require("playwright-core"),
     await count(".table th", 18);
     await click("Charts");
     await shot("setups");
+    await css(".navMore summary").click();
     await click("Recent IPOs");
     await click("Highest RS");
     await click("Stock list");
@@ -125,10 +128,12 @@ const { chromium } = require("playwright-core"),
     await p.setViewportSize({ width: 390, height: 844 });
     await click("Charts");
     await shot("mobileIPO");
+    await css(".navMore summary").click();
     await click("Screener");
     await css(".builder").waitFor();
     await shot("mobileScan");
     await p.setViewportSize({ width: 1180, height: 860 });
+    await css(".builder>summary").click();
     await click("Run scan");
     await p.getByText(/Applied ·/).waitFor({ timeout: 60000 });
     console.log(await p.getByText(/Applied ·/).innerText());

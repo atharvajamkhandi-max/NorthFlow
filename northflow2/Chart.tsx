@@ -188,24 +188,10 @@ export function Chart({
     <>
       {!settings && (
         <>
-          <Controls value={local} set={configure} />
-          <div className="tools">
-            <label>
-              Chart through{" "}
-              <input
-                type="date"
-                value={end}
-                max={day}
-                onChange={(e) => until(e.target.value)}
-              />
-            </label>
-            {end && <button onClick={() => until("")}>Latest</button>}
+          <div className="chartOptions">
+          <div className="tools periods">
+            {["Daily","Weekly","Monthly"].map(tf=><button key={tf} className={local.tf===tf?"on":""} onClick={()=>configure({...local,tf})}>{tf}</button>)}
           </div>
-          {end && (
-            <small>
-              Chart replay only. Market metrics retain the selected session.
-            </small>
-          )}
           <div className="tools">
             {["1M", "3M", "6M", "1Y", "All"].map((label, i) => {
               const n = [22, 65, 130, 252, 99999][i];
@@ -219,6 +205,16 @@ export function Chart({
                 </button>
               );
             })}
+          </div>
+          <details className="studyDrawer">
+            <summary>Studies &amp; replay {end && " · "+end}</summary>
+            <Controls value={local} set={configure} hidePeriods />
+            <div className="tools">
+              <label>Chart through<input type="date" value={end} max={day} onChange={e=>until(e.target.value)}/></label>
+              {end && <button onClick={()=>until("")}>Latest</button>}
+            </div>
+          </details>
+          {end && <small>Chart replay only. Metrics retain the selected session.</small>}
           </div>
         </>
       )}

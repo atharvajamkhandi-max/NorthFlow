@@ -72,15 +72,15 @@ export const defaults = {
 };
 export type Settings = typeof defaults;
 export function Controls({
-  value: v,
+  value: v, hidePeriods,
   set,
 }: {
-  value: Settings;
+  value: Settings; hidePeriods?:boolean;
   set: (v: Settings) => void;
 }) {
   return (
     <div className="tools study">
-      {periods.map((tf) => (
+      {!hidePeriods && periods.map((tf) => (
         <button
           key={tf}
           className={v.tf === tf ? "on" : ""}

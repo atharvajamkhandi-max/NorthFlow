@@ -2,7 +2,7 @@ import { CapRange, type Bounds } from "./CapRange";
 import { type Plan } from "./signals";
 import { Controls, defaults, Mark } from "./Display";
 import {
-  LayoutGrid,
+  Menu, ChevronDown, LayoutGrid,
   Table2,
   Maximize2,
   TrendingUp,
@@ -41,6 +41,7 @@ import {
 import { Chart } from "./Chart";
 import "./style.css";
 import "./discovery.css";
+import "./workspace.css";
 type Horizon = "Daily" | "Weekly" | "Monthly" | "Long term";
 export type Stock = Partial<Record<Horizon, number>> & {
   stock_strength_score: number | null;
@@ -507,20 +508,17 @@ function App({ market: m }: { market: Market }) {
       </button>
     );
   }
-  return (
-    <>
-      <header>
-        <strong>
-          <ArrowUpRight /> North Flow <small>2.0</small>
-        </strong>
-        <nav>
-          {tabs.map((t, i) => {
+  const primary = [7,0,1,2,6,3];
+  const secondary = [5,8,4];
+  function pageButton(i:number){
+    const t=tabs[i];
             const Icon = icons[i];
             return (
               <button
-                key={t}
+                key={t} aria-current={page === i ? "page" : undefined}
                 className={page === i ? "on" : ""}
-                onClick={() => {
+                onClick={(event) => {
+                  event.currentTarget.closest("details")?.removeAttribute("open");
                   if (page !== i || deskList || inspected) {
                     reset();
                     inspect(false);
@@ -536,11 +534,22 @@ function App({ market: m }: { market: Market }) {
                 {t}
               </button>
             );
-          })}
-        </nav>
-        <a href={classic} target="_blank" rel="noopener">
-          Classic <ExternalLink size={14} />
-        </a>
+  }
+  return (
+    <>
+      <header>
+        <strong>
+          <ArrowUpRight /> North Flow <small>2.0</small>
+        </strong>
+        <nav aria-label="Main">{primary.map(pageButton)}</nav>
+        <details className="navMore" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open=false}} onKeyDown={e=>{if(e.key==="Escape"){e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus()}}}>
+          <summary aria-label="More pages"><Menu size={17}/><span>More</span><ChevronDown size={14}/></summary>
+          <div>
+            <div className="mobilePages">{primary.map(pageButton)}</div>
+            {secondary.map(pageButton)}
+            <a href={classic} target="_blank" rel="noopener">Classic <ExternalLink size={14}/></a>
+          </div>
+        </details>
       </header>
       <div className="ticker">
         {m.indices.map((i) => (
@@ -550,7 +559,7 @@ function App({ market: m }: { market: Market }) {
           </div>
         ))}
       </div>
-      <main>
+      <main className={"page-"+page}>
         <div className="title">
           <h1>{tabs[page]}</h1>
           <span>
@@ -844,7 +853,7 @@ function App({ market: m }: { market: Market }) {
                       }}
                     />
                   </label>
-                  <button className="mobile" onClick={() => expand(!more)}>
+                  <button className="mobile" aria-expanded={more} onClick={() => expand(!more)}>
                     {more ? "Hide" : "Filters"}{" "}
                     {[sector, pattern, cap].filter(Boolean).length || ""}
                   </button>
@@ -871,7 +880,7 @@ function App({ market: m }: { market: Market }) {
                   <CapRange value={cap} onChange={v => { setCap(v); pick(""); }} />
                   <button onClick={reset}>Reset</button>
                 </div>
-                <div className="tools">
+                <div className="tools quickTags">
                   {[
                     "All",
                     "Setups",
@@ -1033,6 +1042,9 @@ function App({ market: m }: { market: Market }) {
                   </div>
                   {layout > 0 && (
                     <>
+                      <details className="moreOptions studies" name="filters">
+                        <summary>Grid {grid.cols} × {grid.rows} · {settings.tf} · Indicators</summary>
+                        <div>
                       <div className="dimensions">
                         {(["cols", "rows"] as const).map((k) => (
                           <label key={k}>
@@ -1052,9 +1064,6 @@ function App({ market: m }: { market: Market }) {
                           </label>
                         ))}
                       </div>
-                      <details className="moreOptions studies" name="filters">
-                        <summary>{settings.tf} · Indicators</summary>
-                        <div>
                           <Controls value={settings} set={configure} />
                         </div>
                       </details>
@@ -1144,7 +1153,7 @@ function App({ market: m }: { market: Market }) {
               </p>
             ) : page === 0 ? (
               <>
-                <div className="tools">
+                <div className="tools chartModes">
                   <button
                     className={!advanced ? "on" : ""}
                     onClick={() => terminal(false)}
@@ -1157,8 +1166,6 @@ function App({ market: m }: { market: Market }) {
                   >
                     Advanced terminal
                   </button>
-                </div>
-                <div className="tools">
                   <button
                     onClick={() => {
                       seed(active.symbol);
@@ -1167,8 +1174,8 @@ function App({ market: m }: { market: Market }) {
                   >
                     Intraday · {active.symbol}
                   </button>
-                  <small>
-                    {index + 1} / {rows.length} · ↑ ↓ or ← → to change stock{" "}
+                  <small className="deskHint">
+                    {index + 1} / {rows.length} <span>· ↑ ↓ or ← → to change stock</span>{" "}
                     {active.listed && " · Listed " + active.listed}{" "}
                     {active.sessions && " · " + active.sessions + " bars"}{" "}
                     {active.ipo}
