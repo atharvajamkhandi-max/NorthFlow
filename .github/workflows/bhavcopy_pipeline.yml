@@ -125,6 +125,9 @@ jobs:
         continue-on-error: true
         run: python scripts/update_nse_listings.py
 
+      - name: Classify recent NSE listings before building screens
+        run: python scripts/sync_ipo_industries.py
+
       - name: Refresh overview indices
         continue-on-error: true
         run: python scripts/update_overview_indices.py
@@ -180,6 +183,7 @@ jobs:
           fi
           git add data/overview_indices.csv data/mcap????????.csv
           if [ "${{ steps.pipeline.outputs.NEW_DATA }}" = "true" ] || [ "${{ github.event.inputs.force }}" = "true" ]; then
+            git add data/classification_v3.csv data/stock_industry_exposure.csv data/company_multi_industry_classification.csv
             git add data/nse_listings.csv data/suggestions.parquet data/radar_v1.parquet data/quality_scan.parquet data/market_flow.db data/archived_closes.parquet data/chart_history/
           else
             TRADE_DATE=$(tail -1 data/overview_indices.csv | cut -d, -f1)

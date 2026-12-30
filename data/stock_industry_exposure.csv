@@ -147,7 +147,7 @@ AMJLAND,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,COMPANY_NAME_AND_SEC
 AMNPLST,Industrial & Basic Chemicals,CHEMICALS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Chlor-alkali chemicals, caustic soda, synthetic soda ash and industrial acids."
 AMRUTANJAN,Finished Formulations,PHARMACEUTICALS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,Manufacturing and marketing of branded generic prescription medicines and OTC oral solid dosages.
 ANANDRATHI,Stockbroking & Wealth Management,CAPITAL MARKETS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Online discount stockbroking, algorithm execution, demat services and private wealth advisory."
-ANAWIL,Cotton Spinning & Yarns,TEXTILES,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Textile weaving, cotton yarn spinning and fabric processing."
+ANAWIL,Wind Turbines & Wind Energy,RENEWABLE ENERGY,1.0,Anawil Wire and Engineering Limited | https://www.tradingview.com/symbols/NSE-ANAWIL/,2026-12-30,MEDIUM,Anawil Wire and Engineering Limited | https://www.tradingview.com/symbols/NSE-ANAWIL/
 ANDHRAPAP,Paperboard & Packaging Cartons,PAPER & PACKAGING,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Office copier paper, coated duplex folding paperboard and corrugated packaging."
 ANDHRSUGAR,Sugar Refining & Bio-Ethanol,SUGAR & BIO-ETHANOL,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Sugarcane crushing, white sugar production and fuel ethanol distillation."
 ANDREWYU,Tea Plantations & Packaging,TEA & COFFEE,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Cultivation, packet packaging and exports of tea and coffee."
@@ -268,7 +268,7 @@ AVANTIFEED,Packaged Foods & Snacks,FOOD PROCESSING,1.0,COMPANY_NAME_AND_SECURITY
 AVATAR,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Industrial process equipment, pressure vessels and mechanical tooling."
 AVG,3PL Logistics & Fleet Haulage,LOGISTICS & SUPPLY CHAIN,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Third-party supply chain management, cold chain storage and full-truck-load transportation."
 AVIANSH,Cotton Spinning & Yarns,TEXTILES,1.0,https://www.tradingview.com/symbols/NSE-AVIANSH/,2026-12-21,MEDIUM,Avi Ansh Textile Limited - Cotton Spinning & Yarns. Classification review: https://www.tradingview.com/symbols/NSE-AVIANSH/
-AVIENCE,Finished Formulations,PHARMACEUTICALS,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Avience Pharma - Veterinary anthelmintics, animal healthcare tonics and feed supplements"
+AVIENCE,Medical Devices & Consumables,HEALTHCARE SERVICES,1.0,Avience Biomedicals Limited | https://www.tradingview.com/symbols/NSE-AVIENCE/,2026-12-30,MEDIUM,Avience Biomedicals Limited | https://www.tradingview.com/symbols/NSE-AVIENCE/
 AVONMORE,Investment Banking & Advisory,CAPITAL MARKETS,1.0,PRIMARY_SYNC,2026-12-21,MEDIUM,Avonmore Capital & Management Services Limited - Investment Banking & Advisory. Aligned with primary classification.
 AVPINFRA,Roads & Highways EPC,CONSTRUCTION & INFRASTRUCTURE,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"AVP Infracon - Construction of national highway expressways, road bridges and civil culverts"
 AVROIND,Engineered Polymers & Compounding,PLASTICS & POLYMERS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Moulded plastic furniture, plastic chairs, tables and dining sets."
@@ -938,7 +938,7 @@ HAWKINCOOK,Kitchen Homeware & Cookware,CONSUMER DURABLES,1.0,ANNUAL_REPORT_CONCA
 HAZOOR,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"General contracting of institutional campuses, commercial towers, PEB structures and metro stations."
 HBESD,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,1.0,https://www.tradingview.com/symbols/NSE-HBESD/,2026-12-21,MEDIUM,HB Estate Developers Limited - Luxury Hotels & Resorts. Classification review: https://www.tradingview.com/symbols/NSE-HBESD/
 HBLENGINE,Railway Electrification & Signaling Systems,RAILWAYS,1.0,https://www.tradingview.com/symbols/NSE-HBLENGINE/,2026-12-21,MEDIUM,HBL Engineering Limited - Railway Electrification & Signaling Systems. Classification review: https://www.tradingview.com/symbols/NSE-HBLENGINE/
-HBPOR,Commercial Ports & Terminals,SHIPBUILDING & PORTS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,Mechanized multi-cargo deep-draft seaports and container marine terminals.
+HBPOR,Investment & Treasury Holding Companies,FINANCE & NBFC,1.0,HB Portfolio Limited | https://www.tradingview.com/symbols/NSE-HBPOR/,2026-12-30,MEDIUM,HB Portfolio Limited | https://www.tradingview.com/symbols/NSE-HBPOR/
 HBSL,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Digital consumer financing, personal loans, SME business loans and retail credit cards."
 HCC,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"General contracting of institutional campuses, commercial towers, PEB structures and metro stations."
 HCG,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,1.0,PRIMARY_SYNC,2026-12-21,MEDIUM,Healthcare Global Enterprises Limited - Hospitals & Healthcare Chains. Aligned with primary classification.
@@ -1015,7 +1015,7 @@ HYBRIDFIN,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,COMPANY_NAME_AND_S
 HYUNDAI,Passenger Vehicles & SUVs,AUTOMOBILE,1.0,PRIMARY_SYNC,2026-12-21,MEDIUM,Hyundai Motor India Limited - Passenger Vehicles & SUVs. Aligned with primary classification.
 IBULLSLTD,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Corporate investments, real estate development and asset holdings."
 ICDSLTD,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Non-banking financial services, loan syndication and property rent revenues."
-ICELCO,Air Conditioners & Commercial HVAC,CONSUMER DURABLES,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Commercial display refrigerators, deep freezers and cold room assemblies."
+ICELCO,Railway Signalling & Technology Systems,RAILWAYS,1.0,IC Electricals Company Limited | https://www.tradingview.com/symbols/NSE-ICELCO/,2026-12-30,MEDIUM,IC Electricals Company Limited | https://www.tradingview.com/symbols/NSE-ICELCO/
 ICEMAKE,Industrial Compressors & Pumps,CAPITAL GOODS & MACHINERY,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Commercial refrigeration, industrial chillers, cold storage rooms and refrigerated truck bodies."
 ICICIGI,Life Insurance,INSURANCE,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,Life insurance policies and pension products.
 ICICIPRULI,Life Insurance,INSURANCE,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,Life insurance policies and pension products.
@@ -1494,7 +1494,7 @@ MEP,Roads & Highways EPC,CONSTRUCTION & INFRASTRUCTURE,1.0,PRIMARY_SYNC,2026-12-
 MERCANTILE,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Digital consumer financing, personal loans, SME business loans and retail credit cards."
 MERCURYEV,Electric Vehicles (EV),AUTOMOBILE,1.0,PRIMARY_SYNC,2026-12-21,MEDIUM,Mercury Ev-Tech Limited - Electric Vehicles (EV). Aligned with primary classification.
 METAL,Equity Index ETF,EXCHANGE TRADED FUNDS,1.0,https://www.tradingview.com/symbols/NSE-METAL/,2026-12-21,HIGH,Mirae Asset Nifty Metal ETF Exchange Traded Fund Units - Equity Index ETF. Classification review: https://www.tradingview.com/symbols/NSE-METAL/
-METALIC,Secondary Steel & TMT Rebars,STEEL,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Direct reduced iron sponge iron, induction furnace billet casting and TMT rebars."
+METALIC,Precision Castings & Forgings,CAPITAL GOODS & MACHINERY,1.0,Metalic Technoforge Limited | https://www.tradingview.com/symbols/NSE-METALIC/,2026-12-30,MEDIUM,Metalic Technoforge Limited | https://www.tradingview.com/symbols/NSE-METALIC/
 METROBRAND,Footwear Retail Chains,FOOTWEAR,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,Multi-brand family footwear retail showroom networks.
 METROPOLIS,Diagnostic Labs & Pathology,HEALTHCARE SERVICES,1.0,PRIMARY_SYNC,2026-12-21,MEDIUM,Metropolis Healthcare Limited - Diagnostic Labs & Pathology. Aligned with primary classification.
 MFML,Cotton Spinning & Yarns,TEXTILES,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Ring-spun compact cotton yarn, blended synthetic yarns and woven fabric."
@@ -1823,7 +1823,7 @@ POLYCAB,Wires & Cables,CONSUMER ELECTRICALS,1.0,COMPANY_NAME_AND_SECURITY_MASTER
 POLYMED,Medical Clinics & Equipment,HEALTHCARE SERVICES,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Safety IV cannulas, blood collection needles, dialyzers, infusion sets and medical disposables."
 POLYPLEX,Flexible Packaging Films,PAPER & PACKAGING,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,BOPET/BOPP flexible barrier packaging films.
 POLYSIL,Agri Plastics & Micro-Irrigation,AGRICULTURE & AGROCHEMICALS,1.0,https://www.tradingview.com/symbols/NSE-POLYSIL/,2026-12-21,MEDIUM,Polysil Irrigation Systems Ltd. - Agri Plastics & Micro-Irrigation. Classification review: https://www.tradingview.com/symbols/NSE-POLYSIL/
-POLYSPIN,Commercial Ports & Terminals,SHIPBUILDING & PORTS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,Mechanized multi-cargo deep-draft seaports and container marine terminals.
+POLYSPIN,Flexible Packaging Films,PAPER & PACKAGING,1.0,Polyspin Exports Limited | https://www.tradingview.com/symbols/NSE-POLYSPIN/,2026-12-30,MEDIUM,Polyspin Exports Limited | https://www.tradingview.com/symbols/NSE-POLYSPIN/
 PONNIERODE,Sugar Refining & Bio-Ethanol,SUGAR & BIO-ETHANOL,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Sugarcane crushing, white sugar production and fuel ethanol distillation."
 POONAWALLA,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Poonawalla Fincorp - Tech-led consumer loans, professional loans and small business credit"
 POSITRON,Gas Trading & Supply,OIL & GAS,1.0,https://www.tradingview.com/symbols/NSE-POSITRON/,2026-12-21,MEDIUM,Positron Energy Limited - Gas Trading & Supply. Classification review: https://www.tradingview.com/symbols/NSE-POSITRON/
@@ -1891,7 +1891,7 @@ PVP,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,COMPANY_NAME_AND_SECURIT
 PVRINOX,Film Multiplex Theatres,MEDIA & ENTERTAINMENT,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Multiplex cinema screens, digital projection and food & beverage."
 PVSL,Auto Dealership & Retail,AUTOMOBILE,1.0,PRIMARY_SYNC,2026-12-21,MEDIUM,Popular Vehicles and Services Limited - Auto Dealership & Retail. Aligned with primary classification.
 PWL,Education Academies & Publishing,EDUCATION & EDTECH,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"PhysicsWallah live online learning app, offline Vidyapeeth coaching centres and test-prep books."
-QLINE,Diagnostic & Pathology Labs,HEALTHCARE SERVICES,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"In-vitro diagnostic test kits, reagents and laboratory analyzers."
+QLINE,Medical Devices & Consumables,HEALTHCARE SERVICES,1.0,Q-Line Biotech Limited | https://www.tradingview.com/symbols/NSE-QLINE/,2026-12-30,MEDIUM,Q-Line Biotech Limited | https://www.tradingview.com/symbols/NSE-QLINE/
 QMSMEDI,Medical Clinics & Equipment,HEALTHCARE SERVICES,1.0,PRIMARY_SYNC,2026-12-21,MEDIUM,QMS Medical Allied Services Limited - Medical Clinics & Equipment. Aligned with primary classification.
 QPOWER,Conventional Thermal & Fossil Power,POWER,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Large-scale thermal power generation, pit-head coal plants and baseload electricity generation."
 QUADFUTURE,"Rolling Stock, Wagons & Vande Bharat Trainsets",RAILWAYS,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Specialized railway train electronic interlockings, signaling cables and optical fiber."
@@ -2254,7 +2254,7 @@ SKIPPER,Transmission Towers & Grid Equipment,ELECTRICAL EQUIPMENT,1.0,https://ww
 SKMEGGPROD,Egg Processing & Poultry,FOOD PROCESSING,1.0,https://www.tradingview.com/symbols/NSE-SKMEGGPROD/,2026-12-21,MEDIUM,SKM Egg Products Export (India) Limited - Egg Processing & Poultry. Classification review: https://www.tradingview.com/symbols/NSE-SKMEGGPROD/
 SKP,Precision Bearings & Motion Controls,AUTO ANCILLARIES,1.0,https://www.tradingview.com/symbols/NSE-SKP/,2026-12-21,MEDIUM,SKP Bearing Industries Ltd. - Precision Bearings & Motion Controls. Classification review: https://www.tradingview.com/symbols/NSE-SKP/
 SKYGOLD,Diamond & Studded Jewellery,JEWELLERY,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,Sky Gold - Designing and contract manufacturing of lightweight casting diamond and gold jewelry
-SKYTECH,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,Skytech Engineering - Structural PEB steel building frames and heavy industrial civil construction
+SKYTECH,Heavy Switchgear & Automation,ELECTRICAL EQUIPMENT,1.0,Skytech Infinite Platform Limited | https://www.tradingview.com/symbols/NSE-SKYTECH/,2026-12-30,MEDIUM,Skytech Infinite Platform Limited | https://www.tradingview.com/symbols/NSE-SKYTECH/
 SLONE,IT Hardware & Refurbishment,IT SERVICES,1.0,https://www.tradingview.com/symbols/NSE-SLONE/,2026-12-21,MEDIUM,Slone Infosystems Limited - IT Hardware & Refurbishment. Classification review: https://www.tradingview.com/symbols/NSE-SLONE/
 SMARTEN,Power Electronics & UPS,ELECTRICAL EQUIPMENT,1.0,https://www.tradingview.com/symbols/NSE-SMARTEN/,2026-12-21,MEDIUM,Smarten Power Systems Limited - Power Electronics & UPS. Classification review: https://www.tradingview.com/symbols/NSE-SMARTEN/
 SMARTLINK,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Digital consumer financing, personal loans, SME business loans and retail credit cards."
@@ -2444,7 +2444,7 @@ TCS,Tier-1 IT Services,IT SERVICES,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-
 TDPOWERSYS,Power Generation Equipment,ELECTRICAL EQUIPMENT,1.0,https://www.tradingview.com/symbols/NSE-TDPOWERSYS/,2026-12-21,MEDIUM,TD Power Systems Limited - Power Generation Equipment. Classification review: https://www.tradingview.com/symbols/NSE-TDPOWERSYS/
 TEAMGTY,Credit Guarantee & Risk Management Services,FINANCE & NBFC,1.0,Exchange Filings & MCA Corporate Disclosures,20260827_224627,HIGH,"Team India Guaranty Limited provides financial guarantee, risk underwriting, and credit facilitation services. Zero connection to Tea & Coffee."
 TEAMLEASE,Staffing & Workforce Solutions,STAFFING & EMPLOYMENT SERVICES,1.0,NSE/BSE Corporate Filings & Annual Report FY25-26,20260827_224627,HIGH,"TeamLease Services Limited is India's leading human resource staffing and workforce solutions company, providing temporary staffing, apprenticeships, and payroll management. Zero connection to Tea & Coffee."
-TEAMTECH,Engineering R&D (ER&D),IT SERVICES,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Engineering design services, CAD/CAM and digital product development."
+TEAMTECH,Building Materials,BUILDING MATERIALS,1.0,Teamtech Formwork Solutions Limited | https://www.tradingview.com/symbols/NSE-TEAMTECH/,2026-12-30,MEDIUM,Teamtech Formwork Solutions Limited | https://www.tradingview.com/symbols/NSE-TEAMTECH/
 TECHD,Mid-Tier IT & Digital Solutions,IT SERVICES,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Mid-sized IT software consulting, cloud integration, agile application development and cybersecurity."
 TECHERA,Aerospace Components & Maintenance,DEFENCE & AEROSPACE,1.0,https://techera.co.in/contact-us/,2026-12-21,HIGH,Techera Engineering India Ltd. - Aerospace Components & Maintenance. Classification review: https://techera.co.in/contact-us/
 TECHLABS,Mid-Tier IT & Digital Solutions,IT SERVICES,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Trident Techlabs - Engineering simulation software, digital twin models and power systems EDA"
@@ -2454,7 +2454,7 @@ TECHNOE,Power Transmission Grid,POWER,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23
 TECHNVISN,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Digital consumer financing, personal loans, SME business loans and retail credit cards."
 TECILCHEM,Industrial & Basic Chemicals,CHEMICALS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Chlor-alkali chemicals, caustic soda, synthetic soda ash and industrial acids."
 TEGA,Mining Equipment & Mill Liners,MINING & MINERALS,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Specialized mill liners, polyurethane screens for mining ore processing."
-TEJA,Packaged Foods & Snacks,FOOD PROCESSING,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Teja Foods - Processing and packaging of export grade red chillies, spices and pulses"
+TEJA,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,1.0,Teja Engineering Industries Limited | https://www.tradingview.com/symbols/NSE-TEJA/,2026-12-30,MEDIUM,Teja Engineering Industries Limited | https://www.tradingview.com/symbols/NSE-TEJA/
 TEJASNET,Optical Fiber & Telecom Infrastructure,TELECOM,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"4G/5G wireless RAN, DWDM optical transmission and broadband switches."
 TEMBO,Basmati Rice Milling & Global Exports,RICE,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Agro-commodity processing, basmati rice, pulses and export trade distribution."
 TENNIND,Auto Emission & Exhaust Systems,AUTO ANCILLARIES,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Automotive exhaust systems, catalytic converters and mufflers."
@@ -2502,7 +2502,7 @@ TOLINS,Automotive Radial Tyres,TYRES & RUBBER,1.0,COMPANY_NAME_AND_SECURITY_MAST
 TORNTPHARM,Finished Formulations,PHARMACEUTICALS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,Manufacturing and marketing of branded generic prescription medicines and OTC oral solid dosages.
 TORNTPOWER,Power Distribution & Integrated Utilities,POWER,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Torrent Power - Integrated power utility with city electricity distribution in Ahmedabad, Surat and Agra"
 TOUCHWOOD,Film Production & OTT Content,MEDIA & ENTERTAINMENT,1.0,PRIMARY_SYNC,2026-12-21,MEDIUM,Touchwood Entertainment Limited - Film Production & OTT Content. Aligned with primary classification.
-TOYAMSL,Commercial Ports & Terminals,SHIPBUILDING & PORTS,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,Mechanized multi-cargo deep-draft seaports and container marine terminals.
+TOYAMSL,Advertising & Digital Marketing,SERVICES & MEDIA,1.0,Toyam Sports Limited | https://www.tradingview.com/symbols/NSE-TOYAMSL/,2026-12-30,MEDIUM,Toyam Sports Limited | https://www.tradingview.com/symbols/NSE-TOYAMSL/
 TPHQ,Television Content & OTT Production,MEDIA & ENTERTAINMENT,1.0,NSE/BSE Corporate Announcements & Filings,20260827_224627,HIGH,"Teamo Productions HQ Limited (formerly GI Engineering) operates as a media and entertainment house engaged in feature film production, digital OTT content, and advertising production. Zero connection to Tea & Coffee."
 TRACXN,Mid-Tier IT & Digital Solutions,IT SERVICES,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Mid-sized IT software consulting, cloud integration, agile application development and cybersecurity."
 TRANSCOR,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Foreign currency exchange, prepaid forex cards and inward remittance payout."
@@ -2578,7 +2578,7 @@ USASEEDS,Hybrid Seeds & Agri Inputs,AGRICULTURE & AGROCHEMICALS,1.0,ANNUAL_REPOR
 USHAFIN,Corporate & Wholesale Finance,FINANCE & NBFC,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,Usha Financial Services - Non-banking financial company offering commercial business credit
 USHAMART,Secondary Steel & TMT Rebars,STEEL,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Direct reduced iron sponge iron, induction furnace billet casting and TMT rebars."
 USK,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"General contracting of institutional campuses, commercial towers, PEB structures and metro stations."
-UTKAL,Secondary Steel & TMT Rebars,STEEL,1.0,ANNUAL_REPORT_CONCALL_AUDIT,2026-08-23,HIGH,"Utkal Steels - Mild steel billets, wire rods and hot rolled TMT construction bars"
+UTKAL,Paperboard & Packaging Cartons,PAPER & PACKAGING,1.0,Utkal Speciality Industries India Limited | https://www.tradingview.com/symbols/NSE-UTKAL/,2026-12-30,MEDIUM,Utkal Speciality Industries India Limited | https://www.tradingview.com/symbols/NSE-UTKAL/
 UTKARSHBNK,Small Finance Banks,BANKING,1.0,https://www.tradingview.com/symbols/NSE-UTKARSHBNK/,2026-12-21,MEDIUM,Utkarsh Small Finance Bank Limited - Small Finance Banks. Classification review: https://www.tradingview.com/symbols/NSE-UTKARSHBNK/
 UTLSOLAR,Conventional Thermal & Fossil Power,POWER,1.0,COMPANY_NAME_AND_SECURITY_MASTER,2026-08-23,HIGH,"Large-scale thermal power generation, pit-head coal plants and baseload electricity generation."
 UTSSAV,Bridal Gold Jewellery & Retail Showrooms,JEWELLERY,1.0,https://www.tradingview.com/symbols/NSE-UTSSAV/,2026-12-21,MEDIUM,Utssav CZ Gold Jewels Limited - Bridal Gold Jewellery & Retail Showrooms. Classification review: https://www.tradingview.com/symbols/NSE-UTSSAV/
@@ -3063,3 +3063,155 @@ ABCAPITAL,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,HARDCODED_VERIFIED
 ADVIKCA,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,HARDCODED_VERIFIED_FUNDAMENTAL,2026-08-23,HIGH,Advik Capital — NBFC providing diversified lending services including personal loans and SME credit
 ACCENTMIC,Excipients & Pharma Binders,PHARMACEUTICALS,1.0,https://www.tradingview.com/symbols/NSE-ACCENTMIC/,2026-12-21,MEDIUM,Accent Microcell Limited - Excipients & Pharma Binders. Classification review: https://www.tradingview.com/symbols/NSE-ACCENTMIC/
 MILKYMIST,Baby & Infant Nutrition,DAIRY & MILK PRODUCTS,1.0,HARDCODED_VERIFIED_FUNDAMENTAL,2026-08-23,HIGH,"Milkymist — branded baby and infant nutrition products, organic dairy and milk-based baby food; IPO listed entity in dairy/baby nutrition space"
+ABH,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,ABH Healthcare Limited | Hospital/Nursing Management | https://www.tradingview.com/symbols/NSE-ABH/
+ACETEC,Consumer Internet Platforms & Apps,SERVICES & MEDIA,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Acetech E-Commerce Limited | Miscellaneous Commercial Services | https://www.tradingview.com/symbols/NSE-ACETEC/
+ACEVECTOR,Consumer Internet Platforms & Apps,SERVICES & MEDIA,1.0,IPO_MAPPING,2026-12-30,MEDIUM,AceVector Limited | Packaged Software | https://www.tradingview.com/symbols/NSE-ACEVECTOR/
+ACOL,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Aditya Creative Ornaments Limited | Other Consumer Specialties | https://www.tradingview.com/symbols/NSE-ACOL/
+ADD,Electronics Distribution,CONSUMER ELECTRONICS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Alps Digital Devices Limited | Wholesale Distributors | https://www.tradingview.com/symbols/NSE-ADD/
+ADROITIND,Auto Transmission & Driveline,AUTO ANCILLARIES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Adroit Industries (India) Limited | Auto Parts: OEM | https://www.tradingview.com/symbols/NSE-ADROITIND/
+AGOL,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Ashapuri Gold Ornament Limited | Other Consumer Specialties | https://www.tradingview.com/symbols/NSE-AGOL/
+AIRPRO,Optical Fiber & Telecom Gear,TELECOM,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Airpro Technology India Limited | Telecommunications Equipment | https://www.tradingview.com/symbols/NSE-AIRPRO/
+AJPACK,Paperboard & Packaging Cartons,PAPER & PACKAGING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,A J Packaging Limited | Containers/Packaging | https://www.tradingview.com/symbols/NSE-AJPACK/
+ANJALILAB,Medical Clinics & Equipment,HEALTHCARE SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Anjali LabTech Limited | Other Consumer Specialties | https://www.tradingview.com/symbols/NSE-ANJALILAB/
+ANNU,Optical Fiber & Telecom Infrastructure,TELECOM,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Annu Projects Limited | Engineering & Construction | https://www.tradingview.com/symbols/NSE-ANNU/
+AONESTEELS,Secondary Steel & TMT Rebars,STEEL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,A-One Steels India Limited | Steel | https://www.tradingview.com/symbols/NSE-AONESTEELS/
+APPLCONTNR,Rigid Packaging & IML,PAPER & PACKAGING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,APPL Containers Limited | Containers/Packaging | https://www.tradingview.com/symbols/NSE-APPLCONTNR/
+ARCIL,Asset Reconstruction & NPA Resolution,FINANCE & NBFC,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Asset Reconstruction Company (India) Limited | Miscellaneous Commercial Services | https://www.tradingview.com/symbols/NSE-ARCIL/
+ARMEE,IT Distribution & Enterprise Infra,IT SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,ArMee Infotech Limited | Information Technology Services | https://www.tradingview.com/symbols/NSE-ARMEE/
+ASHUTOSH,Cotton Spinning & Yarns,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Ashutosh Fibre Limited | Textiles | https://www.tradingview.com/symbols/NSE-ASHUTOSH/
+ATOMBERG,Fast Moving Electrical Goods (FMEG),CONSUMER ELECTRICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Atomberg Technologies Limited | Electronics/Appliances | https://www.tradingview.com/symbols/NSE-ATOMBERG/
+AUGMONT,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Augmont Enterprises Limited | Specialty Stores | https://www.tradingview.com/symbols/NSE-AUGMONT/
+AXIOMGAS,Cryogenic & Industrial Gas Equipment,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Axiom Gas Engineering Limited | Engineering & Construction | https://www.tradingview.com/symbols/NSE-AXIOMGAS/
+BCSSL,Coated & Galvanised Steel,STEEL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Bombay Coated and Special Steels Limited | Steel | https://www.tradingview.com/symbols/NSE-BCSSL/
+BELDING,Precision Metal Fabrication,METALS & FABRICATION,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Belding India Limited | Metal Fabrication | https://www.tradingview.com/symbols/NSE-BELDING/
+BLSPOLY,Engineered Polymers & Compounding,PLASTICS & POLYMERS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,BLS Polymers Limited | Electrical Products | https://www.tradingview.com/symbols/NSE-BLSPOLY/
+BMISL,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Bench Mark Infotech Services Limited | Engineering & Construction | https://www.tradingview.com/symbols/NSE-BMISL/
+BONDADA,Optical Fiber & Telecom Infrastructure,TELECOM,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Bondada Engineering Limited | Engineering & Construction | https://www.tradingview.com/symbols/NSE-BONDADA/
+BONFIG,Precision Bearings & Motion Controls,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Bonfiglioli Transmissions Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-BONFIG/
+BRAHMVIRAT,Garments & Apparel Exports,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,BRAHM VIRAT INDUSTRIES CORPORATION LIMITED | Apparel/Footwear | https://www.tradingview.com/symbols/NSE-BRAHMVIRAT/
+BRIGHTOUTD,Advertising & Digital Marketing,SERVICES & MEDIA,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Bright Outdoor Media Limited | Advertising/Marketing Services | https://www.tradingview.com/symbols/NSE-BRIGHTOUTD/
+CARLINDIA,Beer & Spirits,BEVERAGES & DISTILLERIES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Carlsberg India Limited | Beverages: Alcoholic | https://www.tradingview.com/symbols/NSE-CARLINDIA/
+COREIN,Staffing & Workforce Security,SERVICES & MEDIA,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Coreintegra Consulting Services Limited | Personnel Services | https://www.tradingview.com/symbols/NSE-COREIN/
+CRYSTALCP,Crop Protection Agrochemicals,AGRICULTURE & AGROCHEMICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Crystal Crop Protection Limited | Chemicals: Agricultural | https://www.tradingview.com/symbols/NSE-CRYSTALCP/
+DASRA,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Dasra Healthcare Limited | Hospital/Nursing Management | https://www.tradingview.com/symbols/NSE-DASRA/
+DEEPA,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Deepa Jewellers Limited | Other Consumer Specialties | https://www.tradingview.com/symbols/NSE-DEEPA/
+ECOFUEL,Precision Auto Engine Components,AUTO ANCILLARIES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Eco Fuel Systems (India) Limited | Trucks/Construction/Farm Machinery | https://www.tradingview.com/symbols/NSE-ECOFUEL/
+EDELALTS,Stockbroking & Wealth Management,CAPITAL MARKETS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,EAAA India Alternatives Limited | Investment Managers | https://www.tradingview.com/symbols/NSE-EDELALTS/
+ELEVATE,Education Academies & Publishing,EDUCATION & EDTECH,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Elevate Campuses Limited | Hotels/Resorts/Cruise lines | https://www.tradingview.com/symbols/NSE-ELEVATE/
+ENCUBE,Finished Formulations,PHARMACEUTICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Encube Ethicals Limited | Pharmaceuticals: Major | https://www.tradingview.com/symbols/NSE-ENCUBE/
+ENNATURE,Finished Formulations,PHARMACEUTICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Ennature Bio Pharma Limited | Pharmaceuticals: Major | https://www.tradingview.com/symbols/NSE-ENNATURE/
+ESDS,Mid-Tier IT & Digital Solutions,IT SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,ESDS Software Solution Limited | Information Technology Services | https://www.tradingview.com/symbols/NSE-ESDS/
+EVENTIONS,Advertising & Digital Marketing,SERVICES & MEDIA,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Eventions Limited | Miscellaneous Commercial Services | https://www.tradingview.com/symbols/NSE-EVENTIONS/
+EVONILE,Finished Formulations,PHARMACEUTICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Evonile Pharma Limited | Pharmaceuticals: Major | https://www.tradingview.com/symbols/NSE-EVONILE/
+FASCINATE,Garments & Apparel Exports,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Fascinate Textiles Limited | Apparel/Footwear | https://www.tradingview.com/symbols/NSE-FASCINATE/
+FIBE,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Social Worth Technologies Limited | Packaged Software | https://www.tradingview.com/symbols/NSE-FIBE/
+FOODLINK,Quick Service Restaurants (QSR),HOTELS & HOSPITALITY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Foodlink F&B Holdings (India) Limited | Restaurants | https://www.tradingview.com/symbols/NSE-FOODLINK/
+FUSIONCX,Business Process Management (BPM),SERVICES & MEDIA,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Fusion CX Limited | Miscellaneous Commercial Services | https://www.tradingview.com/symbols/NSE-FUSIONCX/
+GAJA,Stockbroking & Wealth Management,CAPITAL MARKETS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Gaja Alternative Asset Management Limited | Investment Managers | https://www.tradingview.com/symbols/NSE-GAJA/
+GERMAN,Secondary Steel & TMT Rebars,STEEL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,German Green Steel and Power Limited | Steel | https://www.tradingview.com/symbols/NSE-GERMAN/
+GLASSWALL,Architectural Glass & Windows,BUILDING MATERIALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Glass Wall Systems (India) Limited | Industrial Specialties | https://www.tradingview.com/symbols/NSE-GLASSWALL/
+GREENASIA,Packaged Foods & Snacks,FOOD PROCESSING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Green Asia Impex Limited | Food: Meat/Fish/Dairy | https://www.tradingview.com/symbols/NSE-GREENASIA/
+GSPLTRANS,Gas Transmission Pipelines,OIL & GAS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,GSPL Transmission Limited | Oil & Gas Pipelines | https://www.tradingview.com/symbols/NSE-GSPLTRANS/
+GUJVICTORY,Precision Castings & Forgings,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Gujarat Victory Forgings Limited | Other Metals/Minerals | https://www.tradingview.com/symbols/NSE-GUJVICTORY/
+HARITIND,Home Textiles,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Harit Industries Limited | Home Furnishings | https://www.tradingview.com/symbols/NSE-HARITIND/
+HDFIRE,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,HD Fire Protect Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-HDFIRE/
+HEGRAPHITE,Carbon & Petroleum Products,CHEMICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,HEG Limited | Electrical Products | https://www.tradingview.com/symbols/NSE-HEGRAPHITE/
+HEROMOTORS,Auto Transmission & Driveline,AUTO ANCILLARIES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Hero Motors Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-HEROMOTORS/
+HGSINDIALT,Smart Meters & Instrumentation,ELECTRICAL EQUIPMENT,1.0,IPO_MAPPING,2026-12-30,MEDIUM,HGS (India) Limited | Electrical Products | https://www.tradingview.com/symbols/NSE-HGSINDIALT/
+HIMALAYAN,Solar PV & Green Hydrogen,RENEWABLE ENERGY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Himalayan Solar Limited | Semiconductors | https://www.tradingview.com/symbols/NSE-HIMALAYAN/
+HORIZONIND,Industrial Parks & Special Economic Zones,REAL ESTATE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Horizon Industrial Parks Limited | Real Estate Development | https://www.tradingview.com/symbols/NSE-HORIZONIND/
+HOTELPOLO,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Hotel Polo Towers Limited | Hotels/Resorts/Cruise lines | https://www.tradingview.com/symbols/NSE-HOTELPOLO/
+HTEL,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Hy-Tech Engineers Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-HTEL/
+IGLSPIRITS,IMFL Spirits & Distilleries,BEVERAGES & DISTILLERIES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,IGL Spirits Limited | company name | https://www.tradingview.com/symbols/NSE-IGLSPIRITS/
+IIRM,General & Health Insurance,INSURANCE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,IIRM Holdings India Limited | Miscellaneous Manufacturing | https://www.tradingview.com/symbols/NSE-IIRM/
+INCRDFIN,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,IPO_MAPPING,2026-12-30,MEDIUM,InCred Holdings Limited | Investment Managers | https://www.tradingview.com/symbols/NSE-INCRDFIN/
+INDTONER,Specialty Chemicals,CHEMICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Indian Toners & Developers Limited | Computer Peripherals | https://www.tradingview.com/symbols/NSE-INDTONER/
+INTEGRIS,Medical Devices & Consumables,HEALTHCARE SERVICES,1.0,Integris Medtech Limited | https://www.tradingview.com/symbols/NSE-INTEGRIS/,2026-12-30,MEDIUM,Integris Medtech Limited | https://www.tradingview.com/symbols/NSE-INTEGRIS/
+JKSHAH,Education Academies & Publishing,EDUCATION & EDTECH,1.0,IPO_MAPPING,2026-12-30,MEDIUM,J.K.Shah Commerce Education Limited | Miscellaneous Commercial Services | https://www.tradingview.com/symbols/NSE-JKSHAH/
+JPL,Telecom Cellular Operators,TELECOM,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Jio Platforms Limited | Wireless Telecommunications | https://www.tradingview.com/symbols/NSE-JPL/
+JSIPL,Secondary Steel & TMT Rebars,STEEL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Jindal Supreme (India) Limited | Steel | https://www.tradingview.com/symbols/NSE-JSIPL/
+KANOHAR,Power & Distribution Transformers,ELECTRICAL EQUIPMENT,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Kanohar Electricals Limited | Electrical Products | https://www.tradingview.com/symbols/NSE-KANOHAR/
+KARAMTARA,Transmission Towers & Grid Equipment,ELECTRICAL EQUIPMENT,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Karamtara Engineering Limited | Semiconductors | https://www.tradingview.com/symbols/NSE-KARAMTARA/
+KDGREEN,Garments & Apparel Exports,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,KD Green Industries Limited | Apparel/Footwear | https://www.tradingview.com/symbols/NSE-KDGREEN/
+KHAZANCHI,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Khazanchi Jewellers Limited | Wholesale Distributors | https://www.tradingview.com/symbols/NSE-KHAZANCHI/
+KHERIAAUTO,Precision Auto Engine Components,AUTO ANCILLARIES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Kheria Autocomp Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-KHERIAAUTO/
+LALBABA,Steel Pipes & Tubes,STEEL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Lalbaba Engineering Limited | Steel | https://www.tradingview.com/symbols/NSE-LALBABA/
+LALITHAA,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Lalithaa Jewellery Mart Limited | Specialty Stores | https://www.tradingview.com/symbols/NSE-LALITHAA/
+LCCPROJECT,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,LCC Projects Limited | Engineering & Construction | https://www.tradingview.com/symbols/NSE-LCCPROJECT/
+LOANFRONT,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Vaibhav Vyapaar Limited | Investment Banks/Brokers | https://www.tradingview.com/symbols/NSE-LOANFRONT/
+LUMINO,Wires & Cables,CONSUMER ELECTRICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Lumino Industries Limited | Electrical Products | https://www.tradingview.com/symbols/NSE-LUMINO/
+MADHURKNIT,Home Textiles,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Madhur Knit Crafts Limited | Home Furnishings | https://www.tradingview.com/symbols/NSE-MADHURKNIT/
+MAHACOAL,Coal Mining,MINING & MINERALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Mahanadi Coalfields Limited | Coal | https://www.tradingview.com/symbols/NSE-MAHACOAL/
+MANIKA,Moulded Plastics & Packaging,PAPER & PACKAGING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Manika Plastech Limited | Containers/Packaging | https://www.tradingview.com/symbols/NSE-MANIKA/
+MANILAM,Plywood & Laminates,BUILDING MATERIALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Manilam Industries India Limited | Forest Products | https://www.tradingview.com/symbols/NSE-MANILAM/
+MARUSHIKA,IT Distribution & Enterprise Infra,IT SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Marushika Technology Limited | Information Technology Services | https://www.tradingview.com/symbols/NSE-MARUSHIKA/
+MATANGI,Industrial Rubber Products,TYRES & RUBBER,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Matangi Rubber Limited | Automotive Aftermarket | https://www.tradingview.com/symbols/NSE-MATANGI/
+MAXENGS,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Maxwell Engineering Solutions Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-MAXENGS/
+MEHTAHITEC,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Mehta Hitech Industries Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-MEHTAHITEC/
+MILEGEARS,Auto Transmission & Driveline,AUTO ANCILLARIES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Milestone Gears Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-MILEGEARS/
+MITSU,Moulded Plastics & Packaging,PAPER & PACKAGING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Mitsu Chem Plast Limited | Miscellaneous Manufacturing | https://www.tradingview.com/symbols/NSE-MITSU/
+MKJEWELS,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,M. K. Sons Fine Jewels Limited | Other Consumer Specialties | https://www.tradingview.com/symbols/NSE-MKJEWELS/
+MOBILISE,Enterprise Software & SaaS,IT SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Mobilise App Lab Limited | Packaged Software | https://www.tradingview.com/symbols/NSE-MOBILISE/
+MOHITE,Cotton Spinning & Yarns,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Mohite Industries Limited | Textiles | https://www.tradingview.com/symbols/NSE-MOHITE/
+MOMSBELIEF,Medical Clinics & Equipment,HEALTHCARE SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Rays of Belief Limited | Medical/Nursing Services | https://www.tradingview.com/symbols/NSE-MOMSBELIEF/
+MONEYVIEW,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Moneyview Limited | Finance/Rental/Leasing | https://www.tradingview.com/symbols/NSE-MONEYVIEW/
+MONOMARK,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Monomark Engineering (India) Limited | Other Consumer Services | https://www.tradingview.com/symbols/NSE-MONOMARK/
+MPIMANIPAL,Business Process Management (BPM),SERVICES & MEDIA,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Manipal Payment and Identity Solutions Limited | Commercial Printing/Forms | https://www.tradingview.com/symbols/NSE-MPIMANIPAL/
+NITYAS,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Nityas Gems and Jewellery Limited | Miscellaneous Commercial Services | https://www.tradingview.com/symbols/NSE-NITYAS/
+ORIENTCABL,Wires & Cables,CONSUMER ELECTRICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Orient Cables (India) Limited | Electrical Products | https://www.tradingview.com/symbols/NSE-ORIENTCABL/
+PAPADMALJI,Packaged Foods & Snacks,FOOD PROCESSING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Papadmalji Agro Foods Limited | Food: Specialty/Candy | https://www.tradingview.com/symbols/NSE-PAPADMALJI/
+PARASHLTH,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Paras Healthcare Limited | Hospital/Nursing Management | https://www.tradingview.com/symbols/NSE-PARASHLTH/
+PERNIASPOP,Fashion Apparel Retail,RETAIL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Purple Style Labs Limited | Apparel/Footwear Retail | https://www.tradingview.com/symbols/NSE-PERNIASPOP/
+POOJALOGIS,3PL Logistics & Fleet Haulage,LOGISTICS & SUPPLY CHAIN,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Pooja Logistics Limited | Trucking | https://www.tradingview.com/symbols/NSE-POOJALOGIS/
+PRANAV,Residential Real Estate,REAL ESTATE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Pranav Constructions Limited | Real Estate Development | https://www.tradingview.com/symbols/NSE-PRANAV/
+PRASOLCHEM,Specialty Chemicals,CHEMICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Prasol Chemicals Limited | Chemicals: Major Diversified | https://www.tradingview.com/symbols/NSE-PRASOLCHEM/
+PRIORITY,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Priority Jewels Limited | Other Consumer Specialties | https://www.tradingview.com/symbols/NSE-PRIORITY/
+PRISMOYO,Online Travel Agency (OTA) & Flight Booking,ONLINE TICKETING & TRAVEL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Oravel Stays Limited | Packaged Software | https://www.tradingview.com/symbols/NSE-PRISMOYO/
+QUALIANCE,Garments & Apparel Exports,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Qualiance International Limited | Apparel/Footwear | https://www.tradingview.com/symbols/NSE-QUALIANCE/
+RAVITA,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Ravita Engineering Services Limited | Engineering & Construction | https://www.tradingview.com/symbols/NSE-RAVITA/
+RENTOMOJO,Consumer Internet Platforms & Apps,SERVICES & MEDIA,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Rentomojo Limited | Finance/Rental/Leasing | https://www.tradingview.com/symbols/NSE-RENTOMOJO/
+RKFAL,Garments & Apparel Exports,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,R.K. Fashion Accessories Limited | Other Consumer Specialties | https://www.tradingview.com/symbols/NSE-RKFAL/
+RUNWALENTR,Residential Real Estate,REAL ESTATE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Runwal Enterprises Limited | Real Estate Development | https://www.tradingview.com/symbols/NSE-RUNWALENTR/
+SBTAPES,Flexible Packaging Films,PAPER & PACKAGING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Shree Balajee Tapes and Packaging Limited | Containers/Packaging | https://www.tradingview.com/symbols/NSE-SBTAPES/
+SFABTECH,Precision Metal Fabrication,METALS & FABRICATION,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Shreyas Fabtech Limited | Metal Fabrication | https://www.tradingview.com/symbols/NSE-SFABTECH/
+SFCTECH,"Industrial Effluent, Desalination & ZLD",WATER TREATMENT,1.0,IPO_MAPPING,2026-12-30,MEDIUM,SFC Environmental Technologies Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-SFCTECH/
+SHAHINVEST,Stockbroking & Wealth Management,CAPITAL MARKETS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Shah Investor's Home Limited | Investment Banks/Brokers | https://www.tradingview.com/symbols/NSE-SHAHINVEST/
+SHANKESH,Gold Jewellery & Retail,JEWELLERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Shankesh Jewellers Limited | Other Consumer Specialties | https://www.tradingview.com/symbols/NSE-SHANKESH/
+SHANTIINOR,Industrial & Basic Chemicals,CHEMICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Shanti Inorganics Limited | Chemicals: Specialty | https://www.tradingview.com/symbols/NSE-SHANTIINOR/
+SHREESIDHI,Commodity & Wholesale Trading,COMMERCIAL TRADING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Shree Siddhivinayak Greentech Industries Limited | Agricultural Commodities/Milling | https://www.tradingview.com/symbols/NSE-SHREESIDHI/
+SHUKRAMED,Medical Clinics & Equipment,HEALTHCARE SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Shukra Medtech Limited | Pharmaceuticals: Major | https://www.tradingview.com/symbols/NSE-SHUKRAMED/
+SILLVERTON,Paperboard & Packaging Cartons,PAPER & PACKAGING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Sillverton Industries Limited | Pulp & Paper | https://www.tradingview.com/symbols/NSE-SILLVERTON/
+SKCIL,Regional Cement & RMC,CEMENT,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Shri Keshav Cements and Infra Limited | Construction Materials | https://www.tradingview.com/symbols/NSE-SKCIL/
+SKYWAYS,Freight Forwarding & Multi-Modal Cargo,LOGISTICS & SUPPLY CHAIN,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Skyways Air Services Limited | Airlines | https://www.tradingview.com/symbols/NSE-SKYWAYS/
+SMT,Medical Devices & Consumables,HEALTHCARE SERVICES,1.0,Sahajanand Medical Technologies Limited | https://www.tradingview.com/symbols/NSE-SMT/,2026-12-30,MEDIUM,Sahajanand Medical Technologies Limited | https://www.tradingview.com/symbols/NSE-SMT/
+SONA,Cotton Spinning & Yarns,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Sonaselection India Limited | Textiles | https://www.tradingview.com/symbols/NSE-SONA/
+SPECTRAA,Process Plant & Industrial Equipment,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,SpectraA Technology Solutions Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-SPECTRAA/
+SRIT,Mid-Tier IT & Digital Solutions,IT SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,SRIT India Limited | Information Technology Services | https://www.tradingview.com/symbols/NSE-SRIT/
+SSRETAIL,Specialty Retail Boutiques,RETAIL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,SS Retail Limited | Electronics/Appliance Stores | https://www.tradingview.com/symbols/NSE-SSRETAIL/
+STEAMHOUSE,Process Plant & Industrial Equipment,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Steamhouse India Limited | Chemicals: Specialty | https://www.tradingview.com/symbols/NSE-STEAMHOUSE/
+SUDARSHAN,Finished Formulations,PHARMACEUTICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Sudarshan Pharma Industries Limited | Pharmaceuticals: Major | https://www.tradingview.com/symbols/NSE-SUDARSHAN/
+SUMAX,Precision Auto Engine Components,AUTO ANCILLARIES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Sumax Engineering Limited | Auto Parts: OEM | https://www.tradingview.com/symbols/NSE-SUMAX/
+SUNSHINE,Film Production & Distribution,MEDIA & ENTERTAINMENT,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Sunshine Pictures Limited | Movies/Entertainment | https://www.tradingview.com/symbols/NSE-SUNSHINE/
+SVATANTRA,Microfinance (MFI),FINANCE & NBFC,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Svatantra Microfin Limited | Finance/Rental/Leasing | https://www.tradingview.com/symbols/NSE-SVATANTRA/
+SWARA,Personal Care & Soaps,FMCG & PERSONAL CARE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Swara Baby Products Limited | Household/Personal Care | https://www.tradingview.com/symbols/NSE-SWARA/
+SWASTIKAIN,Power Transmission Line EPC,CONSTRUCTION & INFRASTRUCTURE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Swastika Infra Limited | Engineering & Construction | https://www.tradingview.com/symbols/NSE-SWASTIKAIN/
+SYMBIOTEC,API & Bulk Drugs,PHARMACEUTICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Symbiotec Pharmalab Limited | Pharmaceuticals: Major | https://www.tradingview.com/symbols/NSE-SYMBIOTEC/
+TANFACIND,Fluorochemicals,CHEMICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Tanfac Industries Limited | Chemicals: Specialty | https://www.tradingview.com/symbols/NSE-TANFACIND/
+TEMPSENS,Smart Meters & Instrumentation,ELECTRICAL EQUIPMENT,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Tempsens Instruments (India) Limited | Electronic Equipment/Instruments | https://www.tradingview.com/symbols/NSE-TEMPSENS/
+TIERAMET,Metals & Fabrication,METALS & FABRICATION,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Tieramet Limited | Other Metals/Minerals | https://www.tradingview.com/symbols/NSE-TIERAMET/
+TMCINDIA,Power & Distribution Transformers,ELECTRICAL EQUIPMENT,1.0,IPO_MAPPING,2026-12-30,MEDIUM,TMC Transformers (India) Limited | Electrical Products | https://www.tradingview.com/symbols/NSE-TMCINDIA/
+TONBO,Defence Electronics & Radars,DEFENCE & AEROSPACE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Tonbo Imaging India Limited | Aerospace & Defense | https://www.tradingview.com/symbols/NSE-TONBO/
+TRAVELPLUS,Travel Tech & Revenue Management SaaS,ONLINE TICKETING & TRAVEL,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Travelstack Tech Limited | Packaged Software | https://www.tradingview.com/symbols/NSE-TRAVELPLUS/
+TRIVENIPT,Precision Bearings & Motion Controls,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Triveni Power Transmission Limited | Industrial Machinery | https://www.tradingview.com/symbols/NSE-TRIVENIPT/
+UJINPHARMA,Pharmacy Retail & Distribution,PHARMACEUTICALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Ujin Pharma Limited | Wholesale Distributors | https://www.tradingview.com/symbols/NSE-UJINPHARMA/
+VALUE360,Advertising & Digital Marketing,SERVICES & MEDIA,1.0,Value 360 Communications Limited | https://www.tradingview.com/symbols/NSE-VALUE360/,2026-12-30,MEDIUM,Value 360 Communications Limited | https://www.tradingview.com/symbols/NSE-VALUE360/
+VARMORA,Ceramic Tiles & Sanitaryware,BUILDING MATERIALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Varmora Granito Limited | Building Products | https://www.tradingview.com/symbols/NSE-VARMORA/
+VEEFIN,Financial Software & SaaS,IT SERVICES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Veefin Solutions Limited | Packaged Software | https://www.tradingview.com/symbols/NSE-VEEFIN/
+VEEGALAND,Residential Real Estate,REAL ESTATE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Veegaland Developers Limited | Real Estate Development | https://www.tradingview.com/symbols/NSE-VEEGALAND/
+VERITASFIN,Diversified Consumer & MSME NBFC,FINANCE & NBFC,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Veritas Finance Limited | Finance/Rental/Leasing | https://www.tradingview.com/symbols/NSE-VERITASFIN/
+VINOD,Cotton Spinning & Yarns,TEXTILES,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Vinod Texworld Limited | Textiles | https://www.tradingview.com/symbols/NSE-VINOD/
+VNL,Building Materials,BUILDING MATERIALS,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Vishal Nirmiti Limited | Construction Materials | https://www.tradingview.com/symbols/NSE-VNL/
+VPFL,Flexible Packaging Films,PAPER & PACKAGING,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Vedant Poly Fabs Limited | Containers/Packaging | https://www.tradingview.com/symbols/NSE-VPFL/
+WATRANA,Material Handling & Cranes,CAPITAL GOODS & MACHINERY,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Watrana Rentals Limited | Finance/Rental/Leasing | https://www.tradingview.com/symbols/NSE-WATRANA/
+YOGIRAJ,Power Transmission Line EPC,CONSTRUCTION & INFRASTRUCTURE,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Yogiraj Powertech Limited | Engineering & Construction | https://www.tradingview.com/symbols/NSE-YOGIRAJ/
+ZETWERK,Precision Metal Fabrication,METALS & FABRICATION,1.0,IPO_MAPPING,2026-12-30,MEDIUM,Zetwerk Manufacturing Businesses Limited | Metal Fabrication | https://www.tradingview.com/symbols/NSE-ZETWERK/
