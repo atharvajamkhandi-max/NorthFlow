@@ -155,7 +155,7 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
     t = get_theme_tokens()
     from dashboard.components.sector_directory import render_widgets
     from dashboard.components.signal_desk import index_strip
-    from dashboard.components.universe_service import CAP_BANDS
+    from dashboard.components.universe_service import cap_filter, cap_mask
     from analytics.session_caps import session_caps
     heading, search = st.columns([1, 1.15], vertical_alignment="center")
     heading.html(f'<div class="nf-heading">Sector &amp; Industry Directory<small>{df_raw.symbol.nunique():,} equities · {pd.Timestamp(selected_date):%d %b %Y}</small></div>')
@@ -174,18 +174,16 @@ def render_sector_directory_grid(sector_summary: pd.DataFrame, df_raw: pd.DataFr
         sort_by = order.selectbox("Sort by", ["Strength Score","Constituent Count","1D Return","5D Return","20D Return"], format_func=lambda v: v.split(" Score")[0].replace("Constituent Count","Equities"))
         state_filter = state.selectbox("Flow state", ["All Flow States","LEADING","ACCUMULATION","IMPROVING","WEAKENING","LAGGING"],format_func=lambda v: "All" if v == "All Flow States" else v.title())
         minimum = size.selectbox("Equities", [1,5,10,25,50],format_func=lambda n:"All" if n==1 else f"{n}+")
-        band = cap.selectbox("Market cap", list(CAP_BANDS),key="directory_cap",format_func=lambda v: "All caps" if v == "All market caps" else v)
+        with cap:
+            band = cap_filter("directory_cap")
     with actions.container(key="directory_actions",gap="small"):
         sec_view_mode = st.segmented_control("View", ["Directory","Heatmap","Breadth"],default="Directory",
                                             label_visibility="collapsed") or "Directory"
         tools = st.container(horizontal=True, vertical_alignment="center")
     st.session_state.directory_subset = None
     if band != "All market caps":
-        lower, upper = CAP_BANDS[band]
         caps = session_caps(selected_date)
-        valid = caps.ge(lower)
-        if upper is not None:
-            valid &= caps.lt(upper)
+        valid = cap_mask(caps, band)
         subset = tuple(sorted(set(df_raw.symbol) & set(caps[valid].index)))
         st.session_state.directory_subset = subset
         st.session_state.directory_date = selected_date

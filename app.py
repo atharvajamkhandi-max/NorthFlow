@@ -77,12 +77,11 @@ def main():
         st.warning("No end-of-day sessions are available.")
         return
 
-    from dashboard.components.universe_service import CAP_BANDS
+    from dashboard.components.universe_service import cap_filter
     with st.sidebar.expander("Filters & session"):
         filters, session = st.tabs(["Filters", "Session"])
         with filters:
-            st.selectbox("Market cap", list(CAP_BANDS), key="global_market_cap",
-                             help="Baseline market capitalization in ₹ crore. Applies alongside the classification filters.")
+            cap_filter("global_market_cap")
             from dashboard.components.universe_service import render_classification_filters
             render_classification_filters()
         with session:

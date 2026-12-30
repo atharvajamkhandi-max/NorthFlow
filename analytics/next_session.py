@@ -61,6 +61,9 @@ def shortlist(prices, universe):
         multiple=ratio, delivery_pct=100*today/v.iloc[-1]))
     result['points'] = (3*ready.astype(int)+3*lag.astype(int)+2*surge.astype(int)
                         +2*qualified.astype(int)+tight.astype(int)+firm.astype(int))
+    from analytics.early import score
+    result = score(result,c,h,l,v,qty,liquid)
+    keep |= result.early | result.quiet | result.catchup
     result['leaders'] = ''
     for _, members in move[liquid & grouped.notna()].groupby(grouped):
         if len(members) < 4:

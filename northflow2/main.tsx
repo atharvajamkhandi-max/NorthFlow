@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { CapRange, type Bounds } from "./CapRange";
 import { type Plan } from "./signals";
 import { Controls, defaults, Mark } from "./Display";
 import {
@@ -13,7 +14,7 @@ import {
 import type { Tracking } from "./WatchStats";
 import { Tomorrow, type Candidate } from "./Tomorrow";
 import { lazy, Suspense } from "react";
-const Evidence = import.meta.env.MODE === "oss" ? lazy(() => import("./Evidence")) : null;
+const Evidence = import.meta.env.MODE === "oss" ? lazy(() => import("./OssEvidence")) : null;
 const Quant = import.meta.env.MODE === "quant" ? lazy(() => import("./Quant")) : null;
 const Builder = lazy(() =>
   import("./Builder").then((m) => ({ default: m.Builder })),
@@ -229,7 +230,7 @@ function App({ market: m }: { market: Market }) {
     [query, search] = useState(""),
     [sector, group] = useState(""),
     [pattern, setup] = useState(""),
-    [cap, min] = useState(0),
+    [cap, setCap] = useState<Bounds>(null),
     [tag, scan] = useState("All"),
     [sort, rank] = useState<"rank_score" | "change" | "volume_ratio" | "month">(
       "rank_score",
@@ -341,7 +342,7 @@ function App({ market: m }: { market: Market }) {
         (!industry || s.industry === industry) &&
         (page !== 3 || stars.includes(s.symbol)) &&
         (!sector || s.macro_sector === sector) &&
-        (!cap || (s.cap != null && s.cap >= cap)) &&
+        (!cap || (s.cap != null && s.cap > 0 && s.cap >= cap[0] && (cap[1] == null || s.cap <= cap[1]))) &&
         (s.symbol + " " + s.company_name + " " + s.industry)
           .toLowerCase()
           .includes(query.trim().toLowerCase()) &&
@@ -487,7 +488,7 @@ function App({ market: m }: { market: Market }) {
     search("");
     group("");
     setup("");
-    min(0);
+    setCap(null);
     scan("All");
   }
   function open(s: Stock, advancedMode = false) {
@@ -879,17 +880,7 @@ function App({ market: m }: { market: Market }) {
                       <option key={n}>{n}</option>
                     ))}
                   </select>
-                  <select
-                    aria-label="Market cap"
-                    value={cap}
-                    onChange={(e) => min(+e.target.value)}
-                  >
-                    {[0, 500, 1000, 5000, 10000, 50000, 100000].map((n) => (
-                      <option key={n} value={n}>
-                        {n ? "≥ ₹" + fmt(n) + " Cr" : "All market caps"}
-                      </option>
-                    ))}
-                  </select>
+                  <CapRange value={cap} onChange={v => { setCap(v); pick(""); }} />
                   <button onClick={reset}>Reset</button>
                 </div>
                 <div className="tools">
@@ -944,20 +935,7 @@ function App({ market: m }: { market: Market }) {
                     <option key={n}>{n}</option>
                   ))}
                 </select>
-                <select
-                  aria-label="Market cap"
-                  value={cap}
-                  onChange={(e) => {
-                    min(+e.target.value);
-                    pick("");
-                  }}
-                >
-                  {[0, 500, 1000, 5000, 10000, 50000, 100000].map((n) => (
-                    <option value={n} key={n}>
-                      {n ? "≥ ₹" + fmt(n) + " Cr" : "All market caps"}
-                    </option>
-                  ))}
-                </select>
+                <CapRange value={cap} onChange={v => { setCap(v); pick(""); }} />
               </div>
             )}
             {page === 6 && (
@@ -1030,17 +1008,7 @@ function App({ market: m }: { market: Market }) {
                           <option key={n}>{n}</option>
                         ))}
                       </select>
-                      <select
-                        aria-label="Market cap"
-                        value={cap}
-                        onChange={(e) => min(+e.target.value)}
-                      >
-                        {[0, 500, 1000, 5000, 10000, 50000, 100000].map((n) => (
-                          <option value={n} key={n}>
-                            {n ? "≥ ₹" + fmt(n) + " Cr" : "All market caps"}
-                          </option>
-                        ))}
-                      </select>
+                      <CapRange value={cap} onChange={v => { setCap(v); pick(""); }} />
                       <select
                         aria-label="Extra condition"
                         value={tag}
@@ -1160,7 +1128,7 @@ function App({ market: m }: { market: Market }) {
                 Export CSV
               </button>
             </div>
-            {cap > 0 && (
+            {cap && (
               <small>
                 Market cap available for {m.caps} of {m.rows.length}. Unknown
                 values excluded.
