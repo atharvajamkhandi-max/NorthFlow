@@ -84,8 +84,9 @@ def sync(db, listings, lookup=industries):
             if db.execute("SELECT 1 FROM stock_industry_exposure_v3 WHERE symbol=? AND (exposure_weight!=1 OR industry!=?)",(s,industry)).fetchone():
                 unresolved.append(s)
                 continue
-            db.execute("""INSERT INTO stocks(symbol,company_name,series,macro_sector,industry,basic_industry,sme_status,last_updated)
-              VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(symbol) DO UPDATE SET macro_sector=excluded.macro_sector,
+            # Catalog membership does not grant admission to the frozen model universe.
+            db.execute("""INSERT INTO stocks(symbol,company_name,series,macro_sector,industry,basic_industry,sme_status,last_updated,active)
+              VALUES(?,?,?,?,?,?,?,?,0) ON CONFLICT(symbol) DO UPDATE SET macro_sector=excluded.macro_sector,
               industry=excluded.industry,basic_industry=excluded.basic_industry,last_updated=excluded.last_updated""",
               (s,name,prices[s],sector,industry,industry,"SME" if row["sme"]=="True" else "NON_SME",now))
             if s not in existing:

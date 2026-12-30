@@ -17,8 +17,8 @@ def test_ipo_sync_retry_and_preserve():
     assert not db.execute("SELECT * FROM stocks").fetchall()
     assert sync(db,listings,lambda _: {"NEW":"Beverages: Alcoholic"}) == []
     assert sync(db,listings,lambda _: {"NEW":"Coal"}) == []
-    assert db.execute("SELECT macro_sector,industry,sme_status FROM stocks").fetchall() == [
-        ("BEVERAGES & DISTILLERIES","Beer & Spirits","SME")]
+    assert db.execute("SELECT macro_sector,industry,sme_status,active FROM stocks").fetchall() == [
+        ("BEVERAGES & DISTILLERIES","Beer & Spirits","SME",0)]
     for table in ("stock_classification_master_v3","stock_industry_exposure_v3","company_multi_industry_classification"):
         assert db.execute(f"SELECT count(*) FROM {table} WHERE symbol='NEW'").fetchone()[0] == 1
 
