@@ -87,7 +87,39 @@ def inline_results(rows, end, key):
         draw_desk(batch, {"Results": batch.symbol.tolist()}, end, "Screen results", inline_heading=False)
 
 
+def listing_matches(conn, day, listings, query, universe, band):
+    """Session prices determine search coverage independently of model history."""
+    from dashboard.components.universe_service import cap_mask
+    names = listings.loc[listings.listed.le(day) & listings.listed.ne("")].copy()
+    hit = names.symbol.str.contains(query, case=False, regex=False) | names.company.str.contains(query, case=False, regex=False)
+    names = names[hit].drop_duplicates("symbol")
+    if names.empty:
+        return pd.DataFrame(columns=["symbol"])
+    traded = pd.read_sql_query("""
+        SELECT p.symbol,p.series,s.macro_sector,s.industry,s.basic_industry,
+               s.sme_status,m.avg_turnover_20d
+        FROM daily_prices p LEFT JOIN stocks s ON p.symbol=s.symbol
+        LEFT JOIN stock_metrics m ON p.symbol=m.symbol AND p.date=m.date
+        WHERE p.date=? AND p.close>0 AND p.volume>0
+    """,conn,params=[day])
+    hits = traded.merge(names,on="symbol").rename(columns={"company":"company_name"})
+    if not universe["include_sme"]:
+        hits = hits[~(hits.series.isin(["SM","ST","SZ"]) | hits.sme_status.eq("SME") |
+                      hits.sme.astype(str).str.lower().eq("true"))]
+    for column, values in universe["classifications"]:
+        hits = hits[hits[column].isin(values)]
+    if universe["min_turnover_lakhs"]>0:
+        hits = hits[hits.avg_turnover_20d.ge(universe["min_turnover_lakhs"]*100000)]
+    minimum=universe["min_mcap_cr"]
+    if band!="All market caps" or minimum>0:
+        from analytics.session_caps import session_caps
+        caps=hits.symbol.map(session_caps(day))
+        hits=hits[cap_mask(caps,band) & caps.ge(minimum)]
+    return hits.assign(pattern="Listed "+hits.listed+" · Not ranked")
+
+
 def render_signal_desk(end):
+
     universe = get_current_universe_context(end)
     ranked = get_canonical_stock_quant_score(end)
     with closing(Database().get_connection()) as conn:
@@ -95,10 +127,6 @@ def render_signal_desk(end):
     ranked = ranked[ranked.symbol.isin(observed)]
     if universe["is_filtered"]:
         ranked = ranked[ranked.symbol.isin(universe["eligible_symbols"])]
-    if ranked.empty:
-        st.toggle("Full screen", key="desk_full_screen")
-        st.info("No scored stocks in this session and universe.")
-        return
     change = ranked["return_1d"]
     rising, falling = int(change.gt(0).sum()), int(change.lt(0).sum())
     advancing = rising / max(1, rising + falling)
@@ -144,8 +172,23 @@ def render_signal_desk(end):
         if query:
             fields = matches[["symbol", "company_name", "industry", "macro_sector"]].fillna("")
             found = fields.apply(lambda col: col.str.contains(query, case=False, regex=False)).any(axis=1)
-            matches = matches[found].sort_values("symbol", key=lambda col: col.str.upper().ne(query.upper()), kind="stable")
+            matches = matches[found]
+            listings = DATA_DIR / "nse_listings.csv"
+            if not choice and listings.exists():
+                from dashboard.components.universe_service import selected_cap
+                with closing(Database().get_connection()) as conn:
+                    extra=listing_matches(conn,str(end)[:10],pd.read_csv(listings,keep_default_na=False),
+                                          query,universe,selected_cap("global_market_cap"))
+                extra=extra[~extra.symbol.isin(matches.symbol)]
+                if not extra.empty:
+                    matches=pd.concat([matches,extra],ignore_index=True)
+            if matches.empty and (choice or universe["is_filtered"]):
+                st.caption("A quick scan or universe filter is active. Clear filters to search all listings.")
+            matches=matches.sort_values("symbol",key=lambda col: col.str.upper().ne(query.upper()),kind="stable")
         inline_results(matches, end, "filtered_desk")
+        return
+    if ranked.empty:
+        st.info("No scored stocks here. Search by company or ticker to include new listings.")
         return
     from dashboard.components.picks_tracker_service import compute_structural_quality_picks
     setups = compute_structural_quality_picks(end, eligible_symbols=ranked.symbol)

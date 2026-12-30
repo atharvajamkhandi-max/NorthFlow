@@ -414,6 +414,8 @@ function App({ market: m }: { market: Market }) {
       listView,
     ],
   );
+  const hiddenMatch = page===0 && query.trim().length>=3 && !rows.length &&
+    m.rows.find(s=>[s.symbol,s.company_name].some(v=>v?.toLowerCase().includes(query.trim().toLowerCase())));
   const active = rows.find((x) => x.symbol === symbol) || rows[0];
   const index = active ? rows.indexOf(active) : 0;
   useEffect(() => {
@@ -1145,7 +1147,11 @@ function App({ market: m }: { market: Market }) {
                 pin={pin}
               />
             )}
-            {!active ? (
+            {hiddenMatch ? (
+              <button onClick={()=>{reset();search(query.trim());pick(hiddenMatch.symbol)}}>
+                {hiddenMatch.symbol} · {hiddenMatch.company_name} is outside your filters. Clear filters and open →
+              </button>
+            ) : !active ? (
               <p>
                 {page === 3 && !stars.length
                   ? "Select the star beside a stock to save it in this browser."
