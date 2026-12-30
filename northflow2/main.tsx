@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { CapRange, type Bounds } from "./CapRange";
+import { Freshness } from "./Freshness";
 import { type Plan } from "./signals";
 import { Controls, defaults, Mark } from "./Display";
 import {
@@ -559,7 +560,7 @@ function App({ market: m }: { market: Market }) {
         <div className="title">
           <h1>{tabs[page]}</h1>
           <span>
-            {replay ? "Replay" : revision ? "Daily feed" : "Backup snapshot"} -
+            {replay ? "Replay" : revision ? "Daily feed" : Quant ? "Snapshot" : "Backup snapshot"} -
             NSE close · {m.day}
           </span>
           <select
@@ -585,6 +586,7 @@ function App({ market: m }: { market: Market }) {
             <span className="red">↓ {falling}</span>
           </div>
         </div>
+        {Quant && !replay && <Freshness day={m.day} />}
         {status === "Update available" && (
           <button onClick={() => location.reload()}>
             New session available · Refresh

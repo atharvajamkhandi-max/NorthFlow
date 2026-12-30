@@ -18,36 +18,7 @@ from research.nf_quant.daily import (
 )
 
 VERSION = "NF-Q2"
-CLOSED = {
-    2026: "0115 0126 0303 0326 0331 0403 0414 0501 0528 0626 0914 1002 1020 1110 1124 1225",
-    2027: "0126 0310 0322 0326 0414 0415 0419 0517 0616",
-}
-SPECIAL = {"2026-02-01", "2026-11-08", "2027-10-29"}
-
-
-def trading(d):
-    if d.year not in CLOSED:
-        raise ValueError("Calendar needs review")
-    return str(d) in SPECIAL or (
-        d.weekday() < 5 and d.strftime("%m%d") not in CLOSED[d.year].split()
-    )
-
-
-def completed(now):
-    now = now.astimezone(IST)
-    d = now.date()
-    if now.hour < (22 if str(d) in SPECIAL else 16):
-        d -= timedelta(days=1)
-    while not trading(d):
-        d -= timedelta(days=1)
-    return str(d)
-
-
-def following(day):
-    d = date.fromisoformat(day) + timedelta(days=1)
-    while not trading(d):
-        d += timedelta(days=1)
-    return str(d)
+from research.nf_q3.calendar import trading, completed, following, SPECIAL
 
 
 def digest(raw):
@@ -167,6 +138,11 @@ def marks(prior, bars, by_id, events, day):
                 end=move(bar[2] * factor),
                 last=bar[2],
                 symbol=s,
+                touches={
+                    str(t): p.get("touches", {}).get(str(t))
+                    or (age if move(bar[0] * factor) >= t - 1e-9 else None)
+                    for t in (5, 7, 10, 15, 20)
+                },
                 touch=p.get("touch") or (age if move(peak) >= 7 - 1e-9 else None),
             )
     return out

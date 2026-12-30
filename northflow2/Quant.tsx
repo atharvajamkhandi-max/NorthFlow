@@ -39,7 +39,9 @@ type Pick = {
   pullback: number;
   sectorRank: number;
   momentumRank: number;
+  published?: boolean;
   outcome?: {
+    touches?: Record<string, number | null>;
     broken?: boolean;
     peak: number;
     reason?: string;
@@ -401,7 +403,13 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                 onClick={() => s && open(s)}
               >
                 <span>
-                  {p.day} · {labels[p.model]} #{p.rank}
+                  {p.day} ·{" "}
+                  {p.published === false
+                    ? "Reconstructed · "
+                    : p.published
+                      ? "Published · "
+                      : ""}
+                  {labels[p.model]} #{p.rank}
                 </span>
                 <b>
                   {p.symbol} · {amount(p.price)}
@@ -429,7 +437,17 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
                         "% low · " +
                         z.end.toFixed(2) +
                         "% close" +
-                        (z.touch ? " · +7% in " + z.touch : "")}
+                        (z.touches
+                          ? Object.entries(z.touches)
+                              .filter(([, n]) => n != null)
+                              .map(
+                                ([threshold, n]) =>
+                                  " · +" + threshold + "% in " + n,
+                              )
+                              .join("")
+                          : z.touch
+                            ? " · +7% in " + z.touch
+                            : "")}
                 </span>
               </button>
             );

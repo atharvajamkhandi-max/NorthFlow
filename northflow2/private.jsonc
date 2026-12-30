@@ -1,5 +1,6 @@
 {
-  "name": "northflow-q2-private",
+  "name": "northflow-q3-private",
+  "version_metadata":{"binding":"CF_VERSION_METADATA"},
   "main": "worker.js",
   "compatibility_date": "2026-01-01",
   "workers_dev": false,

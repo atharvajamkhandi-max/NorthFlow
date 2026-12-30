@@ -4,6 +4,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method !== "GET") return new Response(null, { status: 405 });
+    if (url.pathname === "/api/close-status" && env.CF_VERSION_METADATA) {
+      const asset=await env.ASSETS.fetch(new URL("/data/freshness.json",url));
+      if (!asset.ok) return new Response(null,{status:503});
+      const { day, model, calendar, built }=await asset.json();
+      return Response.json({ day,model,calendar,built,deployed:env.CF_VERSION_METADATA.timestamp,version:env.CF_VERSION_METADATA.id },
+        {headers:{"Cache-Control":"no-store"}});
+    }
     const m = url.pathname.match(/^\/intra\/([A-Z0-9%&_-]{1,40})\/(15|60)$/);
     if (m) {
       const result = await fetch(
@@ -32,6 +39,9 @@ export default {
             "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; frame-ancestors 'self'",
         },
       });
+    }
+    if (url.pathname === "/api/status" && env.CF_VERSION_METADATA) {
+      return env.ASSETS.fetch(new URL("/data/status.json",url));
     }
     if (url.pathname === "/api/status") {
       let data;

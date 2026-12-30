@@ -38,6 +38,8 @@ class DailyPipelineRunner:
         """
         Determines whether check_date is an official NSE trading day (weekday and not an exchange holiday).
         """
+        if getattr(self.provider, "verified_close", False) is True:
+            return check_date.isoformat() in self.provider.get_trading_days(check_date, check_date)
         if check_date.weekday() >= 5:  # Saturday (5) or Sunday (6)
             return False
 
@@ -258,27 +260,32 @@ class DailyPipelineRunner:
         logger.info(f"NSE data available for {len(successfully_ingested_dates)} date(s) ({total_inserted} new records). Processing full analytical pipeline...")
 
         logger.info("Computing stock metrics...")
+        # A verified single-session provider keeps the rolling lookback but only
+        # persists the new date. Preserve the legacy batch path for other callers.
+        scope = {"target_date": successfully_ingested_dates[0]} if (
+            len(successfully_ingested_dates) == 1 and getattr(self.provider, "verified_close", False) is True
+        ) else {}
         stock_calc = StockMetricsCalculator(db=self.db)
-        stock_calc.calculate_all_stock_metrics()
+        stock_calc.calculate_all_stock_metrics(**scope)
 
         logger.info("Aggregating industry breadth & metrics...")
         ind_calc = IndustryMetricsCalculator(db=self.db)
-        ind_calc.calculate_all_industry_metrics()
+        ind_calc.calculate_all_industry_metrics(**scope)
 
         logger.info("Scoring Money Flow & Stock Leadership...")
         scorer = MoneyFlowScorer(db=self.db)
-        scorer.calculate_industry_money_flow_scores()
-        scorer.calculate_stock_leadership_scores()
+        scorer.calculate_industry_money_flow_scores(**scope)
+        scorer.calculate_stock_leadership_scores(**scope)
 
         logger.info("Detecting Industry Rotation States...")
         rot = RotationDetector(db=self.db)
-        rot.calculate_rotation_states()
+        rot.calculate_rotation_states(**scope)
 
         # Auto-classify any new IPOs / newly listed symbols
         try:
             from pipeline.ipo_classifier import classify_new_ipos
             with self.db.get_connection() as conn:
-                ipo_result = classify_new_ipos(conn)
+                ipo_result = ({"classified": 0} if scope else classify_new_ipos(conn))
             if ipo_result["classified"] > 0:
                 logger.info(
                     f"IPO Auto-Classifier: {ipo_result['classified']} new symbols classified, "

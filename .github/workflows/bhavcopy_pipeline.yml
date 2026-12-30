@@ -35,6 +35,7 @@ env:
 
 jobs:
   bhavcopy-pipeline:
+    if: github.event.repository.private == false || vars.NF_Q3_MODE != 'authorized-private'
     name: NSE Bhavcopy Ingestion & Analytics
     runs-on: ubuntu-latest
     timeout-minutes: 25

@@ -1,0 +1,20 @@
+# Approved source contract
+
+The current repository proves historical CDN delivery. It does not supply an authorized full security master, event-completeness attestation or permission for this proposed service. [NSE terms, item 9](https://www.nseindia.com/static/nse-terms-of-use) restrict automated collection from the website. Confirm contractual storage, automation and display rights under the [data policy](https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Data_Sharing%26Usage_Policy.pdf) before enabling any endpoint. No unrestricted entitlement, free supplemental API or licensed vendor is claimed. The manifest interface below is NorthFlow's integration contract. NSE is not assumed to publish that JSON.
+
+The receiver uses the configured approved HTTPS base with an optional bearer token. The original sec_bhavdata_full_DDMMYYYY.csv naming and NSE delivery parser are reused. A separate NF_BHAV_BASE may point to the existing approved archive directory if authorization covers it. The supplemental bearer credential never goes to another base. Redirects are disabled. Files are limited to 32 MiB each.
+
+|Relative path|Required content|
+|---|---|
+|sec_bhavdata_full_DDMMYYYY.csv|NSE raw security delivery CSV with DATE1 in DD-Mon-YYYY, SYMBOL, SERIES, PREV_CLOSE, OPEN_PRICE, HIGH_PRICE, LOW_PRICE, CLOSE_PRICE, TTL_TRD_QNTY, TURNOVER_LACS, DELIV_QTY and DELIV_PER|
+|YYYY-MM-DD/indices.csv|Official index report with the six overview indices plus NIFTY SMALLCAP 250 and its OHLC|
+|YYYY-MM-DD/caps.csv|Official dated market cap report as consumed by analytics.session_caps.parse_caps|
+|YYYY-MM-DD/evidence.json|Dated, authenticated provider evidence as specified below|
+
+Evidence requires day, observedAt (offset-aware actual close), source, complete (true), from (ISO start covering at least 24 sessions), rows (count in enabled security series), hashes (bhav, indices and caps as SHA-256 over exact bytes), ids (symbol to stable verified ISIN), master (symbol to company, listed ISO date and series) and actions. Include all symbols that can appear in the export including missing quotes. IDs must pass uniqueness and check-digit tests. Empty actions is acceptable only after the provider verifies the window. Include day, id, kind and reference per event, with factor for splits or bonuses (new shares per previous share). A rename retains an ID. Changed identity, duplicate event, unknown reorganization or missing quote triggers review or interrupts tracking. Dividends use price-only treatment. A verified classification update requires classification.sector, industry, basic, reference and effective date in the issuer entry. Unknown groups remain outside the model.
+
+Validate the approved delivery against historical continuity and counts. BE/BZ can have both delivery fields absent. Do not impute these values. Turnover rounded to zero is accepted only within reporting tolerance against the observed volume and range. Invalid delivery, major unexplained gaps or at least a 5% coverage break require review. Read the conditions in intake.py for exact gates.
+
+Corrections must be reported on a subsequent evidence manifest under corrections, mapping the affected ISO date to its revised hash. An unrecognized change creates a private journal alert with both hashes and stops processing. Retain original bytes, store the authorized correction in a separate private review version and record the review, revised hash and rationale. If data must change, prepare an independently validated replacement checkpoint and retain the old lineage. Only then set accepted to the reviewed hash in resolution/YYYY-MM-DD.json on private-state. Never overwrite original signals. Finished sessions are not polled repeatedly, so unannounced corrections cannot be discovered by this service.
+
+A trusted data owner or approved provider must supply this contract automatically. If their existing format differs, a rights-cleared adapter must be connected and validated before activation. A manually produced evidence file would fail the autonomy requirement. No such production feed has been verified here.

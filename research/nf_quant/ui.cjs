@@ -1,7 +1,7 @@
 // Uses the workspace's existing Playwright Core installation and local Chromium.
 const {chromium}=require("playwright-core"),assert=require("node:assert/strict"),path=require("node:path");
 (async()=>{
-const q2=process.argv[3]==="q2";
+const q3=process.argv[3]==="q3",q2=q3||process.argv[3]==="q2";
 const root=process.env.NORTHFLOW_REPLAY_DIR;
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
 try{
@@ -26,12 +26,13 @@ for(const width of [1440,390]){
  await p.goto(url);
  await p.locator('.moodstats').waitFor();
  const ready=Date.now();
+ if(q3)await p.locator('.q3fresh').filter({hasText:'NF-Q2'}).waitFor();
  await click('Explore opportunities →');
  await p.locator('.qrow').first().waitFor();
  const seen=Date.now();
  console.log(width,'mood ms',ready-start,'panel ms',seen-ready);
  await p.evaluate(()=>window.scrollTo(0,0));
- await p.screenshot({path:path.resolve(root,q2?'q2-'+width+'.png':'quant-'+width+'.png'),fullPage:true});
+ await p.screenshot({path:path.resolve(root,q3?'q3-'+width+'.png':q2?'q2-'+width+'.png':'quant-'+width+'.png'),fullPage:true});
  const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);
  await fits();
  assert.equal(await p.locator('.qrow').count(),5);
@@ -48,9 +49,9 @@ for(const width of [1440,390]){
  if(q2){
  await click('Combined');
  const names=await p.locator('.qrow span:nth-child(2) b').allInnerTexts();
- assert.equal(names.length,8);
- assert.equal(new Set(names).size,8);
- assert.ok((await p.locator('.qrow').allInnerTexts()).some(t=>t.includes("Momentum #")&&t.includes("New discovery #")));
+ assert.equal(names.length,q3?10:8);
+ assert.equal(new Set(names).size,q3?10:8);
+ if(!q3)assert.ok((await p.locator('.qrow').allInnerTexts()).some(t=>t.includes("Momentum #")&&t.includes("New discovery #")));
  await fits();
 }
  await click('Tracking');
@@ -60,7 +61,7 @@ for(const width of [1440,390]){
  if(q2){await p.locator('.qtabs button').filter({hasText:'Leading ·'}).first().click(); await p.locator('.qtabs button').filter({hasText:'All ·'}).first().click()}
  await p.locator('.qradar button').first().waitFor();
  await fits();
- await p.screenshot({path:path.resolve(root,q2?'q2-sectors-'+width+'.png':'sectors-'+width+'.png')});
+ await p.screenshot({path:path.resolve(root,q3?'q3-sectors-'+width+'.png':q2?'q2-sectors-'+width+'.png':'sectors-'+width+'.png')});
  await p.locator('.qradar button').first().click();
  await p.getByText('Inspect sector',{exact:false}).first().click();
  await p.locator('dialog.sectorPanel').waitFor({state:'hidden'});
