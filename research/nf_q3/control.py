@@ -197,6 +197,15 @@ def receive(day, state, get=fetch):
         if sha(blob) != info["hashes"][key]:
             raise ValueError("Unverified " + key)
         write(folder / (key + ".csv"), blob)
+    # The provider can attest existing exchange listing files instead of
+    # supplying an additional proprietary identifier table. Preserve exact bytes.
+    listings = ("EQUITY_L.csv", "SME_EQUITY_L.csv")
+    if any(name in info["hashes"] for name in listings):
+        for name in listings:
+            blob = get(base, day + "/" + name, token)
+            if sha(blob) != info["hashes"].get(name):
+                raise ValueError("Listing digest mismatch " + name)
+            write(folder / name, blob)
     write(folder / "evidence.json", info)
 
 

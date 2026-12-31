@@ -142,6 +142,7 @@ jobs:
         run: python scripts/update_nse_listings.py
 
       - name: Classify recent NSE listings before building screens
+        if: steps.plan.outputs.day != '' && steps.pipeline.outputs.PIPELINE_STATUS != 'RETRY_PENDING'
         run: python scripts/sync_ipo_industries.py
 
       - name: Refresh overview indices

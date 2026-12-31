@@ -6,6 +6,12 @@ The integration branch is for review. It cannot run the private schedule in the 
 
 ## Prepare the isolated service
 
+For the minimal **analysis** test, use the [bridge checklist](ACTIVATION.md) instead of the enhanced feed and database requirements in steps 1, 3 and 5 below. The Access, rollback and acceptance tests apply in both modes. Set NF_INPUT_MODE explicitly. Keep separate state branches in separate restricted repositories or explicitly migrate a reviewed checkpoint before changing modes.
+
+### Enhanced mode only
+
+Set NF_INPUT_MODE=enhanced. Leaving this variable blank in the hosted workflow selects analysis mode.
+
 1. Confirm rights for unattended collection, processing, retention and delivery to authorized viewers. Connect an approved automatic provider to the [input contract](SOURCE.md). Test its original bytes, holiday behavior, revisions, master, actions and timestamps against the intake checks. Do not construct evidence from the file under test.
 2. Use a restricted, trusted private repository with the reviewed integration revision on its default branch. Keep unrelated workflows off during provisioning. Restrict changes to trusted maintainers. Do not copy secrets from working directories. The Actions token must be allowed to write private-state. The job uses no personal GitHub access token. Protect the default branch separately and restrict environment access to it.
 3. Seed from a verified checkpoint at a completed market close. Include the corresponding data/market_flow.db, chart_history, archived_closes.parquet, watch_history, classifications, indices, caps, listings and all other data dependencies in the private code checkout. The integrated example seed is 2026-12-29. Verify its actual maximum session before setting NF_SEED. Start with a separate orphan branch named private-state containing journal/.keep only, or restore an entire compatible verified state branch including its receipts, rolling database, source archives, versions, published and NF-Q2 directories. Never initialize a publication receipt by hand. A blank start records signals from the next session. Do not discard an existing ledger to reseed.
@@ -16,7 +22,7 @@ The integration branch is for review. It cannot run the private schedule in the 
 ## Hosted acceptance test still required
 
 * Wait for a real schedule event. Preserve event ID, revision, UTC start and completion, stage logs, expected date, source receipt hashes and private commit IDs. Exclude tokens and raw inputs from shared evidence.
-* Verify the feed, validated row counts, prior and new DB dates, archived charts, watch checks, model ranks, original signal records and subsequent marks. Use at least two sessions for outcome updates. Verify the protected website, version ID, three asset hashes, UI and negative anonymous access test.
+* Verify the feed, validated row counts, prior and new DB dates, archived charts and watch checks. For analysis mode verify the pinned export and source revisions, aggregate coverage and absence of signals. For enhanced mode also verify model ranks, original signal records and subsequent marks. Use at least two sessions for outcome updates. Verify the protected website, version ID, three asset hashes, UI and negative anonymous access test.
 * Capture the next scheduled no-op. It should skip the engine checkout, installation, calculation and deployment. Verify the private branch remains unchanged.
 * On an isolated test copy only, temporarily deny the publication step its test deployment credential. Verify the failed stage and intact previous site. Restore the credential and verify recovery from the sealed date with identical signals and no duplicates. Also exercise a missing session and delayed input. Verify read-back failure handling and the previous known version before relying on rollback.
 * Record actual Actions minutes, storage growth, network bytes and Worker requests. Check [GitHub scheduling constraints](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) and compare with [QA](QA.md). No production cutover on partial success.

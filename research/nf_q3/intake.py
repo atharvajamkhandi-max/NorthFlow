@@ -30,6 +30,51 @@ def isin(value):
     )
 
 
+def listed_issuers(folder, info):
+    """Resolve exact issuer records from attested, dated listing files only."""
+    from scripts.update_nse_listings import FILES
+    if not any(name in info["hashes"] for name in FILES):
+        return info
+    master = dict(info.get("master", {}))
+    ids = dict(info.get("ids", {}))
+    seen = set()
+    for name in FILES:
+        raw = (folder / name).read_bytes()
+        if sha(raw) != info["hashes"].get(name):
+            raise ValueError("Changed listing file")
+        frame = pd.read_csv(io.BytesIO(raw), dtype=str, keep_default_na=False,
+                            skipinitialspace=True, encoding="latin1")
+        frame.columns = frame.columns.str.replace("_", " ", regex=False).str.strip().str.upper()
+        if not frame.columns.is_unique:
+            raise ValueError("Ambiguous listing headers")
+        key = next((k for k in ("ISIN NUMBER","ISIN","ISIN CODE") if k in frame), None)
+        if not key:
+            raise ValueError("Missing issuer identifiers")
+        for row in frame.to_dict("records"):
+            symbol = row["SYMBOL"].strip()
+            series = row["SERIES"].strip()
+            if series not in VALID_SERIES or re.search(r"-RE[0-9]*$", symbol):
+                continue
+            i = row[key].strip()
+            if (not symbol or symbol in seen or not isin(i) or ids.get(symbol, i) != i):
+                raise ValueError("Ambiguous issuer in listing file")
+            seen.add(symbol)
+            listed = row["DATE OF LISTING"].strip()
+            fmt = "%d-%b-%y" if name.startswith("SME") else "%d-%b-%Y"
+            fields = dict(company=row["NAME OF COMPANY"].strip(), series=series,
+                          listed=pd.to_datetime(listed, format=fmt).date().isoformat())
+            entry = master.get(symbol, {})
+            if not fields["company"] or fields["listed"] > info["day"] or any(
+                entry.get(k,v) != v for k,v in fields.items()
+            ):
+                raise ValueError("Listing conflict")
+            master[symbol] = {**entry, **fields}
+            ids[symbol] = i
+    if not seen or set(master) != set(ids) or len(set(ids.values())) != len(ids):
+        raise ValueError("Issuer coverage or uniqueness error")
+    return {**info, "master":master, "ids":ids}
+
+
 def parse_prices(raw, day, last_count, expected_count=None):
     df = pd.read_csv(
         io.BytesIO(raw), dtype=str, keep_default_na=False, skipinitialspace=True
@@ -134,7 +179,7 @@ class VerifiedClose(NSEProvider):
     def __init__(self, folder, db, day):
         super().__init__()
         self.day = day
-        info = self.info = read(folder / "evidence.json")
+        info = self.info = listed_issuers(folder, read(folder / "evidence.json"))
         if not info.get("source") or info["day"] != day or info["complete"] is not True:
             raise ValueError("Evidence missing")
         with closing(

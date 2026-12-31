@@ -1,12 +1,14 @@
 # NF-Q3 · private daily release
 
+Start with the [bridge activation report](ACTIVATION.md). The default private workflow now consumes existing snapshots in **analysis mode**. The original full-input path below describes **enhanced mode** only.
+
 **NOT YET demonstrated on hosted infrastructure.** The integration branch contains a scheduled job, HTTPS receiver, checks, daily adapter, publish gate and tests. No live job, account change, AI call, raw data publication or paid service was activated.
 
 ## What changed
 
 The public application already has a [Bhavcopy workflow](../../.github/workflows/bhavcopy_pipeline.yml) and [site data exporter](../../.github/workflows/northflow2.yml). The former calls daily_update.py, DailyPipelineRunner and NSEProvider. The latter validates the application data, writes nf2-data and advances its pointer. Export success does not certify a Worker code deployment. Q2 still needed a prepared bundle.
 
-The [private workflow](../../.github/workflows/nf-q3.yml) runs the following path on its approved private default branch.
+The [private workflow](../../.github/workflows/nf-q3.yml) in enhanced mode runs the following path on its approved private default branch.
 
 1. Check the calendar and journal with the standard library. Stop on a confirmed publication. The job has one writer, skips dependency installation on the cold path and fetches only a dated Bhavcopy until one is available.
 2. [Acquire](control.py) the dated CSV and approved evidence, index and cap files over HTTPS. Check the raw date before the legacy parser assigns one, reject duplicate rows before deduplication, verify counts, hashes, series, identity and price continuity. See the [source contract](SOURCE.md). A 404, 204 or 425 stays pending. Other errors fail the run. Scheduled retries resume from the last sealed day. Exposed secrets and user-input URLs are absent from the public assets.
@@ -29,4 +31,4 @@ The first qualifying poll is at least 30 minutes after the official close. Norma
 
 ## Verification and release
 
-Read the [runbook](RUNBOOK.md) and [test and cost report](QA.md). Research baseline 7a8bcee and main through 702f4cd are integrated. No change to the live public branch. Production activation requires separate approval after isolated hosted verification.
+Read the [runbook](RUNBOOK.md) and [test and cost report](QA.md). Research baseline 7a8bcee and main through 8028b2c are integrated. No change to the live public branch. Production activation requires separate approval after isolated hosted verification.

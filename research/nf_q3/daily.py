@@ -196,7 +196,10 @@ def export(s, reuse):
             (bundle / "data").mkdir()
             shutil.copyfile(DB, bundle / "market_flow.db")
             shutil.copyfile(OUTPUT / "market.json", bundle / "data/market.json")
-            attach(bundle, INBOX / day / "evidence.json")
+            from .intake import listed_issuers
+            folder = INBOX / day
+            write(bundle / "resolved.json", listed_issuers(folder, read(folder / "evidence.json")))
+            attach(bundle, bundle / "resolved.json")
             shutil.copyfile(bundle / "data/integrity.json", OUTPUT / "integrity.json")
         payload = process(ledger, OUTPUT, DB, day)
     s["market"] = sha((OUTPUT / "market.json").read_bytes())

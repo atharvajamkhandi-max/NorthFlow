@@ -5,6 +5,7 @@ Skips already-ingested dates to support safe resumption and avoid redundant API 
 """
 
 import logging
+from contextlib import closing
 import datetime
 from typing import List, Dict, Any, Optional, Union
 import pandas as pd
@@ -34,6 +35,34 @@ class MarketDataUpdater:
         
         logger.info(f"Syncing benchmark ({BENCHMARK_INDEX}) data from {iso_start} to {iso_end}...")
         df_bench = self.provider.get_index_data(index_name=BENCHMARK_INDEX, from_date=iso_start, to_date=iso_end)
+        incremental = any(getattr(self.provider, flag, False) is True
+                          for flag in ("strict_daily", "verified_close"))
+        if incremental:
+            # Daily responses may contain just one close. Never overwrite old
+            # returns with nulls from a truncated provider lookback.
+            from research.nf_q3.calendar import following
+            if df_bench.empty:
+                raise ValueError("Missing benchmark " + iso_end)
+            current = df_bench.loc[(df_bench.date == iso_end) &
+                                   (df_bench.index_name == BENCHMARK_INDEX)].copy()
+            if len(current) != 1:
+                raise ValueError("Benchmark missing or ambiguous for " + iso_end)
+            row = current.iloc[0]
+            if not 0 < row.low <= min(row.open, row.close) <= max(row.open, row.close) <= row.high < float("inf"):
+                raise ValueError("Benchmark range invalid")
+            with closing(self.db.get_connection()) as conn:
+                previous = conn.execute(
+                    "SELECT date,close FROM market_benchmark WHERE index_name=? "
+                    "AND date<? ORDER BY date DESC LIMIT 20", (BENCHMARK_INDEX, iso_end)
+                ).fetchall()
+            days = [iso_end] + [r[0] for r in previous]
+            if len(previous) != 20 or any(not r[1] or r[1] <= 0 or following(r[0]) != days[i]
+                                         for i,r in enumerate(previous)):
+                raise ValueError("Incomplete benchmark history")
+            current = current[["date","index_name","open","high","low","close"]]
+            for n in (1,5,20):
+                current[f"return_{n}d"] = (row.close / previous[n-1][1] - 1) * 100
+            return self.db.insert_or_replace_df("market_benchmark", current)
         
         if df_bench.empty:
             logger.warning(f"No benchmark data returned for {BENCHMARK_INDEX} in range {iso_start} - {iso_end}")

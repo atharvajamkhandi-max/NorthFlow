@@ -79,10 +79,97 @@ def test_actual_source_when_available():
     from contextlib import closing
     with closing(sqlite3.connect(db.resolve().as_uri()+"?immutable=1",uri=True)) as con:
         last=con.execute("select max(date) from daily_prices").fetchone()[0]
-    if last!=E:
-        pytest.skip("Dated fixture has rolled")
-    assert poll.target(db.parent,AT.replace(day=31))=="2026-12-30"
-    assert poll.target(db.parent,AT)==""
+    next_day = c.following(last)
+    assert poll.target(db.parent, datetime.fromisoformat(next_day+"T23:00:00+05:30")) == next_day
+    assert poll.target(db.parent, datetime.fromisoformat(last+"T23:00:00+05:30")) == ""
+
+
+def test_analysis_packaging_and_failure_recovery(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setenv("NF_INPUT_MODE","analysis")
+    monkeypatch.setenv("NF_REUSE_AUTHORIZED","yes")
+    monkeypatch.setattr(daily,"now",lambda: AT)
+    s = dict(c.plan({},AT,D), mode="analysis", snapshot="a"*40, sourceCommit="b"*40)
+    daily.APP.mkdir()
+    feed = dict(day=E, model="NF-Q2", mode="analysis", replay=False,
+                picks=[], history=[], created=AT.isoformat())
+    def prepare(*args):
+        c.write(daily.OUTPUT/"market.json",dict(day=E))
+        return feed
+    monkeypatch.setattr(bridge,"prepare",prepare)
+    monkeypatch.setattr(bridge,"receipt",lambda *a:dict(day=E,mode="analysis"))
+    def launch(*args,**kwargs):
+        if args[0:2]==("npm","run"):
+            import shutil
+            shutil.copytree(daily.OUTPUT, daily.APP/"dist/data", dirs_exist_ok=True)
+    monkeypatch.setattr(daily,"launch",launch)
+    daily.build(s)
+    doc = c.read(Path("candidate.json"))
+    assert s["history"]=="withheld" and s["sealed"]==E and s["publication"]=="pending"
+    with pytest.raises(OSError):
+        def fail(*args):
+            raise OSError("simulated failed upload")
+        release.publish(s,doc,probe=lambda _:None,run=fail)
+    assert not (c.ROOT/"published").exists()
+    assert c.probe(AT,D)
+    retry=c.read(c.STATUS)
+    assert retry["snapshot"]==s["snapshot"] and retry["retries"]==1
+    daily.OUTPUT.rename(tmp_path/"previous-attempt")
+    daily.build(retry)
+    assert c.read(Path("candidate.json"))==doc
+    release.publish(retry,doc,probe=lambda _:"test-version",run=lambda *a:None,pause=lambda _:None)
+    assert not c.probe(AT,D)
+
+
+def test_attested_listing_reuse(tmp_path):
+    from .intake import listed_issuers
+    from scripts.update_nse_listings import FILES
+    info = dict(day=E, hashes={})
+    assert listed_issuers(tmp_path,info) is info
+    header = b"SYMBOL,NAME OF COMPANY,SERIES,DATE OF LISTING,ISIN NUMBER\n"
+    for name, row in zip(FILES, [b"RELIANCE,Reliance Industries Limited,EQ,29-Nov-1995,INE002A01018\n", b""]):
+        raw=header+row
+        (tmp_path/name).write_bytes(raw)
+        info["hashes"][name]=c.sha(raw)
+    enriched=listed_issuers(tmp_path,info)
+    assert enriched["ids"]=={"RELIANCE":"INE002A01018"}
+    assert "actions" not in enriched and "complete" not in enriched
+    with pytest.raises(ValueError, match="Ambiguous"):
+        listed_issuers(tmp_path,{**info,"ids":{"RELIANCE":"invalid"}})
+    (tmp_path/FILES[0]).write_bytes(header)
+    with pytest.raises(ValueError, match="Changed"):
+        listed_issuers(tmp_path, info)
+
+
+def test_incremental_benchmark_uses_actual_prior_closes(tmp_path):
+    import pandas as pd
+    from contextlib import closing
+    from database.db import Database
+    from config.settings import BENCHMARK_INDEX
+    from pipeline.update_market_data import MarketDataUpdater
+    from providers.nse_provider import NSEProvider
+    db=Database(tmp_path/"benchmark.db")
+    db.initialize_schema()
+    provider=NSEProvider()
+    provider.verified_close=True
+    days=["2026-11-30"]
+    while len(days)<21:
+        days.append(c.following(days[-1]))
+    def bar(i):
+        return dict(date=days[i],index_name=BENCHMARK_INDEX,open=100+i,high=101+i,
+                    low=99+i,close=100+i)
+    db.insert_or_replace_df("market_benchmark",pd.DataFrame([bar(i) for i in range(20)]))
+    provider.get_index_data=lambda **_: pd.DataFrame([bar(20)])
+    updater=MarketDataUpdater(db,provider)
+    updater.sync_benchmark_data(days[-1], days[-1])
+    with closing(db.get_connection()) as conn:
+        values=conn.execute("SELECT return_1d,return_5d,return_20d FROM market_benchmark ORDER BY date DESC LIMIT 1").fetchone()
+        assert tuple(values)==pytest.approx([(120/119-1)*100,(120/115-1)*100,20])
+        conn.execute("DELETE FROM market_benchmark WHERE date=?", [days[6]])
+        conn.commit()
+    with pytest.raises(ValueError,match="Incomplete benchmark"):
+        updater.sync_benchmark_data(days[-1], days[-1])
 
 
 def test_analysis_refuses_code_or_symlinks(tmp_path):
