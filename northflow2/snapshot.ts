@@ -3,11 +3,12 @@ const base =
 export let sessions: Record<string, string> = {};
 export const replay = new URLSearchParams(location.search).get("session");
 export let revision = "";
+let viaWorker = false;
 export function asset(name: string) {
   if (!revision) return "/data/" + name;
   if (name === "lists.html") return "/lists/" + revision;
   return (
-    base +
+    (viaWorker ? "/feed/" : base) +
     revision +
     "/" +
     name.replace(/^(\d+)-\d{4}-\d\d-\d\d\.json$/, "$1.json")
@@ -25,9 +26,9 @@ export async function currentSessions() {
       if (/^[a-f0-9]{40}$/.test(sha)) ref = sha;
     }
   } catch {}
-  for (const branch of new Set([ref, "nf2-data"])) {
+  for (const branch of new Set([ref, "nf2-data", ""])) {
     try {
-      const r = await fetch(base + branch + "/sessions.json", {
+      const r = await fetch(branch ? base + branch + "/sessions.json" : "/feed/sessions.json", {
         cache: "no-store",
         signal: AbortSignal.timeout(4500),
       });
@@ -39,7 +40,7 @@ export async function currentSessions() {
   }
   throw Error();
 }
-export async function market() {
+export async function market(accept?: (day: string, id: string) => boolean) {
   try {
     const [published, local] = await Promise.all([
       currentSessions(),
@@ -47,28 +48,33 @@ export async function market() {
         .then((r) => r.json())
         .catch(() => null),
     ]);
-    sessions = published;
-    const day = Object.keys(sessions).sort().pop()!;
-    if (!replay && local?.day > day)
+    if (!accept) sessions = published;
+    const day = Object.keys(published).sort().pop()!;
+    if (!replay && !accept && local?.day > day)
       return (await fetch("/data/market.json")).json();
-    const id = sessions[replay || day];
+    const id = published[replay || day];
     if (!/^[a-f0-9]{40}$/.test(id)) throw Error();
-    const response = await fetch(base + id + "/market.json", {
-      signal: AbortSignal.timeout(12000),
-    });
-    const data = await response.json();
-    if (
-      !response.ok ||
-      data.rows.length !== data.stocks ||
-      data.day !== (replay || day)
-    )
-      throw Error();
-    if (local?.day === data.day && (data.schema ?? 1) < local.schema)
-      return (await fetch("/data/market.json")).json();
-    revision = id;
-    return data;
+    for (const source of [base, "/feed/"]) {
+      try {
+        const response = await fetch(source + id + "/market.json", {
+          signal: AbortSignal.timeout(16000),
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        if (!Array.isArray(data.rows) || !data.rows.length ||
+            data.rows.length !== data.stocks || data.day !== (replay || day)) continue;
+        if (!accept && local?.day === data.day && (data.schema ?? 1) < local.schema)
+          return (await fetch("/data/market.json")).json();
+        if (accept && !accept(data.day, id)) throw Error();
+        sessions = published;
+        viaWorker = source !== base;
+        revision = id;
+        return data;
+      } catch { /* Try the other route before using the backup. */ }
+    }
+    throw Error();
   } catch {
-    if (replay) throw Error();
+    if (replay || accept) throw Error();
     return (await fetch("/data/market.json")).json();
   }
 }

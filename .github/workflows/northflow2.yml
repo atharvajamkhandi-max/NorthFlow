@@ -45,6 +45,7 @@ jobs:
           node-version: "24"
       - if: steps.check.outputs.skip != 'true'
         run: |
+          node --test northflow2/test-refresh.mjs
           pip install -r requirements.txt
           cd northflow2
           python publish.py
@@ -73,3 +74,22 @@ jobs:
           git fetch --update-shallow ./export nf2-data
           git push origin FETCH_HEAD:refs/heads/nf2-data
 
+
+      - name: Verify daily feed against the Streamlit database
+        run: |
+          git fetch --depth=2 origin refs/heads/nf2-data
+          python - <<'PY'
+          import json, sqlite3, subprocess
+          def read(name):
+              return subprocess.check_output(['git','show','FETCH_HEAD:' + name])
+          db = sqlite3.connect('file:data/market_flow.db?mode=ro&immutable=1', uri=True)
+          day = db.execute('select max(date) from daily_prices').fetchone()[0]
+          status = json.loads(read('status.json'))
+          revision = read('latest').decode().strip()
+          assert status['day'] == day, (status['day'], day)
+          assert json.loads(read('sessions.json'))[day] == revision
+          assert subprocess.check_output(['git','rev-parse','FETCH_HEAD^'], text=True).strip() == revision
+          market = json.loads(subprocess.check_output(['git','show',revision+':market.json']))
+          assert market['day'] == day and len(market['rows']) == status['stocks']
+          print(f"Verified {day} for both sources, {status['stocks']} symbols")
+          PY

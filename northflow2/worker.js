@@ -33,6 +33,18 @@ export default {
         },
       });
     }
+    // Same-origin fallback for clients unable to reach GitHub directly.
+    const feed = url.pathname.match(/^\/feed\/([a-f0-9]{40})\/([a-zA-Z0-9_-]+\.(?:json|bin|csv|pdf))$/);
+    if (feed || url.pathname === "/feed/sessions.json") {
+      const path = feed ? feed[1] + "/" + feed[2] : "nf2-data/sessions.json";
+      const upstream = await fetch(repo + path, { signal: AbortSignal.timeout(14000) });
+      if (!upstream.ok) return new Response("Snapshot unavailable", { status: 503 });
+      return new Response(upstream.body, { headers: {
+        "Content-Type": path.endsWith(".json") ? "application/json" : "application/octet-stream",
+        "Cache-Control": feed ? "public, max-age=86400" : "no-store",
+        "X-Content-Type-Options": "nosniff",
+      }});
+    }
     if (url.pathname === "/api/status") {
       let data;
       try {

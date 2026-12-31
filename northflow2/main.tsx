@@ -263,20 +263,38 @@ function App({ market: m }: { market: Market }) {
   }, []);
   useEffect(() => {
     if (replay) return;
-    const timer = setInterval(async () => {
-      if (document.hidden) return;
+    let busy = false, disposed = false;
+    fetch("/api/status").then(r => r.json()).then(d => {
+      if (!disposed) region(d.day > m.day ? "Update available" : d.region);
+    }).catch(() => {});
+    const check = async () => {
+      if (document.hidden || busy || disposed) return;
+      busy = true;
       try {
         const dates = await currentSessions();
         const day = Object.keys(dates).sort().pop()!;
-        if (day > m.day) region("Update available");
-      } catch {}
-    }, 300000);
-    fetch("/api/status")
-      .then((r) => r.json())
-      .then((d) => region(d.day > m.day ? "Update available" : d.region))
-      .catch(() => {});
-    return () => clearInterval(timer);
-  }, []);
+        if (disposed || day < m.day || (day === m.day && (dates[day] === revision || !revision))) return;
+        region("Update available");
+        // Keep edits, custom scans and open workspaces intact.
+        if (page !== 7 || manage || custom || document.activeElement?.matches("input,textarea,select,[contenteditable],iframe")) return;
+        const next = await market((nextDay, id) =>
+          !disposed && !document.hidden && nextDay === day && id === dates[day] &&
+          !document.activeElement?.matches("input,textarea,select,[contenteditable],iframe"));
+        if (!disposed && revision && next.day >= m.day)
+          root.render(<App key={revision} market={next} />);
+      } catch { /* Keep the loaded session and retry. */ }
+      finally { busy = false; }
+    };
+    const timer = setInterval(check, 300000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("online", check);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("online", check);
+    };
+  }, [m, page, manage, custom]);
   function star(s: string) {
     const v = stars.includes(s) ? stars.filter((x) => x !== s) : [...stars, s];
     try {
