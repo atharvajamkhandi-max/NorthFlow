@@ -1,0 +1,530 @@
+symbol,company,previous_sector,previous_industry,sector,industry,status,activity,reference
+3BBLACKBIO,3B Blackbio Dx Limited,HEALTHCARE SERVICES,Diagnostic & Pathology Labs,HEALTHCARE SERVICES,Medical Devices & Consumables,corrected,diagnostic kits,https://stockanalysis.com/quote/nse/3BBLACKBIO/company/
+AARNAV,Aarnav Fashions Limited,TEXTILES,Garments & Apparel Exports,TEXTILES,Garments & Apparel Exports,retained,,https://stockanalysis.com/quote/nse/AARNAV/company/
+AASTHA,Aastha Spintex Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/AASTHA/company/
+ABANSENT,Abans Enterprises Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,COMMERCIAL TRADING,Commodity & Wholesale Trading,corrected,commodity trading,https://stockanalysis.com/quote/nse/ABANSENT/company/
+ABH,ABH Healthcare Limited,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,retained,,https://stockanalysis.com/quote/nse/ABH/company/
+ABMKNO,ABM Knowledgeware Limited,IT SERVICES,Enterprise Software & SaaS,IT SERVICES,E-Governance & Digital Public Infrastructure,corrected,e-government software,https://stockanalysis.com/quote/nse/ABMKNO/company/
+ACETEC,Acetech E-Commerce Limited,SERVICES & MEDIA,Consumer Internet Platforms & Apps,SERVICES & MEDIA,Consumer Internet Platforms & Apps,retained,,https://stockanalysis.com/quote/nse/ACETEC/company/
+ACEVECTOR,AceVector Limited,SERVICES & MEDIA,Consumer Internet Platforms & Apps,SERVICES & MEDIA,Consumer Internet Platforms & Apps,retained,,https://stockanalysis.com/quote/nse/ACEVECTOR/company/
+ACGL,Automobile Corporation of Goa Limited,AUTO ANCILLARIES,Auto Castings & Heavy Forgings,AUTO ANCILLARIES,Bus Body Building & Light Commercial Vehicles,corrected,bus bodies,https://stockanalysis.com/quote/nse/ACGL/company/
+ACOL,Aditya Creative Ornaments Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/ACOL/company/
+ACSTECH,ACS Technologies Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/ACSTECH/company/
+ADD,Alps Digital Devices Limited,CONSUMER ELECTRONICS,Electronics Distribution,CONSUMER ELECTRONICS,Electronics Distribution,retained,,https://stockanalysis.com/quote/nse/ADD/company/
+ADDIND,Addi Industries Limited,BUILDING MATERIALS,Building Materials,TEXTILES,Garments & Apparel Exports,corrected,knitwear,https://stockanalysis.com/quote/nse/ADDIND/company/
+ADISOFT,Adisoft Technologies Limited,CAPITAL GOODS & MACHINERY,"Automation, Process Control & DCS",CAPITAL GOODS & MACHINERY,"Automation, Process Control & DCS",retained,,https://stockanalysis.com/quote/nse/ADISOFT/company/
+ADROITIND,Adroit Industries (India) Limited,AUTO ANCILLARIES,Auto Transmission & Driveline,AUTO ANCILLARIES,Auto Transmission & Driveline,retained,,https://stockanalysis.com/quote/nse/ADROITIND/company/
+ADVAIT,Advait Energy Transitions Limited,RENEWABLE ENERGY,Solar PV & Green Hydrogen,ELECTRICAL EQUIPMENT,Transmission Towers & Grid Equipment,corrected,transmission equipment,https://stockanalysis.com/quote/nse/ADVAIT/company/
+ADVIKCA,Advik Capital Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/ADVIKCA/company/
+AEPL,Artemis Electricals and Projects Limited,CONSUMER ELECTRICALS,Fast Moving Electrical Goods (FMEG),CONSUMER ELECTRICALS,LED Lighting & Smart Lighting,corrected,LED lighting,https://stockanalysis.com/quote/nse/AEPL/company/
+AEROPLANE,Amir Chand Jagdish Kumar (Exports) Limited,RICE,Basmati Rice & Exports,RICE,Basmati Rice & Exports,retained,,https://stockanalysis.com/quote/nse/AEROPLANE/company/
+AGL,Allcargo Global Limited,LOGISTICS & SUPPLY CHAIN,3PL Logistics & Fleet Haulage,LOGISTICS & SUPPLY CHAIN,3PL Logistics & Fleet Haulage,retained,,https://stockanalysis.com/quote/nse/AGL/company/
+AGOL,Ashapuri Gold Ornament Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/AGOL/company/
+AIRPRO,Airpro Technology India Limited,TELECOM,Optical Fiber & Telecom Gear,IT SERVICES,Networking & IT Infrastructure Products,corrected,network equipment,https://stockanalysis.com/quote/nse/AIRPRO/company/
+AJPACK,A J Packaging Limited,PAPER & PACKAGING,Paperboard & Packaging Cartons,PAPER & PACKAGING,Rigid Packaging & IML,closest peer,metal packaging,https://stockanalysis.com/quote/nse/AJPACK/company/
+AKCAPIT,AK Capital Services Limited,CAPITAL MARKETS,Investment Banking & Advisory,CAPITAL MARKETS,Investment Banking & Advisory,retained,,https://stockanalysis.com/quote/nse/AKCAPIT/company/
+ALFREDHE,Alfred Herbert India Limited,CAPITAL GOODS & MACHINERY,Industrial Abrasives & Ceramics,CAPITAL GOODS & MACHINERY,Industrial Abrasives & Ceramics,retained,,https://stockanalysis.com/quote/nse/ALFREDHE/company/
+ALGOQUANT,Algoquant Fintech Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,CAPITAL MARKETS,Stockbroking & Wealth Management,retained,,https://stockanalysis.com/quote/nse/ALGOQUANT/company/
+ALPINETEX,Alpine Texworld Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/ALPINETEX/company/
+ALUFLUOR,Alufluoride Limited,CHEMICALS,Fluorochemicals,CHEMICALS,Fluorochemicals,retained,,https://stockanalysis.com/quote/nse/ALUFLUOR/company/
+AMAGI,Amagi Media Labs Limited,MEDIA & ENTERTAINMENT,Digital Content & OTT Platforms,MEDIA & ENTERTAINMENT,Digital Content & OTT Platforms,retained,,https://stockanalysis.com/quote/nse/AMAGI/company/
+AMAL,Amal Limited,CHEMICALS,Industrial & Basic Chemicals,CHEMICALS,Industrial & Basic Chemicals,retained,,https://stockanalysis.com/quote/nse/AMAL/company/
+AMARJOTHI,Amarjothi Spinning Mills Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/AMARJOTHI/company/
+AMBAAUTO,Amba Auto Sales and Services Limited,AUTOMOBILE,Auto Dealership & Retail,AUTOMOBILE,Auto Dealership & Retail,retained,,https://stockanalysis.com/quote/nse/AMBAAUTO/company/
+AMBALALSA,Ambalal Sarabhai Enterprises Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/AMBALALSA/company/
+ANAWIL,Anawil Wire and Engineering Limited,RENEWABLE ENERGY,Wind Turbines & Wind Energy,RENEWABLE ENERGY,Wind Turbines & Wind Energy,retained,,https://stockanalysis.com/quote/nse/ANAWIL/company/
+ANDREWYU,Andrew Yule & Company Limited,TEA & COFFEE,Tea Plantations & Packaging,TEA & COFFEE,Tea Plantations & Packaging,retained,,https://stockanalysis.com/quote/nse/ANDREWYU/company/
+ANJALILAB,Anjali LabTech Limited,HEALTHCARE SERVICES,Medical Clinics & Equipment,JEWELLERY,Diamond & Studded Jewellery,corrected,lab-grown diamonds and equipment,https://stockanalysis.com/quote/nse/ANJALILAB/company/
+ANNAPURNA,Annapurna Swadisht Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Packaged Foods & Snacks,retained,,https://stockanalysis.com/quote/nse/ANNAPURNA/company/
+ANNU,Annu Projects Limited,TELECOM,Optical Fiber & Telecom Infrastructure,TELECOM,Optical Fiber & Telecom Infrastructure,retained,,https://stockanalysis.com/quote/nse/ANNU/company/
+ANSALBU,Ansal Buildwell Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/ANSALBU/company/
+AONESTEELS,A-One Steels India Limited,STEEL,Secondary Steel & TMT Rebars,STEEL,Secondary Steel & TMT Rebars,retained,,https://stockanalysis.com/quote/nse/AONESTEELS/company/
+APOORVA,Apoorva Leasing Finance and Investment Company Limited,FINANCE & NBFC,Corporate & Wholesale Finance,FINANCE & NBFC,Investment & Treasury Holding Companies,corrected,securities investments,https://stockanalysis.com/quote/nse/APOORVA/company/
+APPLCONTNR,APPL Containers Limited,PAPER & PACKAGING,Rigid Packaging & IML,METALS & FABRICATION,Metals & Fabrication,closest peer,shipping containers,https://stockanalysis.com/quote/nse/APPLCONTNR/company/
+APSISAERO,Apsis Aerocom Limited,DEFENCE & AEROSPACE,Aerospace & Fighter Aircraft,DEFENCE & AEROSPACE,Aerospace & Fighter Aircraft,retained,,https://stockanalysis.com/quote/nse/APSISAERO/company/
+ARCIL,Asset Reconstruction Company (India) Limited,FINANCE & NBFC,Asset Reconstruction & NPA Resolution,FINANCE & NBFC,Asset Reconstruction & NPA Resolution,retained,,https://stockanalysis.com/quote/nse/ARCIL/company/
+ARCL,ARCL Organics Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/ARCL/company/
+ARDEE,Ardee Industries Limited,CAPITAL GOODS & MACHINERY,Material Handling & Cranes,SERVICES & MEDIA,Waste Management,closest peer,battery scrap recycling,https://stockanalysis.com/quote/nse/ARDEE/company/
+ARHAM,Arham Technologies Limited,EMS & ELECTRONICS,Consumer Electronics Manufacturing,EMS & ELECTRONICS,Consumer Electronics Manufacturing,retained,,https://stockanalysis.com/quote/nse/ARHAM/company/
+ARIHANT,Arihant Foundations & Housing Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/ARIHANT/company/
+ARMEE,ArMee Infotech Limited,IT SERVICES,IT Distribution & Enterprise Infra,IT SERVICES,IT Distribution & Enterprise Infra,retained,,https://stockanalysis.com/quote/nse/ARMEE/company/
+ARMOUR,Armour Security (India) Limited,SERVICES & MEDIA,Staffing & Workforce Security,SERVICES & MEDIA,Staffing & Workforce Security,retained,,https://stockanalysis.com/quote/nse/ARMOUR/company/
+ARYAMAN,Aryaman Financial Services Limited,CAPITAL MARKETS,Investment Banking & Advisory,CAPITAL MARKETS,Investment Banking & Advisory,retained,,https://stockanalysis.com/quote/nse/ARYAMAN/company/
+ASHIKAG,Ashika Global Securities Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,CAPITAL MARKETS,Stockbroking & Wealth Management,retained,,https://stockanalysis.com/quote/nse/ASHIKAG/company/
+ASHUTOSH,Ashutosh Fibre Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Specialty Textiles & Industrial Fabrics,corrected,technical textile yarns,https://stockanalysis.com/quote/nse/ASHUTOSH/company/
+ASIANTNE,Asian Tea & Exports Limited,TEA & COFFEE,Tea Plantations & Packaging,TEA & COFFEE,Tea Plantations & Packaging,retained,,https://stockanalysis.com/quote/nse/ASIANTNE/company/
+ASSAMENT,Assam Entrade Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/ASSAMENT/company/
+ASTAR,Asian Star Company Limited,TEXTILES,Garments & Apparel Exports,JEWELLERY,Diamond & Studded Jewellery,corrected,diamonds,https://stockanalysis.com/quote/nse/ASTAR/company/
+ATOMBERG,Atomberg Technologies Limited,CONSUMER ELECTRICALS,Fast Moving Electrical Goods (FMEG),CONSUMER ELECTRICALS,Fast Moving Electrical Goods (FMEG),retained,,https://stockanalysis.com/quote/nse/ATOMBERG/company/
+AUGMONT,Augmont Enterprises Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/AUGMONT/company/
+AUSTENG,Austin Engineering Company  Limited,CAPITAL GOODS & MACHINERY,CNC Machine Tools & Precision Machining,CAPITAL GOODS & MACHINERY,Precision Bearings & Motion Controls,corrected,bearings,https://stockanalysis.com/quote/nse/AUSTENG/company/
+AVANA,Avana Electrosystems Limited,ELECTRICAL EQUIPMENT,Heavy Switchgear & Automation,ELECTRICAL EQUIPMENT,Heavy Switchgear & Automation,retained,,https://stockanalysis.com/quote/nse/AVANA/company/
+AVANCE,Avance Technologies Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/AVANCE/company/
+AVIENCE,Avience Biomedicals Limited,HEALTHCARE SERVICES,Medical Devices & Consumables,HEALTHCARE SERVICES,Medical Devices & Consumables,retained,,https://stockanalysis.com/quote/nse/AVIENCE/company/
+AXIOMGAS,Axiom Gas Engineering Limited,CAPITAL GOODS & MACHINERY,Cryogenic & Industrial Gas Equipment,CAPITAL GOODS & MACHINERY,Cryogenic & Industrial Gas Equipment,retained,,https://stockanalysis.com/quote/nse/AXIOMGAS/company/
+AXTEL,Axtel Industries Limited,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,retained,,https://stockanalysis.com/quote/nse/AXTEL/company/
+AYE,Aye Finance Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/AYE/company/
+AZADIND,Azad India Mobility Limited,AUTO ANCILLARIES,Auto Castings & Heavy Forgings,AUTOMOBILE,Electric Vehicles (EV),corrected,electric buses,https://stockanalysis.com/quote/nse/AZADIND/company/
+BAHETI,Baheti Recycling Industries Limited,METALS & FABRICATION,Aluminium Recycling & Secondary Metals,METALS & FABRICATION,Aluminium Recycling & Secondary Metals,retained,,https://stockanalysis.com/quote/nse/BAHETI/company/
+BAJAJST,Bajaj Steel Industries Limited,STEEL,Secondary Steel & TMT Rebars,CAPITAL GOODS & MACHINERY,Process Plant & Industrial Equipment,corrected,cotton processing machinery,https://stockanalysis.com/quote/nse/BAJAJST/company/
+BATLIBOI,Batliboi Limited,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,retained,,https://stockanalysis.com/quote/nse/BATLIBOI/company/
+BCPL,BCPL Railway Infrastructure Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,RAILWAYS,Railway Electrification & Signaling Systems,corrected,rail electrification,https://stockanalysis.com/quote/nse/BCPL/company/
+BCSSL,Bombay Coated and Special Steels Limited,STEEL,Coated & Galvanised Steel,STEEL,Coated & Galvanised Steel,retained,,https://stockanalysis.com/quote/nse/BCSSL/company/
+BEEKAY,Beekay Steel Industries Limited,STEEL,Secondary Steel & TMT Rebars,STEEL,Secondary Steel & TMT Rebars,retained,,https://stockanalysis.com/quote/nse/BEEKAY/company/
+BELDING,Belding India Limited,METALS & FABRICATION,Precision Metal Fabrication,CONSTRUCTION & INFRASTRUCTURE,Heavy Infrastructure EPC,closest peer,infrastructure EPC and energy storage,https://stockanalysis.com/quote/nse/BELDING/company/
+BENARAS,Benares Hotels Limited,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,retained,,https://stockanalysis.com/quote/nse/BENARAS/company/
+BENGALASM,Bengal & Assam Company Limited,FINANCE & NBFC,Core Investment & Holding Companies,FINANCE & NBFC,Core Investment & Holding Companies,retained,,https://stockanalysis.com/quote/nse/BENGALASM/company/
+BHARATCOAL,Bharat Coking Coal Limited,MINING & MINERALS,Coal Mining,MINING & MINERALS,Coal Mining,retained,,https://stockanalysis.com/quote/nse/BHARATCOAL/company/
+BI,Bilcare Limited,PHARMACEUTICALS,Finished Formulations,PAPER & PACKAGING,Pharmaceutical Foils,corrected,pharma packaging,https://stockanalysis.com/quote/nse/BI/company/
+BIMETAL,Bimetal Bearings Limited,AUTO ANCILLARIES,Precision Bearings & Motion Controls,AUTO ANCILLARIES,Precision Bearings & Motion Controls,retained,,https://stockanalysis.com/quote/nse/BIMETAL/company/
+BIOPOL,Biopol Chemicals Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/BIOPOL/company/
+BIRLAPREC,Birla Precision Technologies Limited,AUTO ANCILLARIES,Precision Bearings & Motion Controls,AUTO ANCILLARIES,Precision Bearings & Motion Controls,retained,,https://stockanalysis.com/quote/nse/BIRLAPREC/company/
+BLACKROSE,Black Rose Inds. Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/BLACKROSE/company/
+BLEL,Behari Lal Engineering Limited,AUTO ANCILLARIES,Precision Auto Engine Components,METALS & FABRICATION,Metal Casting & Foundry,closest peer,cast steel rolls,https://stockanalysis.com/quote/nse/BLEL/company/
+BLIL,Balmer Lawrie Investments Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/BLIL/company/
+BLSPOLY,BLS Polymers Limited,PLASTICS & POLYMERS,Engineered Polymers & Compounding,PLASTICS & POLYMERS,Engineered Polymers & Compounding,retained,,https://stockanalysis.com/quote/nse/BLSPOLY/company/
+BLUECLOUDS,Blue Cloud Softech Solutions Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/BLUECLOUDS/company/
+BMISL,Bench Mark Infotech Services Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,IT SERVICES,IT Distribution & Enterprise Infra,corrected,IT infrastructure,https://stockanalysis.com/quote/nse/BMISL/company/
+BMLL,Bio Medica Laboratories Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/BMLL/company/
+BNAGROCHEM,BN Agrochem Limited,AGRICULTURE & AGROCHEMICALS,Crop Protection Formulations,COMMERCIAL TRADING,Commodity & Wholesale Trading,corrected,agro commodities,https://stockanalysis.com/quote/nse/BNAGROCHEM/company/
+BNALTD,B & A Limited,TEA & COFFEE,Tea Plantations & Packaging,TEA & COFFEE,Tea Plantations & Packaging,retained,,https://stockanalysis.com/quote/nse/BNALTD/company/
+BONDADA,Bondada Engineering Limited,TELECOM,Optical Fiber & Telecom Infrastructure,TELECOM,Optical Fiber & Telecom Infrastructure,retained,,https://stockanalysis.com/quote/nse/BONDADA/company/
+BONFIG,Bonfiglioli Transmissions Limited,CAPITAL GOODS & MACHINERY,Precision Bearings & Motion Controls,CAPITAL GOODS & MACHINERY,Precision Bearings & Motion Controls,retained,,https://stockanalysis.com/quote/nse/BONFIG/company/
+BONLON,Bonlon Industries Limited,ALUMINIUM & COPPER,Copper Mining & Smelting,ALUMINIUM & COPPER,Copper Mining & Smelting,retained,,https://stockanalysis.com/quote/nse/BONLON/company/
+BPLPHARMA,Bharat Parenterals Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/BPLPHARMA/company/
+BRAHMINFRA,Brahmaputra Infrastructure Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,retained,,https://stockanalysis.com/quote/nse/BRAHMINFRA/company/
+BRAHMVIRAT,BRAHM VIRAT INDUSTRIES CORPORATION LIMITED,TEXTILES,Garments & Apparel Exports,TEXTILES,Garments & Apparel Exports,retained,,https://stockanalysis.com/quote/nse/BRAHMVIRAT/company/
+BRANDMAN,Brandman Retail Limited,FOOTWEAR,Sports & Athleisure Footwear,FOOTWEAR,Sports & Athleisure Footwear,retained,,https://stockanalysis.com/quote/nse/BRANDMAN/company/
+BRIGHTBR,Bright Brothers Limited,PLASTICS & POLYMERS,Engineered Polymers & Compounding,PLASTICS & POLYMERS,Engineered Polymers & Compounding,retained,,https://stockanalysis.com/quote/nse/BRIGHTBR/company/
+BRIGHTOUTD,Bright Outdoor Media Limited,SERVICES & MEDIA,Advertising & Digital Marketing,SERVICES & MEDIA,Advertising & Digital Marketing,retained,,https://stockanalysis.com/quote/nse/BRIGHTOUTD/company/
+BTTL,Bhilwara Technical Textiles Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/BTTL/company/
+BUILDPRO,Shankara Buildpro Limited,BUILDING MATERIALS,Plywood & Laminates,BUILDING MATERIALS,Plywood & Laminates,retained,,https://stockanalysis.com/quote/nse/BUILDPRO/company/
+CARLINDIA,Carlsberg India Limited,BEVERAGES & DISTILLERIES,Beer & Spirits,BEVERAGES & DISTILLERIES,Beer & Spirits,retained,,https://stockanalysis.com/quote/nse/CARLINDIA/company/
+CEINSYS,Ceinsys Tech Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/CEINSYS/company/
+CFEL,Confidence Futuristic Energetech Limited,RENEWABLE ENERGY,Renewable Energy & Solar,CAPITAL GOODS & MACHINERY,Cryogenic & Industrial Gas Equipment,closest peer,LPG cylinders,https://stockanalysis.com/quote/nse/CFEL/company/
+CGVAK,CG Vak Software & Exports Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/CGVAK/company/
+CHEMCRUX,Chemcrux Enterprises Limited,CHEMICALS,Industrial & Basic Chemicals,CHEMICALS,Industrial & Basic Chemicals,retained,,https://stockanalysis.com/quote/nse/CHEMCRUX/company/
+CKKRETAIL,C K K Retail Mart Limited,RETAIL,Specialty Retail Boutiques,RETAIL,Specialty Retail Boutiques,retained,,https://stockanalysis.com/quote/nse/CKKRETAIL/company/
+CLAYCRAFT,Clay Craft India Limited,BUILDING MATERIALS,Ceramic Tiles & Sanitaryware,CONSUMER DURABLES,Kitchen Homeware & Cookware,corrected,tableware,https://stockanalysis.com/quote/nse/CLAYCRAFT/company/
+CLEANMAX,Clean Max Enviro Energy Solutions Limited,RENEWABLE ENERGY,Green Energy Generation (IPP),RENEWABLE ENERGY,Green Energy Generation (IPP),retained,,https://stockanalysis.com/quote/nse/CLEANMAX/company/
+CMLL,Caliber Mining and Logistics Limited,LOGISTICS & SUPPLY CHAIN,3PL Logistics & Fleet Haulage,LOGISTICS & SUPPLY CHAIN,3PL Logistics & Fleet Haulage,retained,,https://stockanalysis.com/quote/nse/CMLL/company/
+CMPDI,Central Mine Planning & Design Institute Limited,MINING & MINERALS,Mining Consultancy & Geological Services,MINING & MINERALS,Mining Consultancy & Geological Services,retained,,https://stockanalysis.com/quote/nse/CMPDI/company/
+CMRGREEN,CMR Green Technologies Limited,METALS & FABRICATION,Aluminium Recycling & Secondary Metals,METALS & FABRICATION,Aluminium Recycling & Secondary Metals,retained,,https://stockanalysis.com/quote/nse/CMRGREEN/company/
+COCKERILL,John Cockerill India Limited,CAPITAL GOODS & MACHINERY,Heavy Process Plant Equipment,CAPITAL GOODS & MACHINERY,Heavy Process Plant Equipment,retained,,https://stockanalysis.com/quote/nse/COCKERILL/company/
+COMFINTE,Comfort Intech Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,BEVERAGES & DISTILLERIES,IMFL Spirits & Distilleries,corrected,liquor bottling,https://stockanalysis.com/quote/nse/COMFINTE/company/
+COMPEAU,Competent Automobiles Company Limited,AUTO ANCILLARIES,Precision Auto Engine Components,AUTOMOBILE,Auto Dealership & Retail,corrected,auto dealership,https://stockanalysis.com/quote/nse/COMPEAU/company/
+CORDELIA,Waterways Leisure Tourism Limited,HOTELS & HOSPITALITY,Cruise Ships & Water Tourism,HOTELS & HOSPITALITY,Cruise Ships & Water Tourism,retained,,https://stockanalysis.com/quote/nse/CORDELIA/company/
+COREIN,Coreintegra Consulting Services Limited,SERVICES & MEDIA,Staffing & Workforce Security,SERVICES & MEDIA,Staffing & Workforce Security,retained,,https://stockanalysis.com/quote/nse/COREIN/company/
+CPL,Captain Polyplast Limited,BUILDING MATERIALS,Plastic & CPVC Pipes,AGRICULTURE & AGROCHEMICALS,Micro-Irrigation & Agri-Plastics,corrected,irrigation systems,https://stockanalysis.com/quote/nse/CPL/company/
+CRAVATEX,Cravatex Limited,FOOTWEAR,Sports & Athleisure Footwear,FOOTWEAR,Sports & Athleisure Footwear,retained,,https://stockanalysis.com/quote/nse/CRAVATEX/company/
+CREDENT,Credent Connect N Care Limited,LOGISTICS & SUPPLY CHAIN,Integrated Supply Chain & 3PL,LOGISTICS & SUPPLY CHAIN,Integrated Supply Chain & 3PL,retained,,https://stockanalysis.com/quote/nse/CREDENT/company/
+CRSL,Cressanda Railway Solutions Limited,RAILWAYS,Railway Signalling & Technology Systems,RAILWAYS,Railway Signalling & Technology Systems,retained,,https://stockanalysis.com/quote/nse/CRSL/company/
+CRYSTALCP,Crystal Crop Protection Limited,AGRICULTURE & AGROCHEMICALS,Crop Protection Agrochemicals,AGRICULTURE & AGROCHEMICALS,Crop Protection Agrochemicals,retained,,https://stockanalysis.com/quote/nse/CRYSTALCP/company/
+CSM,CSM Technologies Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/CSM/company/
+DAICHI,Dai-Ichi Karkaria Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/DAICHI/company/
+DASRA,Dasra Healthcare Limited,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,retained,,https://stockanalysis.com/quote/nse/DASRA/company/
+DCMSIL,DCM Shriram International Limited,FOOD PROCESSING,Packaged Foods & Snacks,TEXTILES,Specialty Textiles & Industrial Fabrics,corrected,industrial fibres,https://stockanalysis.com/quote/nse/DCMSIL/company/
+DECNGOLD,Deccan Gold Mines Limited,MINING & MINERALS,Gold Mining & Precious Metals Exploration,MINING & MINERALS,Gold Mining & Precious Metals Exploration,retained,,https://stockanalysis.com/quote/nse/DECNGOLD/company/
+DEEP,Deep Polymers Limited,CHEMICALS,Industrial & Basic Chemicals,PLASTICS & POLYMERS,Engineered Polymers & Compounding,corrected,polymer masterbatches,https://stockanalysis.com/quote/nse/DEEP/company/
+DEEPA,Deepa Jewellers Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/DEEPA/company/
+DHABRIYA,Dhabriya Polywood Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,BUILDING MATERIALS,Building Materials,corrected,PVC building products,https://stockanalysis.com/quote/nse/DHABRIYA/company/
+DHARARAIL,Dhara Rail Projects Limited,RAILWAYS,Railway Signaling & Track EPC,RAILWAYS,Railway Signaling & Track EPC,retained,,https://stockanalysis.com/quote/nse/DHARARAIL/company/
+DHATRE,Dhatre Udyog Limited,STEEL,Secondary Steel & TMT Rebars,STEEL,Secondary Steel & TMT Rebars,retained,,https://stockanalysis.com/quote/nse/DHATRE/company/
+DHOOTTRANS,Dhoot Transmission Limited,ELECTRICAL EQUIPMENT,Power Transformers & Electrical Equipment,AUTO ANCILLARIES,Auto Electrical & Wiring Harness,corrected,automotive wiring harnesses,https://stockanalysis.com/quote/nse/DHOOTTRANS/company/
+DISAQ,Disa India Limited,CAPITAL GOODS & MACHINERY,Foundry Equipment & Shot Blasting,CAPITAL GOODS & MACHINERY,Foundry Equipment & Shot Blasting,retained,,https://stockanalysis.com/quote/nse/DISAQ/company/
+DOLLEX,Dollex Agrotech Limited,SUGAR & BIO-ETHANOL,Sugar Refining & Bio-Ethanol,SUGAR & BIO-ETHANOL,Sugar Refining & Bio-Ethanol,retained,,https://stockanalysis.com/quote/nse/DOLLEX/company/
+DSFCL,DCM Shriram Fine Chemicals Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/DSFCL/company/
+E2ERAIL,E To E Transportation Infrastructure Limited,RAILWAYS,Railway Signaling & Track EPC,RAILWAYS,Railway Signaling & Track EPC,retained,,https://stockanalysis.com/quote/nse/E2ERAIL/company/
+EASTWEST,East West Freight Carriers Limited,LOGISTICS & SUPPLY CHAIN,Road Freight & Surface Transport,LOGISTICS & SUPPLY CHAIN,Road Freight & Surface Transport,retained,,https://stockanalysis.com/quote/nse/EASTWEST/company/
+EBIX,EBIX Limited,IT SERVICES,Enterprise Software & SaaS,IT SERVICES,Enterprise Software & SaaS,retained,,https://stockanalysis.com/quote/nse/EBIX/company/
+ECOFUEL,Eco Fuel Systems (India) Limited,AUTO ANCILLARIES,Precision Auto Engine Components,AUTO ANCILLARIES,Precision Auto Engine Components,retained,,https://stockanalysis.com/quote/nse/ECOFUEL/company/
+ECORECO,Eco Recycling Limited,SERVICES & MEDIA,E-Waste & Recycling,SERVICES & MEDIA,E-Waste & Recycling,retained,,https://stockanalysis.com/quote/nse/ECORECO/company/
+EDELALTS,EAAA India Alternatives Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,CAPITAL MARKETS,Mutual Fund Asset Managers (AMC),closest peer,alternative asset management,https://stockanalysis.com/quote/nse/EDELALTS/company/
+EKI,EKI Energy Services Limited,POWER,Conventional Thermal & Fossil Power,PROFESSIONAL & CONSUMER SERVICES,Management Consultancy & Advisory,closest peer,carbon advisory,https://stockanalysis.com/quote/nse/EKI/company/
+ELANTAS,Elantas Beck India Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/ELANTAS/company/
+ELCIDIN,EL CID Investments Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Investment & Treasury Holding Companies,corrected,equity investments,https://stockanalysis.com/quote/nse/ELCIDIN/company/
+ELEVATE,Elevate Campuses Limited,EDUCATION & EDTECH,Education Academies & Publishing,EDUCATION & EDTECH,Education Academies & Publishing,retained,,https://stockanalysis.com/quote/nse/ELEVATE/company/
+ELITECON,Elitecon International Limited,FMCG & PERSONAL CARE,Tobacco Products,FMCG & PERSONAL CARE,Tobacco Products,retained,,https://stockanalysis.com/quote/nse/ELITECON/company/
+EMPIND,Empire Industries Limited,CAPITAL GOODS & MACHINERY,Heavy Process Plant Equipment,PAPER & PACKAGING,Rigid Packaging & IML,closest peer,glass containers,https://stockanalysis.com/quote/nse/EMPIND/company/
+EMPOWER,Empower India Limited,POWER,Conventional Thermal & Fossil Power,IT SERVICES,Mid-Tier IT & Digital Solutions,corrected,IT infrastructure and energy,https://insights.dsij.in/dsijarticledetail/empower-india-targets-ai-and-robotics-integration-market-through-partnership-led-model-59965
+ENCUBE,Encube Ethicals Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/ENCUBE/company/
+ENKEIWHEL,Enkei Wheels (India) Limited,AUTO ANCILLARIES,Auto Castings & Heavy Forgings,AUTO ANCILLARIES,Auto Castings & Heavy Forgings,retained,,https://stockanalysis.com/quote/nse/ENKEIWHEL/company/
+ENNATURE,Ennature Bio Pharma Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,API & Bulk Drugs,corrected,botanical drug ingredients,https://stockanalysis.com/quote/nse/ENNATURE/company/
+EPWINDIA,EPW India Limited,IT SERVICES,IT Hardware & Refurbishment,IT SERVICES,IT Hardware & Refurbishment,retained,,https://stockanalysis.com/quote/nse/EPWINDIA/company/
+ESDS,ESDS Software Solution Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,DATA CENTERS & CLOUD,"AI Solutions, Analytics & Cloud Data",corrected,cloud and data centres,https://stockanalysis.com/quote/nse/ESDS/company/
+ESFL,Essen Speciality Films Limited,PLASTICS & POLYMERS,Plastic Homeware & Films,PLASTICS & POLYMERS,Plastic Homeware & Films,retained,,https://stockanalysis.com/quote/nse/ESFL/company/
+EVENTIONS,Eventions Limited,SERVICES & MEDIA,Advertising & Digital Marketing,PROFESSIONAL & CONSUMER SERVICES,Events & Experiences,corrected,event management,https://stockanalysis.com/quote/nse/EVENTIONS/company/
+EVONILE,Evonile Pharma Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/EVONILE/company/
+FASCINATE,Fascinate Textiles Limited,TEXTILES,Garments & Apparel Exports,TEXTILES,Garments & Apparel Exports,retained,,https://stockanalysis.com/quote/nse/FASCINATE/company/
+FEDDERSHOL,Fedders Holding Limited,CONSUMER DURABLES,Air Conditioners & Commercial HVAC,PROFESSIONAL & CONSUMER SERVICES,Management Consultancy & Advisory,corrected,transaction advisory,https://stockanalysis.com/quote/nse/FEDDERSHOL/company/
+FERMENTA,Fermenta Biotech Limited,PHARMACEUTICALS,Biopharma & Biosimilars,PHARMACEUTICALS,Biopharma & Biosimilars,retained,,https://stockanalysis.com/quote/nse/FERMENTA/company/
+FIBE,Social Worth Technologies Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Consumer Lending & BNPL FinTech,corrected,digital loans,https://stockanalysis.com/quote/nse/FIBE/company/
+FOODLINK,Foodlink F&B Holdings (India) Limited,HOTELS & HOSPITALITY,Quick Service Restaurants (QSR),HOTELS & HOSPITALITY,Quick Service Restaurants (QSR),retained,,https://stockanalysis.com/quote/nse/FOODLINK/company/
+FRACTAL,Fractal Analytics Limited,DATA CENTERS & CLOUD,"AI Solutions, Analytics & Cloud Data",DATA CENTERS & CLOUD,"AI Solutions, Analytics & Cloud Data",retained,,https://stockanalysis.com/quote/nse/FRACTAL/company/
+FREDUN,Fredun Pharmaceuticals Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/FREDUN/company/
+FRONTSP,Frontier Springs Limited,RAILWAYS,"Rolling Stock, Wagons & Vande Bharat Trainsets",RAILWAYS,"Rolling Stock, Wagons & Vande Bharat Trainsets",retained,,https://stockanalysis.com/quote/nse/FRONTSP/company/
+FUSIONCX,Fusion CX Limited,SERVICES & MEDIA,Business Process Management (BPM),SERVICES & MEDIA,Business Process Management (BPM),retained,,https://stockanalysis.com/quote/nse/FUSIONCX/company/
+GAJA,Gaja Alternative Asset Management Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,CAPITAL MARKETS,Mutual Fund Asset Managers (AMC),closest peer,private equity funds,https://stockanalysis.com/quote/nse/GAJA/company/
+GAUDIUMIVF,Gaudium IVF and Women Health Limited,HEALTHCARE SERVICES,Medical Clinics & Equipment,HEALTHCARE SERVICES,Medical Clinics & Equipment,retained,,https://stockanalysis.com/quote/nse/GAUDIUMIVF/company/
+GENXAI,GenXAI Analytics Limited,DATA CENTERS & CLOUD,"AI Solutions, Analytics & Cloud Data",DATA CENTERS & CLOUD,"AI Solutions, Analytics & Cloud Data",retained,,https://stockanalysis.com/quote/nse/GENXAI/company/
+GERMAN,German Green Steel and Power Limited,STEEL,Secondary Steel & TMT Rebars,STEEL,Secondary Steel & TMT Rebars,retained,,https://stockanalysis.com/quote/nse/GERMAN/company/
+GICL,Globe International Carriers Limited,LOGISTICS & SUPPLY CHAIN,3PL Logistics & Fleet Haulage,LOGISTICS & SUPPLY CHAIN,3PL Logistics & Fleet Haulage,retained,,https://stockanalysis.com/quote/nse/GICL/company/
+GJL,Grover Jewells Limited,JEWELLERY,Bridal Gold Jewellery & Retail Showrooms,JEWELLERY,Bridal Gold Jewellery & Retail Showrooms,retained,,https://stockanalysis.com/quote/nse/GJL/company/
+GKB,GKB Ophthalmics Limited,PHARMACEUTICALS,Finished Formulations,HEALTHCARE SERVICES,Medical Devices & Consumables,corrected,ophthalmic lenses,https://stockanalysis.com/quote/nse/GKB/company/
+GKSL,Gujarat Kidney And Super Speciality Limited,HEALTHCARE SERVICES,Tertiary Hospitals & Clinics,HEALTHCARE SERVICES,Tertiary Hospitals & Clinics,retained,,https://stockanalysis.com/quote/nse/GKSL/company/
+GLASSWALL,Glass Wall Systems (India) Limited,BUILDING MATERIALS,Architectural Glass & Windows,BUILDING MATERIALS,Architectural Glass & Windows,retained,,https://stockanalysis.com/quote/nse/GLASSWALL/company/
+GNRL,Gujarat Natural Resources Limited,OIL & GAS,Oil & Gas Exploration (E&P),OIL & GAS,Oil & Gas Exploration (E&P),retained,,https://stockanalysis.com/quote/nse/GNRL/company/
+GOODYEAR,Goodyear India Limited,TYRES & RUBBER,Automotive Radials & Off-Highway Tyres,TYRES & RUBBER,Automotive Radials & Off-Highway Tyres,retained,,https://stockanalysis.com/quote/nse/GOODYEAR/company/
+GRADIENTE,Gradiente Infotainment Limited,MEDIA & ENTERTAINMENT,Film Theatres & Broadcast Media,MEDIA & ENTERTAINMENT,Film Theatres & Broadcast Media,retained,,https://stockanalysis.com/quote/nse/GRADIENTE/company/
+GRANDOAK,Grand Oak Canyons Distillery Limited,SUGAR & BIO-ETHANOL,Sugar Refining & Bio-Ethanol,SUGAR & BIO-ETHANOL,Sugar Refining & Bio-Ethanol,review,conflicting legacy and post-acquisition profiles,https://stockanalysis.com/quote/nse/GRANDOAK/company/
+GRAUWEIL,Grauer & Weil India Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/GRAUWEIL/company/
+GRAVISSHO,Graviss Hospitality Limited,HOTELS & HOSPITALITY,Quick Service Restaurants (QSR),HOTELS & HOSPITALITY,Luxury Hotels & Resorts,corrected,hotel operator,https://stockanalysis.com/quote/nse/GRAVISSHO/company/
+GREENASIA,Green Asia Impex Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Seafood & Marine Exports,corrected,frozen seafood exports,https://stockanalysis.com/quote/nse/GREENASIA/company/
+GSPCROP,GSP Crop Science Limited,AGRICULTURE & AGROCHEMICALS,Crop Protection Agrochemicals,AGRICULTURE & AGROCHEMICALS,Crop Protection Agrochemicals,retained,,https://stockanalysis.com/quote/nse/GSPCROP/company/
+GSPLTRANS,GSPL Transmission Limited,OIL & GAS,Gas Transmission Pipelines,OIL & GAS,Gas Transmission Pipelines,retained,,https://stockanalysis.com/quote/nse/GSPLTRANS/company/
+GUJVICTORY,Gujarat Victory Forgings Limited,CAPITAL GOODS & MACHINERY,Precision Castings & Forgings,CAPITAL GOODS & MACHINERY,Precision Castings & Forgings,retained,,https://stockanalysis.com/quote/nse/GUJVICTORY/company/
+GYFTR,Gyftr Limited,IT SERVICES,Enterprise Software & SaaS,IT SERVICES,Enterprise Software & SaaS,retained,,https://stockanalysis.com/quote/nse/GYFTR/company/
+HALDER,Halder Venture Limited,RICE,Rice Processing & Exports,RICE,Rice Processing & Exports,review,,https://nsearchives.nseindia.com/annual_reports/AR_30333_HALDER_2025_2026_A_18545177_13082026184849.pdf#page=169
+HALDYNGL,Haldyn Glass Limited,BUILDING MATERIALS,Architectural Glass & Windows,PAPER & PACKAGING,Rigid Packaging & IML,closest peer,glass bottles,https://stockanalysis.com/quote/nse/HALDYNGL/company/
+HAMPTON,Hampton Sky Realty Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/HAMPTON/company/
+HAPPY,Happy Steels Limited,AUTO ANCILLARIES,Auto Castings & Heavy Forgings,AUTO ANCILLARIES,Auto Castings & Heavy Forgings,retained,,https://stockanalysis.com/quote/nse/HAPPY/company/
+HARITIND,Harit Industries Limited,TEXTILES,Home Textiles,TEXTILES,Home Textiles,retained,,https://stockanalysis.com/quote/nse/HARITIND/company/
+HAWKINCOOK,Hawkins Cookers Limited,CONSUMER DURABLES,Kitchen Homeware & Cookware,CONSUMER DURABLES,Kitchen Homeware & Cookware,retained,,https://stockanalysis.com/quote/nse/HAWKINCOOK/company/
+HAZOOR,Hazoor Multi Projects Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,retained,,https://stockanalysis.com/quote/nse/HAZOOR/company/
+HBESD,HB Estate Developers Limited,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,retained,,https://stockanalysis.com/quote/nse/HBESD/company/
+HBPOR,HB Portfolio Limited,FINANCE & NBFC,Investment & Treasury Holding Companies,FINANCE & NBFC,Investment & Treasury Holding Companies,retained,,https://stockanalysis.com/quote/nse/HBPOR/company/
+HDFIRE,HD Fire Protect Limited,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,retained,,https://stockanalysis.com/quote/nse/HDFIRE/company/
+HEGRAPHITE,HEG Limited,CHEMICALS,Carbon & Petroleum Products,CHEMICALS,Carbon & Petroleum Products,retained,,https://stockanalysis.com/quote/nse/HEGRAPHITE/company/
+HEROMOTORS,Hero Motors Limited,AUTO ANCILLARIES,Auto Transmission & Driveline,AUTO ANCILLARIES,Auto Transmission & Driveline,retained,,https://stockanalysis.com/quote/nse/HEROMOTORS/company/
+HEXAGON,Hexagon Nutrition Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/HEXAGON/company/
+HGSINDIALT,HGS (India) Limited,ELECTRICAL EQUIPMENT,Smart Meters & Instrumentation,ELECTRICAL EQUIPMENT,Smart Meters & Instrumentation,retained,,https://stockanalysis.com/quote/nse/HGSINDIALT/company/
+HIMALAYAN,Himalayan Solar Limited,RENEWABLE ENERGY,Solar PV & Green Hydrogen,RENEWABLE ENERGY,Solar EPC & Project Development,corrected,solar installations,https://stockanalysis.com/quote/nse/HIMALAYAN/company/
+HINDADH,Hindustan Adhesives Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/HINDADH/company/
+HINDALUMI,Hind Aluminium Industries Limited,ALUMINIUM & COPPER,Primary Aluminium,ALUMINIUM & COPPER,Primary Aluminium,retained,,https://stockanalysis.com/quote/nse/HINDALUMI/company/
+HORIZONIND,Horizon Industrial Parks Limited,REAL ESTATE,Industrial Parks & Special Economic Zones,REAL ESTATE,Industrial Parks & Special Economic Zones,retained,,https://stockanalysis.com/quote/nse/HORIZONIND/company/
+HOTELPOLO,Hotel Polo Towers Limited,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,retained,,https://stockanalysis.com/quote/nse/HOTELPOLO/company/
+HRYNSHP,Hariyana Ship Breakers Limited,SHIPBUILDING & PORTS,Marine Offshore Vessels & Tugs,METALS & FABRICATION,Metals & Fabrication,closest peer,ship recycling and steel recovery,https://www.hariyanagroup.com/company-profile.html
+HTEL,Hy-Tech Engineers Limited,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,retained,,https://stockanalysis.com/quote/nse/HTEL/company/
+ICELCO,IC Electricals Company Limited,RAILWAYS,Railway Signalling & Technology Systems,RAILWAYS,Railway Signalling & Technology Systems,retained,,https://stockanalysis.com/quote/nse/ICELCO/company/
+IGLSPIRITS,IGL Spirits Limited,BEVERAGES & DISTILLERIES,IMFL Spirits & Distilleries,BEVERAGES & DISTILLERIES,IMFL Spirits & Distilleries,retained,,https://stockanalysis.com/quote/nse/IGLSPIRITS/company/
+IIRM,IIRM Holdings India Limited,INSURANCE,General & Health Insurance,INSURANCE,General & Health Insurance,review,,https://financialfilings.com/filings/iirm-holdings-india-limited/annual-report/2026/49934081/
+INA,Insolation Energy Limited,RENEWABLE ENERGY,Solar PV & Green Hydrogen,RENEWABLE ENERGY,Solar PV & Green Hydrogen,retained,,https://stockanalysis.com/quote/nse/INA/company/
+INCRDFIN,InCred Holdings Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://www.incredholdings.com/
+INDOKEM,Indokem Limited,CHEMICALS,Pigments & Dyes,CHEMICALS,Pigments & Dyes,retained,,https://stockanalysis.com/quote/nse/INDOKEM/company/
+INDOMIM,INDO-MIM Limited,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,retained,,https://stockanalysis.com/quote/nse/INDOMIM/company/
+INDPRUD,Industrial & Prudential Investment Company Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/INDPRUD/company/
+INDTONER,Indian Toners & Developers Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/INDTONER/company/
+INFINIUM,Infinium Pharmachem Limited,PHARMACEUTICALS,API & Bulk Drugs,PHARMACEUTICALS,API & Bulk Drugs,retained,,https://stockanalysis.com/quote/nse/INFINIUM/company/
+INNOVISION,Innovision Limited,SERVICES & MEDIA,Staffing & Workforce Security,SERVICES & MEDIA,Staffing & Workforce Security,retained,,https://stockanalysis.com/quote/nse/INNOVISION/company/
+INTEGRIS,Integris Medtech Limited,HEALTHCARE SERVICES,Medical Devices & Consumables,HEALTHCARE SERVICES,Medical Devices & Consumables,retained,,https://stockanalysis.com/quote/nse/INTEGRIS/company/
+INVPRECQ,Investment & Precision Castings Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,CAPITAL GOODS & MACHINERY,Precision Castings & Forgings,corrected,investment casting,https://stockanalysis.com/quote/nse/INVPRECQ/company/
+IPRINGLTD,IP Rings Limited,AUTO ANCILLARIES,Precision Powertrain Engine Components,AUTO ANCILLARIES,Precision Powertrain Engine Components,retained,,https://stockanalysis.com/quote/nse/IPRINGLTD/company/
+ISTLTD,I S T Limited,AUTO ANCILLARIES,Precision Powertrain Engine Components,AUTO ANCILLARIES,Precision Powertrain Engine Components,retained,,https://stockanalysis.com/quote/nse/ISTLTD/company/
+ITL,ITL Industries Limited,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,retained,,https://stockanalysis.com/quote/nse/ITL/company/
+IWP,The Indian Wood Products Company Limited,PAPER & PACKAGING,Paperboard & Packaging Cartons,FOOD PROCESSING,Specialty Ingredients & Flavours,closest peer,katha extracts,https://stockanalysis.com/quote/nse/IWP/company/
+JENBURPH,Jenburkt Pharmaceuticals Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/JENBURPH/company/
+JKSHAH,J.K.Shah Commerce Education Limited,EDUCATION & EDTECH,Education Academies & Publishing,EDUCATION & EDTECH,Education Academies & Publishing,retained,,https://stockanalysis.com/quote/nse/JKSHAH/company/
+JNPR,Juniper Green Energy Limited,RENEWABLE ENERGY,Green Energy Generation (IPP),RENEWABLE ENERGY,Green Energy Generation (IPP),retained,,https://stockanalysis.com/quote/nse/JNPR/company/
+JPL,Jio Platforms Limited,TELECOM,Telecom Cellular Operators,TELECOM,Telecom Cellular Operators,retained,,https://stockanalysis.com/quote/nse/JPL/company/
+JSIPL,Jindal Supreme (India) Limited,STEEL,Secondary Steel & TMT Rebars,STEEL,Steel Pipes & Tubes,corrected,steel pipes,https://stockanalysis.com/quote/nse/JSIPL/company/
+JYOTIRES,Jyoti Resins & Adhesives Limited,CHEMICALS,Industrial & Basic Chemicals,CHEMICALS,Industrial & Basic Chemicals,retained,,https://stockanalysis.com/quote/nse/JYOTIRES/company/
+KAMAHOLD,Kama Holdings Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Core Investment & Holding Companies,corrected,holding company,https://stockanalysis.com/quote/nse/KAMAHOLD/company/
+KAMANWALA,Kamanwala Housing Construction Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/KAMANWALA/company/
+KANCHI,Kanchi Karpooram Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/KANCHI/company/
+KANCOTEA,Kanco Tea & Industries Limited,TEA & COFFEE,Tea Plantations & Packaging,TEA & COFFEE,Tea Plantations & Packaging,retained,,https://stockanalysis.com/quote/nse/KANCOTEA/company/
+KANOHAR,Kanohar Electricals Limited,ELECTRICAL EQUIPMENT,Power & Distribution Transformers,ELECTRICAL EQUIPMENT,Power & Distribution Transformers,retained,,https://stockanalysis.com/quote/nse/KANOHAR/company/
+KARAMTARA,Karamtara Engineering Limited,ELECTRICAL EQUIPMENT,Transmission Towers & Grid Equipment,RENEWABLE ENERGY,Renewable Energy & Solar,corrected,solar mounting structures,https://stockanalysis.com/quote/nse/KARAMTARA/company/
+KDGREEN,KD Green Industries Limited,TEXTILES,Garments & Apparel Exports,BUILDING MATERIALS,Building Materials,corrected,construction rebar,https://stockanalysis.com/quote/nse/KDGREEN/company/
+KENNAMET,Kennametal India Limited,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,retained,,https://stockanalysis.com/quote/nse/KENNAMET/company/
+KHAZANCHI,Khazanchi Jewellers Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/KHAZANCHI/company/
+KHERIAAUTO,Kheria Autocomp Limited,AUTO ANCILLARIES,Precision Auto Engine Components,AUTO ANCILLARIES,Plastic Auto Components & Interiors,corrected,moulded auto components,https://stockanalysis.com/quote/nse/KHERIAAUTO/company/
+KIRANVYPAR,Kiran Vyapar Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://files.tijorifinance.com/insight/india/9747/Annual%20Report/AR-26.pdf#page=96
+KIRLFER,Kirloskar Ferrous Industries Limited,STEEL,Secondary Steel & TMT Rebars,METALS & FABRICATION,Metal Casting & Foundry,corrected,iron castings,https://stockanalysis.com/quote/nse/KIRLFER/company/
+KISSHT,OnEMI Technology Solutions Limited,FINANCE & NBFC,Consumer Lending & BNPL FinTech,FINANCE & NBFC,Consumer Lending & BNPL FinTech,retained,,https://stockanalysis.com/quote/nse/KISSHT/company/
+KJMCFIN,KJMC Financial Services Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/KJMCFIN/company/
+KLBRENG-B,Kilburn Engineering Limited,CAPITAL GOODS & MACHINERY,Process Plant & Industrial Equipment,CAPITAL GOODS & MACHINERY,Process Plant & Industrial Equipment,retained,,https://www.plenitude.co.in/pages/klbreng-b-share-price
+KMCSHIL,K M C Speciality Hospitals (India) Limited,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,retained,,https://stockanalysis.com/quote/nse/KMCSHIL/company/
+KNACK,Knack Packaging Limited,PAPER & PACKAGING,Paperboard & Packaging Cartons,PAPER & PACKAGING,Paperboard & Packaging Cartons,retained,,https://stockanalysis.com/quote/nse/KNACK/company/
+KOTIC,Kothari Industrial Corporation Limited,CHEMICALS,Specialty Chemicals,FERTILIZERS,Fertilizers & Soil Nutrients,corrected,fertilisers,https://stockanalysis.com/quote/nse/KOTIC/company/
+KOTYARK,Kotyark Industries Limited,RENEWABLE ENERGY,Biofuels & Biomass,RENEWABLE ENERGY,Biofuels & Biomass,retained,,https://stockanalysis.com/quote/nse/KOTYARK/company/
+KOVAI,Kovai Medical Center & Hospital Limited,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,retained,,https://stockanalysis.com/quote/nse/KOVAI/company/
+KPL,Kwality Pharmaceuticals Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/KPL/company/
+KRISHNADEF,Krishna Defence And Allied Industries Limited,DEFENCE & AEROSPACE,Precision Defence Machining,DEFENCE & AEROSPACE,Precision Defence Machining,retained,,https://stockanalysis.com/quote/nse/KRISHNADEF/company/
+KRMAYURVED,KRM Ayurveda Limited,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,retained,,https://stockanalysis.com/quote/nse/KRMAYURVED/company/
+KSE,KSE Limited,FOOD PROCESSING,Packaged Foods & Snacks,AGRICULTURE & AGRI-INPUTS,Animal Feed & Nutrition,corrected,cattle feed,https://stockanalysis.com/quote/nse/KSE/company/
+KUSUMGAR,Kusumgar Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Specialty Textiles & Industrial Fabrics,corrected,technical fabrics,https://stockanalysis.com/quote/nse/KUSUMGAR/company/
+KWIL,Kwality Wall's (India) Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Dairy Products,corrected,ice cream,https://stockanalysis.com/quote/nse/KWIL/company/
+LADDERUP,Ladderup Finance Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,CAPITAL MARKETS,Stockbroking & Wealth Management,retained,,https://stockanalysis.com/quote/nse/LADDERUP/company/
+LAHOTIOV,Lahoti Overseas Limited,TEXTILES,Garments & Apparel Exports,TEXTILES,Garments & Apparel Exports,retained,,https://stockanalysis.com/quote/nse/LAHOTIOV/company/
+LAKSHMIMIL,Lakshmi Mills Company Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/LAKSHMIMIL/company/
+LALBABA,Lalbaba Engineering Limited,STEEL,Steel Pipes & Tubes,STEEL,Steel Pipes & Tubes,retained,,https://stockanalysis.com/quote/nse/LALBABA/company/
+LALITHAA,Lalithaa Jewellery Mart Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/LALITHAA/company/
+LANCER,Lancer Container Lines Limited,LOGISTICS & SUPPLY CHAIN,Container Rail & Dry Ports,LOGISTICS & SUPPLY CHAIN,Container Rail & Dry Ports,retained,,https://stockanalysis.com/quote/nse/LANCER/company/
+LASERPOWER,Laser Power & Infra Limited,POWER,Conventional Thermal & Fossil Power,CONSUMER ELECTRICALS,Wires & Cables,corrected,cables and conductors,https://stockanalysis.com/quote/nse/LASERPOWER/company/
+LCCPROJECT,LCC Projects Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,retained,,https://stockanalysis.com/quote/nse/LCCPROJECT/company/
+LCL,Lohia Corp Limited,CAPITAL GOODS & MACHINERY,Heavy Process Plant Equipment,CAPITAL GOODS & MACHINERY,Heavy Process Plant Equipment,retained,,https://stockanalysis.com/quote/nse/LCL/company/
+LEAPIND,LEAP India Limited,CAPITAL GOODS & MACHINERY,Plastics Processing Machinery,LOGISTICS & SUPPLY CHAIN,Integrated Supply Chain & 3PL,corrected,supply chain pooling,https://stockanalysis.com/quote/nse/LEAPIND/company/
+LEENEE,Lee & Nee Softwares Exports Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/LEENEE/company/
+LKPSEC,LKP Securities Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,CAPITAL MARKETS,Stockbroking & Wealth Management,retained,,https://stockanalysis.com/quote/nse/LKPSEC/company/
+LOANFRONT,Vaibhav Vyapaar Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Consumer Lending & BNPL FinTech,corrected,digital lending,https://stockanalysis.com/quote/nse/LOANFRONT/company/
+LOTUSCHO,Lotus Chocolate Company Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Packaged Foods & Snacks,retained,,https://stockanalysis.com/quote/nse/LOTUSCHO/company/
+LUMINO,Lumino Industries Limited,CONSUMER ELECTRICALS,Wires & Cables,CONSUMER ELECTRICALS,Wires & Cables,retained,,https://stockanalysis.com/quote/nse/LUMINO/company/
+MADHAVIPL,Madhav Infra Projects Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,retained,,https://stockanalysis.com/quote/nse/MADHAVIPL/company/
+MADHURKNIT,Madhur Knit Crafts Limited,TEXTILES,Home Textiles,TEXTILES,Home Textiles,retained,,https://stockanalysis.com/quote/nse/MADHURKNIT/company/
+MAFATIND,Mafatlal Industries Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/MAFATIND/company/
+MAHACOAL,Mahanadi Coalfields Limited,MINING & MINERALS,Coal Mining,MINING & MINERALS,Coal Mining,retained,,https://stockanalysis.com/quote/nse/MAHACOAL/company/
+MAJESAUT,Majestic Auto Limited,AUTOMOBILE,Two-Wheelers & Motorcycles,REAL ESTATE,Commercial Office & Mixed-Use Real Estate,closest peer,facility rental,https://stockanalysis.com/quote/nse/MAJESAUT/company/
+MAKERSL,Makers Laboratories Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/MAKERSL/company/
+MANIKA,Manika Plastech Limited,PAPER & PACKAGING,Moulded Plastics & Packaging,PAPER & PACKAGING,Moulded Plastics & Packaging,retained,,https://stockanalysis.com/quote/nse/MANIKA/company/
+MANILAM,Manilam Industries India Limited,BUILDING MATERIALS,Plywood & Laminates,BUILDING MATERIALS,Plywood & Laminates,retained,,https://stockanalysis.com/quote/nse/MANILAM/company/
+MANIPALHOS,Manipal Health Enterprises Limited,HEALTHCARE SERVICES,Tertiary Hospitals & Clinics,HEALTHCARE SERVICES,Tertiary Hospitals & Clinics,retained,,https://stockanalysis.com/quote/nse/MANIPALHOS/company/
+MARSONS,Marsons Limited,ELECTRICAL EQUIPMENT,Heavy Switchgear & Automation,ELECTRICAL EQUIPMENT,Power & Distribution Transformers,corrected,transformers,https://stockanalysis.com/quote/nse/MARSONS/company/
+MARUSHIKA,Marushika Technology Limited,IT SERVICES,IT Distribution & Enterprise Infra,IT SERVICES,IT Distribution & Enterprise Infra,retained,,https://stockanalysis.com/quote/nse/MARUSHIKA/company/
+MATANGI,Matangi Rubber Limited,TYRES & RUBBER,Industrial Rubber Products,TYRES & RUBBER,Industrial Rubber Products,retained,,https://stockanalysis.com/quote/nse/MATANGI/company/
+MAXENGS,Maxwell Engineering Solutions Limited,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,retained,,https://stockanalysis.com/quote/nse/MAXENGS/company/
+MCCHRLS-B,Mac Charles India Limited,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,REAL ESTATE,Commercial Office & Mixed-Use Real Estate,closest peer,rental property and electricity,https://financialfilings.com/filings/mac-charles-india-ltd/annual-report/2026/49320314/
+MEDICAPQ,Medi Caps Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://financialfilings.com/filings/medi-caps-ltd/annual-report/2026/57449369/
+MEHTAHITEC,Mehta Hitech Industries Limited,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,CNC Machine Tools & Precision Machining,corrected,CNC and laser machines,https://stockanalysis.com/quote/nse/MEHTAHITEC/company/
+MENNPIS,Menon Pistons Limited,AUTO ANCILLARIES,Auto Engine Components,AUTO ANCILLARIES,Auto Engine Components,retained,,https://stockanalysis.com/quote/nse/MENNPIS/company/
+MERCANTILE,Mercantile Ventures Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,PROFESSIONAL & CONSUMER SERVICES,Staffing & Security Services,corrected,security and rental services,https://stockanalysis.com/quote/nse/MERCANTILE/company/
+MERCURYEV,Mercury Ev-Tech Limited,AUTOMOBILE,Electric Vehicles (EV),AUTOMOBILE,Electric Vehicles (EV),retained,,https://stockanalysis.com/quote/nse/MERCURYEV/company/
+METALIC,Metalic Technoforge Limited,CAPITAL GOODS & MACHINERY,Precision Castings & Forgings,CAPITAL GOODS & MACHINERY,Precision Castings & Forgings,retained,,https://stockanalysis.com/quote/nse/METALIC/company/
+METROGLOBL,Metroglobal Limited,COMMERCIAL TRADING,Commodity & Wholesale Trading,COMMERCIAL TRADING,Commodity & Wholesale Trading,retained,,https://stockanalysis.com/quote/nse/METROGLOBL/company/
+MIIL,Meghna Infracon Infrastructure Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,REAL ESTATE,Residential Real Estate,corrected,property development,https://stockanalysis.com/quote/nse/MIIL/company/
+MILEGEARS,Milestone Gears Limited,AUTO ANCILLARIES,Auto Transmission & Driveline,AUTO ANCILLARIES,Auto Transmission & Driveline,retained,,https://stockanalysis.com/quote/nse/MILEGEARS/company/
+MILKYMIST,Milky Mist Dairy Food Limited,DAIRY & MILK PRODUCTS,Baby & Infant Nutrition,DAIRY & MILK PRODUCTS,Liquid Milk & Value-Added Dairy,corrected,dairy products,https://stockanalysis.com/quote/nse/MILKYMIST/company/
+MINALIND,Minal Industries Limited,JEWELLERY,Bridal Gold Jewellery & Retail Showrooms,JEWELLERY,Bridal Gold Jewellery & Retail Showrooms,retained,,https://stockanalysis.com/quote/nse/MINALIND/company/
+MITSU,Mitsu Chem Plast Limited,PAPER & PACKAGING,Moulded Plastics & Packaging,PAPER & PACKAGING,Moulded Plastics & Packaging,retained,,https://stockanalysis.com/quote/nse/MITSU/company/
+MKEXIM,M.K. Exim (India) Limited,TEXTILES,Garments & Apparel Exports,TEXTILES,Garments & Apparel Exports,retained,,https://stockanalysis.com/quote/nse/MKEXIM/company/
+MKJEWELS,M. K. Sons Fine Jewels Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/MKJEWELS/company/
+MLKFOOD,Milkfood Limited,FOOD PROCESSING,Dairy Products,FOOD PROCESSING,Dairy Products,retained,,https://stockanalysis.com/quote/nse/MLKFOOD/company/
+MMWL,Media Matrix Worldwide Limited,MEDIA & ENTERTAINMENT,Digital Content & OTT Platforms,MEDIA & ENTERTAINMENT,Digital Content & OTT Platforms,retained,,https://stockanalysis.com/quote/nse/MMWL/company/
+MOBILISE,Mobilise App Lab Limited,IT SERVICES,Enterprise Software & SaaS,IT SERVICES,Enterprise Software & SaaS,retained,,https://stockanalysis.com/quote/nse/MOBILISE/company/
+MOHITE,Mohite Industries Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/MOHITE/company/
+MOLBIO,Molbio Diagnostics Limited,HEALTHCARE SERVICES,Diagnostic & Pathology Labs,HEALTHCARE SERVICES,Medical Devices & Consumables,corrected,point of care diagnostics,https://stockanalysis.com/quote/nse/MOLBIO/company/
+MOMSBELIEF,Rays of Belief Limited,HEALTHCARE SERVICES,Medical Clinics & Equipment,HEALTHCARE SERVICES,Medical Clinics & Equipment,retained,,https://stockanalysis.com/quote/nse/MOMSBELIEF/company/
+MONEYVIEW,Moneyview Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Consumer Lending & BNPL FinTech,corrected,online finance,https://stockanalysis.com/quote/nse/MONEYVIEW/company/
+MONOMARK,Monomark Engineering (India) Limited,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,retained,,https://stockanalysis.com/quote/nse/MONOMARK/company/
+MPDL,MPDL Limited,REAL ESTATE,Residential Townships & Commercial REITs,REAL ESTATE,Residential Townships & Commercial REITs,retained,,https://stockanalysis.com/quote/nse/MPDL/company/
+MPIMANIPAL,Manipal Payment and Identity Solutions Limited,SERVICES & MEDIA,Business Process Management (BPM),FINTECH & PAYMENTS,Credit Cards & Payment Services,closest peer,payment cards,https://stockanalysis.com/quote/nse/MPIMANIPAL/company/
+MSL,Mangalam Seeds Limited,AGRICULTURE & AGROCHEMICALS,Hybrid Seeds & Agri Inputs,AGRICULTURE & AGROCHEMICALS,Hybrid Seeds & Agri Inputs,retained,,https://stockanalysis.com/quote/nse/MSL/company/
+MUKESHB,Mukesh Babu Financial Services Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/MUKESHB/company/
+MVELECTRO,MV Electrosystems Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,ELECTRICAL EQUIPMENT,Power Electronics & UPS,corrected,power electronics,https://stockanalysis.com/quote/nse/MVELECTRO/company/
+MYSORPETRO,Mysore Petro Chemicals Limited,CHEMICALS,Industrial & Basic Chemicals,CHEMICALS,Industrial & Basic Chemicals,retained,,https://stockanalysis.com/quote/nse/MYSORPETRO/company/
+NATIONSTD,National Standard (India) Limited,AUTO ANCILLARIES,Auto Transmission & Driveline,REAL ESTATE,Residential Real Estate,corrected,property development,https://stockanalysis.com/quote/nse/NATIONSTD/company/
+NEAGI,Neelamalai Agro Industries Limited,TEA & COFFEE,Tea & Coffee Plantations,TEA & COFFEE,Tea & Coffee Plantations,retained,,https://stockanalysis.com/quote/nse/NEAGI/company/
+NFPSAMPOOR,NFP Sampoorna Foods Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Packaged Foods & Snacks,retained,,https://stockanalysis.com/quote/nse/NFPSAMPOOR/company/
+NICCOPAR,Nicco Parks & Resorts Limited,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,"Gaming, Casinos & Entertainment",closest peer,amusement parks,https://stockanalysis.com/quote/nse/NICCOPAR/company/
+NILE,Nile Limited,METALS & FABRICATION,Zinc & Non-Ferrous Alloys,METALS & FABRICATION,Zinc & Non-Ferrous Alloys,retained,,https://stockanalysis.com/quote/nse/NILE/company/
+NIMBSPROJ,Nimbus Projects Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/NIMBSPROJ/company/
+NIRLON,Nirlon Limited,REAL ESTATE,Residential Townships & Commercial REITs,REAL ESTATE,Industrial Parks & Special Economic Zones,corrected,IT parks,https://stockanalysis.com/quote/nse/NIRLON/company/
+NITTAGELA,Nitta Gelatin India Limited,FOOD PROCESSING,Specialty Ingredients & Flavours,FOOD PROCESSING,Specialty Ingredients & Flavours,retained,,https://stockanalysis.com/quote/nse/NITTAGELA/company/
+NITYAS,Nityas Gems and Jewellery Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Diamond & Studded Jewellery,corrected,lab-grown jewellery,https://stockanalysis.com/quote/nse/NITYAS/company/
+NTCIND,NTC Industries Limited,FMCG & PERSONAL CARE,Tobacco Products,FMCG & PERSONAL CARE,Tobacco Products,retained,,https://stockanalysis.com/quote/nse/NTCIND/company/
+ODYCORP,Odyssey Corporation Limited,MEDIA & ENTERTAINMENT,Film Theatres & Broadcast Media,MEDIA & ENTERTAINMENT,Film Theatres & Broadcast Media,review,,https://files.tijorifinance.com/insight/india/4144/Annual%20Report/AR-26.pdf#page=15
+OLIL,Oneclick Logistics India Limited,LOGISTICS & SUPPLY CHAIN,Freight Forwarding & Multi-Modal Cargo,LOGISTICS & SUPPLY CHAIN,Freight Forwarding & Multi-Modal Cargo,retained,,https://stockanalysis.com/quote/nse/OLIL/company/
+OMNI,Omnitech Engineering Limited,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,retained,,https://stockanalysis.com/quote/nse/OMNI/company/
+OMPOWER,Om Power Transmission Limited,POWER,Conventional Thermal & Fossil Power,CONSTRUCTION & INFRASTRUCTURE,Power Transmission Line EPC,corrected,power transmission EPC,https://stockanalysis.com/quote/nse/OMPOWER/company/
+ONEGLOBAL,One Global Service Provider Limited,TELECOM,Optical Fiber & Telecom Infrastructure,HEALTHCARE SERVICES,Diagnostic & Pathology Labs,corrected,diagnostic services,https://stockanalysis.com/quote/nse/ONEGLOBAL/company/
+ONIXSOLAR,Onix Solar Energy Limited,RENEWABLE ENERGY,Solar PV & Green Hydrogen,RENEWABLE ENERGY,Solar PV & Green Hydrogen,retained,,https://stockanalysis.com/quote/nse/ONIXSOLAR/company/
+OPTIFIN,Optimus Finance Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/OPTIFIN/company/
+OPTIMYSTIX,Optimystix Entertainment India Limited,MEDIA & ENTERTAINMENT,Television Broadcasting & OTT,MEDIA & ENTERTAINMENT,Television Broadcasting & OTT,retained,,https://stockanalysis.com/quote/nse/OPTIMYSTIX/company/
+ORIENTCABL,Orient Cables (India) Limited,CONSUMER ELECTRICALS,Wires & Cables,CONSUMER ELECTRICALS,Wires & Cables,retained,,https://stockanalysis.com/quote/nse/ORIENTCABL/company/
+ORIRAIL,Oriental Rail Infrastructure Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,RAILWAYS,"Rolling Stock, Wagons & Vande Bharat Trainsets",closest peer,rail coach interiors,https://stockanalysis.com/quote/nse/ORIRAIL/company/
+PACIFICI,Pacific Industries Limited,MINING & MINERALS,Industrial Minerals,MINING & MINERALS,Industrial Minerals,retained,,https://stockanalysis.com/quote/nse/PACIFICI/company/
+PANCHMAHQ,Panchmahal Steel Limited,STEEL,Secondary Steel & TMT Rebars,STEEL,Stainless Steel & Special Alloys,corrected,stainless products,https://stockanalysis.com/quote/nse/PANCHMAHQ/company/
+PANORAMA,Panorama Studios International Limited,MEDIA & ENTERTAINMENT,Film Theatres & Broadcast Media,MEDIA & ENTERTAINMENT,Film Production & Distribution,corrected,film distribution,https://stockanalysis.com/quote/nse/PANORAMA/company/
+PAPADMALJI,Papadmalji Agro Foods Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Packaged Foods & Snacks,retained,,https://stockanalysis.com/quote/nse/PAPADMALJI/company/
+PARASHLTH,Paras Healthcare Limited,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,HEALTHCARE SERVICES,Hospitals & Healthcare Chains,retained,,https://stockanalysis.com/quote/nse/PARASHLTH/company/
+PARIN,Parin Enterprises Limited,CONSUMER DURABLES,Furniture & Mattresses,CONSUMER DURABLES,Furniture & Mattresses,retained,,https://stockanalysis.com/quote/nse/PARIN/company/
+PARNAXLAB,Parnax Lab Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/PARNAXLAB/company/
+PBMPOLY,PBM Polytex Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/PBMPOLY/company/
+PERMAGN,Permanent Magnets Limited,METALS & FABRICATION,Metals & Fabrication,METALS & FABRICATION,Metals & Fabrication,retained,,https://stockanalysis.com/quote/nse/PERMAGN/company/
+PERNIASPOP,Purple Style Labs Limited,RETAIL,Fashion Apparel Retail,RETAIL,Fashion Apparel Retail,retained,,https://stockanalysis.com/quote/nse/PERNIASPOP/company/
+PHOENXINTL,Phoenix International Limited,FOOTWEAR,Sports & Athleisure Footwear,REAL ESTATE,Commercial Office & Mixed-Use Real Estate,corrected,property leasing,https://stockanalysis.com/quote/nse/PHOENXINTL/company/
+PIONRINV,Pioneer Investcorp Limited,CAPITAL MARKETS,Wealth Broking & Advisory,CAPITAL MARKETS,Investment Banking & Advisory,corrected,investment banking,https://stockanalysis.com/quote/nse/PIONRINV/company/
+PML,Paul Merchants Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,CAPITAL MARKETS,Forex & Currency Exchange,corrected,foreign exchange,https://files.tijorifinance.com/insight/india/11120/Annual%20Report/AR-26.pdf#page=99
+PNGSREVA,PNGS Reva Diamond Jewellery Limited,JEWELLERY,Diamond & Studded Jewellery,JEWELLERY,Diamond & Studded Jewellery,retained,,https://stockanalysis.com/quote/nse/PNGSREVA/company/
+POEL,POCL Enterprises Limited,METALS & FABRICATION,Zinc & Non-Ferrous Alloys,METALS & FABRICATION,Zinc & Non-Ferrous Alloys,retained,,https://stockanalysis.com/quote/nse/POEL/company/
+POLYSPIN,Polyspin Exports Limited,PAPER & PACKAGING,Flexible Packaging Films,PAPER & PACKAGING,Flexible Packaging Films,retained,,https://stockanalysis.com/quote/nse/POLYSPIN/company/
+POOJALOGIS,Pooja Logistics Limited,LOGISTICS & SUPPLY CHAIN,3PL Logistics & Fleet Haulage,LOGISTICS & SUPPLY CHAIN,3PL Logistics & Fleet Haulage,retained,,https://stockanalysis.com/quote/nse/POOJALOGIS/company/
+POWERICA,Powerica Limited,POWER,Conventional Thermal & Fossil Power,ELECTRICAL EQUIPMENT,Power Generation Equipment,corrected,diesel generators,https://stockanalysis.com/quote/nse/POWERICA/company/
+PRADPME,Pradeep Metals Limited,STEEL,Secondary Steel & TMT Rebars,CAPITAL GOODS & MACHINERY,Precision Castings & Forgings,corrected,steel forgings,https://stockanalysis.com/quote/nse/PRADPME/company/
+PRAMODINI,Pramodini Medicare Limited,HEALTHCARE SERVICES,Medical Clinics & Equipment,HEALTHCARE SERVICES,Medical Clinics & Equipment,retained,,https://stockanalysis.com/quote/nse/PRAMODINI/company/
+PRANAV,Pranav Constructions Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/PRANAV/company/
+PRASOLCHEM,Prasol Chemicals Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/PRASOLCHEM/company/
+PRAVEG,Praveg Limited,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,retained,,https://stockanalysis.com/quote/nse/PRAVEG/company/
+PREMCO,Premco Global Limited,TEXTILES,Garments & Apparel Exports,TEXTILES,Specialty Textiles & Industrial Fabrics,corrected,narrow fabrics,https://stockanalysis.com/quote/nse/PREMCO/company/
+PRIORITY,Priority Jewels Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Diamond & Studded Jewellery,corrected,diamond jewellery,https://stockanalysis.com/quote/nse/PRIORITY/company/
+PRISMOYO,Oravel Stays Limited,ONLINE TICKETING & TRAVEL,Online Travel Agency (OTA) & Flight Booking,ONLINE TICKETING & TRAVEL,Online Travel Agency (OTA) & Flight Booking,retained,,https://stockanalysis.com/quote/nse/PRISMOYO/company/
+PRISMX,Prismx Global Ventures Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/PRISMX/company/
+PROPSHOP,Propshop Events and Exhibitions Limited,PROFESSIONAL & CONSUMER SERVICES,Events & Experiences,PROFESSIONAL & CONSUMER SERVICES,Events & Experiences,retained,,https://stockanalysis.com/quote/nse/PROPSHOP/company/
+QLINE,Q-Line Biotech Limited,HEALTHCARE SERVICES,Medical Devices & Consumables,HEALTHCARE SERVICES,Medical Devices & Consumables,retained,,https://stockanalysis.com/quote/nse/QLINE/company/
+QMSMEDI,QMS Medical Allied Services Limited,HEALTHCARE SERVICES,Medical Clinics & Equipment,HEALTHCARE SERVICES,Medical Clinics & Equipment,retained,,https://stockanalysis.com/quote/nse/QMSMEDI/company/
+QUALIANCE,Qualiance International Limited,TEXTILES,Garments & Apparel Exports,TEXTILES,Garments & Apparel Exports,retained,,https://stockanalysis.com/quote/nse/QUALIANCE/company/
+QUINT,Quint Digital Limited,MEDIA & ENTERTAINMENT,News Broadcasting & Digital Media,MEDIA & ENTERTAINMENT,News Broadcasting & Digital Media,retained,,https://stockanalysis.com/quote/nse/QUINT/company/
+RAJPALAYAM,Rajapalayam Mills Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/RAJPALAYAM/company/
+RAMBHAJO,Advit Jewels Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/RAMBHAJO/company/
+RAVITA,Ravita Engineering Services Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,retained,,https://stockanalysis.com/quote/nse/RAVITA/company/
+RENTOMOJO,Rentomojo Limited,SERVICES & MEDIA,Consumer Internet Platforms & Apps,SERVICES & MEDIA,Consumer Internet Platforms & Apps,retained,,https://stockanalysis.com/quote/nse/RENTOMOJO/company/
+RFBL,RFBL Flexi Pack Limited,PAPER & PACKAGING,Flexible Packaging Films,PAPER & PACKAGING,Flexible Packaging Films,retained,,https://stockanalysis.com/quote/nse/RFBL/company/
+RIR,RIR Power Electronics Limited,POWER,Conventional Thermal & Fossil Power,ELECTRICAL EQUIPMENT,Power Electronics & UPS,corrected,power semiconductors,https://stockanalysis.com/quote/nse/RIR/company/
+RKFAL,R.K. Fashion Accessories Limited,TEXTILES,Garments & Apparel Exports,JEWELLERY,Silver & Fashion Gemstones,closest peer,imitation jewellery,https://stockanalysis.com/quote/nse/RKFAL/company/
+RMC,RMC Switchgears Limited,AUTO ANCILLARIES,Auto Lighting & Electricals,ELECTRICAL EQUIPMENT,Heavy Switchgear & Automation,corrected,switchgear,https://stockanalysis.com/quote/nse/RMC/company/
+RRECL,RDB Real Estate Constructions Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/RRECL/company/
+RRIL,RRIL Limited,REAL ESTATE,Residential Townships & Commercial REITs,REAL ESTATE,Residential Townships & Commercial REITs,review,,https://stockanalysis.com/quote/nse/RRIL/company/
+RSDFIN,RSD Finance Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/RSDFIN/company/
+RSL,Rajputana Stainless Limited,STEEL,Secondary Steel & TMT Rebars,STEEL,Stainless Steel & Special Alloys,corrected,stainless steel,https://stockanalysis.com/quote/nse/RSL/company/
+RTSPOWR,RTS Power Corporation Limited,ELECTRICAL EQUIPMENT,Power Transformers & Electrical Equipment,ELECTRICAL EQUIPMENT,Power Transformers & Electrical Equipment,retained,,https://stockanalysis.com/quote/nse/RTSPOWR/company/
+RUNWALENTR,Runwal Enterprises Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/RUNWALENTR/company/
+SAB,SAB Industries Limited,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,CONSTRUCTION & INFRASTRUCTURE,Civil & Commercial Construction,retained,,https://stockanalysis.com/quote/nse/SAB/company/
+SAHLIBHFI,Shalibhadra Finance Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Vehicle Finance,corrected,vehicle finance,https://stockanalysis.com/quote/nse/SAHLIBHFI/company/
+SAICAPI,Sai Capital Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/SAICAPI/company/
+SAIPARENT,Sai Parenterals Limited,PHARMACEUTICALS,CDMO & Sterile Injectables,PHARMACEUTICALS,CDMO & Sterile Injectables,retained,,https://stockanalysis.com/quote/nse/SAIPARENT/company/
+SAMBANDAM,Sambandam Spinning Mills Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/SAMBANDAM/company/
+SAPPL,Shree Ajit Pulp & Paper Limited,PAPER & PACKAGING,Paperboard & Packaging Cartons,PAPER & PACKAGING,Paperboard & Packaging Cartons,retained,,https://stockanalysis.com/quote/nse/SAPPL/company/
+SAYAJIHOTL,Sayaji Hotels Limited,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,retained,,https://stockanalysis.com/quote/nse/SAYAJIHOTL/company/
+SAYAJIIND,Sayaji Industries Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Starch & Glucose Derivatives,corrected,starch derivatives,https://stockanalysis.com/quote/nse/SAYAJIIND/company/
+SBIFUNDS,SBI Funds Management Limited,CAPITAL MARKETS,Mutual Fund Asset Managers (AMC),CAPITAL MARKETS,Mutual Fund Asset Managers (AMC),retained,,https://stockanalysis.com/quote/nse/SBIFUNDS/company/
+SBTAPES,Shree Balajee Tapes and Packaging Limited,PAPER & PACKAGING,Flexible Packaging Films,PAPER & PACKAGING,Flexible Packaging Films,retained,,https://stockanalysis.com/quote/nse/SBTAPES/company/
+SCANSTL,Scan Steels Limited,STEEL,Secondary Steel & TMT Rebars,STEEL,Secondary Steel & TMT Rebars,retained,,https://stockanalysis.com/quote/nse/SCANSTL/company/
+SEDEMAC,SEDEMAC Mechatronics Limited,AUTO ANCILLARIES,Auto Lighting & Electricals,AUTO ANCILLARIES,Auto Lighting & Electricals,retained,,https://stockanalysis.com/quote/nse/SEDEMAC/company/
+SEIL,Shanti Educational Initiatives Limited,EDUCATION & EDTECH,Education Academies & Publishing,EDUCATION & EDTECH,Education Academies & Publishing,retained,,https://seil.one/about-us/
+SEKURITIND,Saint Gobain Sekurit India Limited,AUTO ANCILLARIES,Auto Glass & Safety Systems,AUTO ANCILLARIES,Auto Glass & Safety Systems,retained,,https://stockanalysis.com/quote/nse/SEKURITIND/company/
+SFABTECH,Shreyas Fabtech Limited,METALS & FABRICATION,Precision Metal Fabrication,METALS & FABRICATION,Precision Metal Fabrication,retained,,https://stockanalysis.com/quote/nse/SFABTECH/company/
+SFCTECH,SFC Environmental Technologies Limited,WATER TREATMENT,"Industrial Effluent, Desalination & ZLD",WATER TREATMENT,"Industrial Effluent, Desalination & ZLD",retained,,https://stockanalysis.com/quote/nse/SFCTECH/company/
+SGLRES,SGL Resources Limited,MINING & MINERALS,Industrial Minerals,IT SERVICES,Enterprise Software & SaaS,corrected,GIS software,https://stockanalysis.com/quote/nse/SGLRES/company/
+SGRL,Shree Ganesh Remedies Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Pharmaceutical Intermediates,corrected,pharmaceutical intermediates,https://stockanalysis.com/quote/nse/SGRL/company/
+SHADOWFAX,Shadowfax Technologies Limited,LOGISTICS & SUPPLY CHAIN,Last Mile & Quick Commerce Logistics,LOGISTICS & SUPPLY CHAIN,Last Mile & Quick Commerce Logistics,retained,,https://stockanalysis.com/quote/nse/SHADOWFAX/company/
+SHAHINVEST,Shah Investor's Home Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,CAPITAL MARKETS,Stockbroking & Wealth Management,retained,,https://stockanalysis.com/quote/nse/SHAHINVEST/company/
+SHANKESH,Shankesh Jewellers Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/SHANKESH/company/
+SHANTIINOR,Shanti Inorganics Limited,CHEMICALS,Industrial & Basic Chemicals,CHEMICALS,Industrial & Basic Chemicals,retained,,https://stockanalysis.com/quote/nse/SHANTIINOR/company/
+SHARDUL,Shardul Securities Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,CAPITAL MARKETS,Stockbroking & Wealth Management,retained,,https://stockanalysis.com/quote/nse/SHARDUL/company/
+SHBAJRG,Shri Bajrang Alliance Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Packaged Foods & Snacks,review,,https://www.indiainfoline.com/company/shri-bajrang-alliance-ltd/management-discussions
+SHERVANI,Shervani Industrial Syndicate Limited,REAL ESTATE,Residential Townships & Commercial REITs,REAL ESTATE,Residential Townships & Commercial REITs,retained,,https://stockanalysis.com/quote/nse/SHERVANI/company/
+SHILGRAVQ,Shilp Gravures Limited,CAPITAL GOODS & MACHINERY,Heavy Process Plant Equipment,CAPITAL GOODS & MACHINERY,Heavy Process Plant Equipment,retained,,https://stockanalysis.com/quote/nse/SHILGRAVQ/company/
+SHINDL,Sharat Industries Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Seafood & Marine Exports,corrected,shrimp farming,https://stockanalysis.com/quote/nse/SHINDL/company/
+SHIPROCKET,Shiprocket Limited,LOGISTICS & SUPPLY CHAIN,Integrated Supply Chain & 3PL,LOGISTICS & SUPPLY CHAIN,Integrated Supply Chain & 3PL,retained,,https://stockanalysis.com/quote/nse/SHIPROCKET/company/
+SHIVAAGRO,Shiva Global Agro Industries Limited,CHEMICALS,Complex Fertilizers & Soil Nutrients,CHEMICALS,Complex Fertilizers & Soil Nutrients,retained,,https://stockanalysis.com/quote/nse/SHIVAAGRO/company/
+SHIVACEM,Shiva Cement Limited,CEMENT,Regional Cement & RMC,CEMENT,Regional Cement & RMC,retained,,https://stockanalysis.com/quote/nse/SHIVACEM/company/
+SHRADDHA,Shraddha Prime Projects Limited,REAL ESTATE,Residential Townships & Commercial REITs,REAL ESTATE,Residential Townships & Commercial REITs,retained,,https://stockanalysis.com/quote/nse/SHRADDHA/company/
+SHREEDHAR,Shreedhar Spinners Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/SHREEDHAR/company/
+SHREESIDHI,Shree Siddhivinayak Greentech Industries Limited,COMMERCIAL TRADING,Commodity & Wholesale Trading,SUGAR & BIO-ETHANOL,Sugar Refining & Bio-Ethanol,corrected,jaggery and sugar,https://stockanalysis.com/quote/nse/SHREESIDHI/company/
+SHRIKRISH,Shri Krishna Devcon Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/SHRIKRISH/company/
+SHRJAGP,Shri Jagdamba Polymers Limited,CHEMICALS,Industrial & Basic Chemicals,TEXTILES,Specialty Textiles & Industrial Fabrics,corrected,technical textiles,https://stockanalysis.com/quote/nse/SHRJAGP/company/
+SHUKRAMED,Shukra Medtech Limited,HEALTHCARE SERVICES,Medical Clinics & Equipment,HEALTHCARE SERVICES,Medical Clinics & Equipment,review,pharmaceutical formulations,https://nsearchives.nseindia.com/corporate/SHUKRA_04112026205115_Outcome_shukra_sw.pdf#page=11
+SHYAMDHANI,Shyam Dhani Industries Limited,FOOD PROCESSING,Packaged Foods & Snacks,FOOD PROCESSING,Packaged Foods & Snacks,retained,,https://stockanalysis.com/quote/nse/SHYAMDHANI/company/
+SICAGEN,Sicagen India Limited,LOGISTICS & SUPPLY CHAIN,Industrial Distribution & Logistics,BUILDING MATERIALS,Building Materials,corrected,building supplies,https://stockanalysis.com/quote/nse/SICAGEN/company/
+SIEL,Superior Industrial Enterprises Limited,FOOD PROCESSING,Edible Oils & Vanaspati,PAPER & PACKAGING,Paperboard & Packaging Cartons,corrected,corrugated packaging,https://stockanalysis.com/quote/nse/SIEL/company/
+SIKA,Sika Interplant Systems Limited,DEFENCE & AEROSPACE,Aerospace Components & Maintenance,DEFENCE & AEROSPACE,Aerospace Components & Maintenance,retained,,https://stockanalysis.com/quote/nse/SIKA/company/
+SILLVERTON,Sillverton Industries Limited,PAPER & PACKAGING,Paperboard & Packaging Cartons,PAPER & PACKAGING,Paperboard & Packaging Cartons,retained,,https://stockanalysis.com/quote/nse/SILLVERTON/company/
+SIMCA,Simca Advertising Limited,SERVICES & MEDIA,Advertising & Digital Marketing,SERVICES & MEDIA,Advertising & Digital Marketing,retained,,https://stockanalysis.com/quote/nse/SIMCA/company/
+SIMPLXREA,Simplex Realty Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/SIMPLXREA/company/
+SINGERIND,Singer India Limited,CONSUMER DURABLES,Home Appliances (White Goods),CONSUMER DURABLES,Home Appliances (White Goods),retained,,https://stockanalysis.com/quote/nse/SINGERIND/company/
+SKCIL,Shri Keshav Cements and Infra Limited,CEMENT,Regional Cement & RMC,CEMENT,Regional Cement & RMC,retained,,https://stockanalysis.com/quote/nse/SKCIL/company/
+SKYTECH,Skytech Infinite Platform Limited,ELECTRICAL EQUIPMENT,Heavy Switchgear & Automation,ELECTRICAL EQUIPMENT,Heavy Switchgear & Automation,retained,,https://stockanalysis.com/quote/nse/SKYTECH/company/
+SKYWAYS,Skyways Air Services Limited,LOGISTICS & SUPPLY CHAIN,Freight Forwarding & Multi-Modal Cargo,LOGISTICS & SUPPLY CHAIN,Freight Forwarding & Multi-Modal Cargo,retained,,https://stockanalysis.com/quote/nse/SKYWAYS/company/
+SMT,Sahajanand Medical Technologies Limited,HEALTHCARE SERVICES,Medical Devices & Consumables,HEALTHCARE SERVICES,Medical Devices & Consumables,retained,,https://stockanalysis.com/quote/nse/SMT/company/
+SOCL,Sundrex Oil Company Limited,OIL & GAS,Lubricants & Specialty Oils,OIL & GAS,Lubricants & Specialty Oils,retained,,https://stockanalysis.com/quote/nse/SOCL/company/
+SONA,Sonaselection India Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/SONA/company/
+SONAL,Sonal Mercantile Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/SONAL/company/
+SPCON,Srinibas Pradhan Constructions Limited,CONSTRUCTION & INFRASTRUCTURE,Roads & Highways EPC,CONSTRUCTION & INFRASTRUCTURE,Roads & Highways EPC,retained,,https://stockanalysis.com/quote/nse/SPCON/company/
+SPECTRAA,SpectraA Technology Solutions Limited,CAPITAL GOODS & MACHINERY,Process Plant & Industrial Equipment,CAPITAL GOODS & MACHINERY,Process Plant & Industrial Equipment,retained,,https://stockanalysis.com/quote/nse/SPECTRAA/company/
+SPECTSTM,Spectrum Talent Management Limited,SERVICES & MEDIA,Staffing & Workforce Security,SERVICES & MEDIA,Staffing & Workforce Security,retained,,https://stockanalysis.com/quote/nse/SPECTSTM/company/
+SPELS,SPEL Semiconductor Limited,EMS & ELECTRONICS,Semiconductor Assembly & Packaging (OSAT),EMS & ELECTRONICS,Semiconductor Assembly & Packaging (OSAT),retained,,https://stockanalysis.com/quote/nse/SPELS/company/
+SRIKPRIND,Sri KPR Industries Limited,BUILDING MATERIALS,Plastic & CPVC Pipes,RENEWABLE ENERGY,Green Energy Generation (IPP),corrected,wind generation,https://stockanalysis.com/quote/nse/SRIKPRIND/company/
+SRIT,SRIT India Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/SRIT/company/
+SRTL,Shree Ram Twistex Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/SRTL/company/
+SSRETAIL,SS Retail Limited,RETAIL,Specialty Retail Boutiques,RETAIL,Specialty Retail Boutiques,retained,,https://stockanalysis.com/quote/nse/SSRETAIL/company/
+STEAMHOUSE,Steamhouse India Limited,CAPITAL GOODS & MACHINERY,Process Plant & Industrial Equipment,CAPITAL GOODS & MACHINERY,Process Plant & Industrial Equipment,retained,,https://stockanalysis.com/quote/nse/STEAMHOUSE/company/
+STLSTRINF,Steel Strips Infrastructures Limited,STEEL,Secondary Steel & TMT Rebars,REAL ESTATE,Residential Real Estate,corrected,infrastructure and property,https://stockanalysis.com/quote/nse/STLSTRINF/company/
+STRIDERS,Striders Impex Limited,PROFESSIONAL & CONSUMER SERVICES,Staffing & Security Services,RETAIL,Specialty Retail,closest peer,toys and merchandise,https://stockanalysis.com/quote/nse/STRIDERS/company/
+SUDARSHAN,Sudarshan Pharma Industries Limited,PHARMACEUTICALS,Finished Formulations,CHEMICALS,Specialty Chemicals,corrected,specialty chemicals,https://stockanalysis.com/quote/nse/SUDARSHAN/company/
+SUMAX,Sumax Engineering Limited,AUTO ANCILLARIES,Precision Auto Engine Components,AUTO ANCILLARIES,Precision Auto Engine Components,retained,,https://stockanalysis.com/quote/nse/SUMAX/company/
+SUMEDHA,Sumedha Fiscal Services Limited,CAPITAL MARKETS,Wealth Broking & Advisory,CAPITAL MARKETS,Investment Banking & Advisory,corrected,investment banking,https://stockanalysis.com/quote/nse/SUMEDHA/company/
+SUNLOC,Sunil Healthcare Limited,PHARMACEUTICALS,Finished Formulations,PHARMACEUTICALS,Finished Formulations,retained,,https://stockanalysis.com/quote/nse/SUNLOC/company/
+SUNRAKSHAK,Sunrakshakk Industries India Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FMCG & PERSONAL CARE,Home & Personal Care Products,corrected,personal care and textiles,https://www.icicidirect.com/research/equity/rapid-results/sunrakshakk-industries-india-ltd
+SUNSHIEL,Sunshield Chemicals Limited,CHEMICALS,Industrial & Basic Chemicals,CHEMICALS,Specialty Chemicals,corrected,specialty chemicals,https://stockanalysis.com/quote/nse/SUNSHIEL/company/
+SUNSHINE,Sunshine Pictures Limited,MEDIA & ENTERTAINMENT,Film Production & Distribution,MEDIA & ENTERTAINMENT,Film Production & Distribution,retained,,https://stockanalysis.com/quote/nse/SUNSHINE/company/
+SUPTANERY,Super Tannery Limited,FOOTWEAR,Sports & Athleisure Footwear,FOOTWEAR,Sports & Athleisure Footwear,retained,,https://stockanalysis.com/quote/nse/SUPTANERY/company/
+SURYALA,Suryalata Spinning Mills Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Synthetic Fiber & Polyester Weaving,corrected,synthetic yarn,https://stockanalysis.com/quote/nse/SURYALA/company/
+SVATANTRA,Svatantra Microfin Limited,FINANCE & NBFC,Microfinance (MFI),FINANCE & NBFC,Microfinance (MFI),retained,,https://stockanalysis.com/quote/nse/SVATANTRA/company/
+SVGLOBAL,S V Global Mill Limited,REAL ESTATE,Residential Townships & Commercial REITs,REAL ESTATE,Residential Townships & Commercial REITs,retained,,https://stockanalysis.com/quote/nse/SVGLOBAL/company/
+SWARA,Swara Baby Products Limited,FMCG & PERSONAL CARE,Personal Care & Soaps,FMCG & PERSONAL CARE,Personal Care & Soaps,retained,,https://stockanalysis.com/quote/nse/SWARA/company/
+SWARAJ,Swaraj Suiting Limited,TEXTILES,Garments & Apparel Exports,TEXTILES,Garments & Apparel Exports,retained,,https://stockanalysis.com/quote/nse/SWARAJ/company/
+SWARNSAR,Swarnsarita Jewels India Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Gold Jewellery & Retail,retained,,https://stockanalysis.com/quote/nse/SWARNSAR/company/
+SWASTIKAIN,Swastika Infra Limited,CONSTRUCTION & INFRASTRUCTURE,Power Transmission Line EPC,CONSTRUCTION & INFRASTRUCTURE,Power Transmission Line EPC,retained,,https://stockanalysis.com/quote/nse/SWASTIKAIN/company/
+SWISSMLTRY,Swiss Military Consumer Goods Limited,CONSUMER DURABLES,Luggage & Travel Gear,CONSUMER DURABLES,Luggage & Travel Gear,retained,,https://stockanalysis.com/quote/nse/SWISSMLTRY/company/
+SYMBIOTEC,Symbiotec Pharmalab Limited,PHARMACEUTICALS,API & Bulk Drugs,PHARMACEUTICALS,API & Bulk Drugs,retained,,https://stockanalysis.com/quote/nse/SYMBIOTEC/company/
+TAALTECH,Taal Tech Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Engineering & R&D Services (ERDS),corrected,engineering design,https://stockanalysis.com/quote/nse/TAALTECH/company/
+TAMBOLIIN,Tamboli Industries Limited,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,CAPITAL GOODS & MACHINERY,Precision Machine Tools & Fasteners,retained,,https://stockanalysis.com/quote/nse/TAMBOLIIN/company/
+TANAA,Taneja Aerospace & Aviation Limited,DEFENCE & AEROSPACE,Aerospace Components & Maintenance,DEFENCE & AEROSPACE,Aerospace Components & Maintenance,retained,,https://stockanalysis.com/quote/nse/TANAA/company/
+TANFACIND,Tanfac Industries Limited,CHEMICALS,Fluorochemicals,CHEMICALS,Fluorochemicals,retained,,https://stockanalysis.com/quote/nse/TANFACIND/company/
+TCC,TCC Concept Limited,SERVICES & MEDIA,Staffing & Workforce Security,REAL ESTATE,Commercial Office & Mixed-Use Real Estate,corrected,commercial leasing,https://stockanalysis.com/quote/nse/TCC/company/
+TEAMTECH,Teamtech Formwork Solutions Limited,BUILDING MATERIALS,Building Materials,BUILDING MATERIALS,Building Materials,retained,,https://stockanalysis.com/quote/nse/TEAMTECH/company/
+TECHNOCRAF,Technocraft Ventures Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,WATER TREATMENT,Water Infrastructure EPC & Supply,corrected,water EPC,https://stockanalysis.com/quote/nse/TECHNOCRAF/company/
+TECHNVISN,TechNVision Ventures Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,IT SERVICES,Mid-Tier IT & Digital Solutions,corrected,IT services,https://stockanalysis.com/quote/nse/TECHNVISN/company/
+TEJA,Teja Engineering Industries Limited,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,CAPITAL GOODS & MACHINERY,Heavy Process Equipment & Machinery,retained,,https://stockanalysis.com/quote/nse/TEJA/company/
+TEMPSENS,Tempsens Instruments (India) Limited,ELECTRICAL EQUIPMENT,Smart Meters & Instrumentation,ELECTRICAL EQUIPMENT,Smart Meters & Instrumentation,retained,,https://stockanalysis.com/quote/nse/TEMPSENS/company/
+TERAI,Terai Tea Company Limited,TEA & COFFEE,Tea Plantations & Packaging,TEA & COFFEE,Tea Plantations & Packaging,retained,,https://stockanalysis.com/quote/nse/TERAI/company/
+TGVSL,TGV Sraac Limited,CHEMICALS,Industrial & Basic Chemicals,CHEMICALS,Industrial & Basic Chemicals,retained,,https://stockanalysis.com/quote/nse/TGVSL/company/
+THACKER,Thacker & Company Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,REAL ESTATE,Co-Working & Managed Office Spaces,closest peer,business centres alongside finance and trading,https://marketping.in/companies/thacker-co/financials
+THAKDEV,Thakkers Developers Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/THAKDEV/company/
+TIERAMET,Tieramet Limited,METALS & FABRICATION,Metals & Fabrication,ALUMINIUM & COPPER,Copper Recycling & Products,corrected,copper busbars,https://tieramet.com/company/
+TIMEX,Timex Group India Limited,RETAIL,Specialty Retail Boutiques,RETAIL,Specialty Retail Boutiques,retained,,https://stockanalysis.com/quote/nse/TIMEX/company/
+TMCINDIA,TMC Transformers (India) Limited,ELECTRICAL EQUIPMENT,Power & Distribution Transformers,ELECTRICAL EQUIPMENT,Power & Distribution Transformers,retained,,https://stockanalysis.com/quote/nse/TMCINDIA/company/
+TONBO,Tonbo Imaging India Limited,DEFENCE & AEROSPACE,Defence Electronics & Radars,DEFENCE & AEROSPACE,Defence Electronics & Radars,retained,,https://stockanalysis.com/quote/nse/TONBO/company/
+TOYAMSL,Toyam Sports Limited,SERVICES & MEDIA,Advertising & Digital Marketing,PROFESSIONAL & CONSUMER SERVICES,Events & Experiences,corrected,sports events,https://stockanalysis.com/quote/nse/TOYAMSL/company/
+TRANSCOR,Transcorp International Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,CAPITAL MARKETS,Forex & Currency Exchange,corrected,currency exchange,https://stockanalysis.com/quote/nse/TRANSCOR/company/
+TRANSPEK,Transpek Industry Limited,CHEMICALS,Specialty Chemicals,CHEMICALS,Specialty Chemicals,retained,,https://stockanalysis.com/quote/nse/TRANSPEK/company/
+TRAVELPLUS,Travelstack Tech Limited,ONLINE TICKETING & TRAVEL,Travel Tech & Revenue Management SaaS,ONLINE TICKETING & TRAVEL,Travel Tech & Revenue Management SaaS,retained,,https://stockanalysis.com/quote/nse/TRAVELPLUS/company/
+TRITONV,Triton Valves Limited,CAPITAL GOODS & MACHINERY,Pumps & Compressors,CAPITAL GOODS & MACHINERY,Pumps & Compressors,retained,,https://stockanalysis.com/quote/nse/TRITONV/company/
+TRIVENIPT,Triveni Power Transmission Limited,CAPITAL GOODS & MACHINERY,Precision Bearings & Motion Controls,CAPITAL GOODS & MACHINERY,Precision Bearings & Motion Controls,retained,,https://stockanalysis.com/quote/nse/TRIVENIPT/company/
+TURTLEMINT,Turtlemint Fintech Solutions Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINTECH & PAYMENTS,InsurTech & Digital Insurance,corrected,insurance platform,https://stockanalysis.com/quote/nse/TURTLEMINT/company/
+TUTIALKA,Tuticorin Alkali Chemicals & Fertilizers Limited,FERTILIZERS,Fertilizers & Soil Nutrients,CHEMICALS,Industrial & Basic Chemicals,corrected,alkalis,https://stockanalysis.com/quote/nse/TUTIALKA/company/
+UDAYJEW,Uday Jewellery Industries Limited,JEWELLERY,Gold Jewellery & Retail,JEWELLERY,Silver & Fashion Gemstones,closest peer,fashion jewellery,https://stockanalysis.com/quote/nse/UDAYJEW/company/
+UJINPHARMA,Ujin Pharma Limited,PHARMACEUTICALS,Pharmacy Retail & Distribution,PHARMACEUTICALS,Pharmacy Retail & Distribution,retained,,https://stockanalysis.com/quote/nse/UJINPHARMA/company/
+ULTRAMAR,Ultramarine & Pigments Limited,CHEMICALS,Pigments & Dyes,CHEMICALS,Pigments & Dyes,retained,,https://stockanalysis.com/quote/nse/ULTRAMAR/company/
+UPHOT,U P Hotels Limited,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,HOTELS & HOSPITALITY,Luxury Hotels & Resorts,retained,,https://stockanalysis.com/quote/nse/UPHOT/company/
+UTKAL,Utkal Speciality Industries India Limited,PAPER & PACKAGING,Paperboard & Packaging Cartons,PAPER & PACKAGING,Paperboard & Packaging Cartons,retained,,https://stockanalysis.com/quote/nse/UTKAL/company/
+VADILENT,Vadilal Enterprises Limited,FOOD PROCESSING,Dairy Products,FOOD PROCESSING,Dairy Products,retained,,https://stockanalysis.com/quote/nse/VADILENT/company/
+VALUE360,Value 360 Communications Limited,SERVICES & MEDIA,Advertising & Digital Marketing,SERVICES & MEDIA,Advertising & Digital Marketing,retained,,https://stockanalysis.com/quote/nse/VALUE360/company/
+VAML,Vedanta Aluminium Metal Limited,ALUMINIUM & COPPER,Primary Aluminium,ALUMINIUM & COPPER,Primary Aluminium,retained,,https://stockanalysis.com/quote/nse/VAML/company/
+VARMORA,Varmora Granito Limited,BUILDING MATERIALS,Ceramic Tiles & Sanitaryware,BUILDING MATERIALS,Ceramic Tiles & Sanitaryware,retained,,https://stockanalysis.com/quote/nse/VARMORA/company/
+VASUPRADA,Shri Vasuprada Plantations Limited,TEA & COFFEE,Tea Plantations & Packaging,TEA & COFFEE,Tea Plantations & Packaging,retained,,https://stockanalysis.com/quote/nse/VASUPRADA/company/
+VEDAVAAG,VEDAVAAG Systems Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/VEDAVAAG/company/
+VEDPOWER,Vedanta Power Limited,POWER,Conventional Thermal & Fossil Power,POWER,Conventional Thermal & Fossil Power,retained,,https://stockanalysis.com/quote/nse/VEDPOWER/company/
+VEEFIN,Veefin Solutions Limited,IT SERVICES,Financial Software & SaaS,IT SERVICES,Financial Software & SaaS,retained,,https://stockanalysis.com/quote/nse/VEEFIN/company/
+VEEGALAND,Veegaland Developers Limited,REAL ESTATE,Residential Real Estate,REAL ESTATE,Residential Real Estate,retained,,https://stockanalysis.com/quote/nse/VEEGALAND/company/
+VELJAN,Veljan Denison Limited,CAPITAL GOODS & MACHINERY,Industrial Compressors & Pumps,CAPITAL GOODS & MACHINERY,Industrial Compressors & Pumps,retained,,https://stockanalysis.com/quote/nse/VELJAN/company/
+VERITASFIN,Veritas Finance Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/VERITASFIN/company/
+VGCL,Vibrant Global Capital Limited,CAPITAL MARKETS,Stockbroking & Wealth Management,FINANCE & NBFC,Diversified Consumer & MSME NBFC,corrected,NBFC lending,https://stockanalysis.com/quote/nse/VGCL/company/
+VICTORYEV,Victory Electric Vehicles International Limited,AUTOMOBILE,Electric Vehicles (EV),AUTOMOBILE,Electric Vehicles (EV),retained,,https://stockanalysis.com/quote/nse/VICTORYEV/company/
+VIJSOLX,Vijay Solvex Limited,FOOD PROCESSING,Edible Oils & Vanaspati,FOOD PROCESSING,Edible Oils & Vanaspati,retained,,https://stockanalysis.com/quote/nse/VIJSOLX/company/
+VINOD,Vinod Texworld Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/VINOD/company/
+VIRTUALG,Virtual Global Education Limited,EDUCATION & EDTECH,Education Academies & Publishing,EDUCATION & EDTECH,Education Academies & Publishing,retained,,https://stockanalysis.com/quote/nse/VIRTUALG/company/
+VISHAL,Vishal Fabrics Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Cotton Spinning & Yarns,retained,,https://stockanalysis.com/quote/nse/VISHAL/company/
+VISL,Vedanta Iron and Steel Limited,STEEL,Secondary Steel & TMT Rebars,MINING & MINERALS,Iron Ore Mining,corrected,iron ore,https://stockanalysis.com/quote/nse/VISL/company/
+VITAL,Vital Chemtech Limited,CHEMICALS,Industrial & Basic Chemicals,CHEMICALS,Industrial & Basic Chemicals,retained,,https://stockanalysis.com/quote/nse/VITAL/company/
+VIVIANA,Viviana Power Tech Limited,POWER,Conventional Thermal & Fossil Power,CONSTRUCTION & INFRASTRUCTURE,Power Transmission Line EPC,corrected,transmission construction,https://stockanalysis.com/quote/nse/VIVIANA/company/
+VIVIDEL,Vivid Electromech Limited,EMS & ELECTRONICS,Domestic & Consumer Appliances EMS,ELECTRICAL EQUIPMENT,Heavy Switchgear & Automation,corrected,electrical panels,https://stockanalysis.com/quote/nse/VIVIDEL/company/
+VIVOBIOT,Vivo Bio Tech Limited,PHARMACEUTICALS,Contract Research & Biologicals,PHARMACEUTICALS,Contract Research & Biologicals,retained,,https://stockanalysis.com/quote/nse/VIVOBIOT/company/
+VMOBILE,Vinit Mobile Limited,RETAIL,Specialty Retail Boutiques,RETAIL,Specialty Retail Boutiques,retained,,https://stockanalysis.com/quote/nse/VMOBILE/company/
+VNL,Vishal Nirmiti Limited,BUILDING MATERIALS,Building Materials,RAILWAYS,Railway Signaling & Track EPC,closest peer,railway sleepers,https://stockanalysis.com/quote/nse/VNL/company/
+VOEPL,Virtuoso Optoelectronics Limited,EMS & ELECTRONICS,Commercial & Industrial Electronics EMS,EMS & ELECTRONICS,Domestic Consumer Appliance EMS (AC/TV/Washing Machines),corrected,white goods manufacturing,https://stockanalysis.com/quote/nse/VOEPL/company/
+VOGL,Vedanta Oil and Gas Limited,OIL & GAS,Refining & Petrochemicals,OIL & GAS,Oil & Gas Exploration (E&P),corrected,oil and gas exploration,https://stockanalysis.com/quote/nse/VOGL/company/
+VOITHPAPR,Voith Paper Fabrics India Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Specialty Textiles & Industrial Fabrics,corrected,paper machine fabrics,https://stockanalysis.com/quote/nse/VOITHPAPR/company/
+VPFL,Vedant Poly Fabs Limited,PAPER & PACKAGING,Flexible Packaging Films,PLASTICS & POLYMERS,Engineered Polymers & Compounding,corrected,polymer products,https://stockanalysis.com/quote/nse/VPFL/company/
+VTMLTD,VTM Limited,TEXTILES,Cotton Spinning & Yarns,TEXTILES,Home Textiles,corrected,woven home textiles,https://stockanalysis.com/quote/nse/VTMLTD/company/
+WATERBASE,Waterbase Limited,FOOD PROCESSING,Seafood & Aquafeed,FOOD PROCESSING,Seafood & Aquafeed,retained,,https://stockanalysis.com/quote/nse/WATERBASE/company/
+WATRANA,Watrana Rentals Limited,CAPITAL GOODS & MACHINERY,Material Handling & Cranes,CAPITAL GOODS & MACHINERY,Material Handling & Cranes,retained,,https://stockanalysis.com/quote/nse/WATRANA/company/
+WELSPLSOL,Welspun Specialty Solutions Limited,STEEL,Specialty Stainless & Alloy Steel,STEEL,Specialty Stainless & Alloy Steel,retained,,https://stockanalysis.com/quote/nse/WELSPLSOL/company/
+WHBRADY,WH Brady & Company Limited,CAPITAL GOODS & MACHINERY,Material Handling & Cranes,CAPITAL GOODS & MACHINERY,Material Handling & Cranes,retained,,https://stockanalysis.com/quote/nse/WHBRADY/company/
+WPIL,WPIL Limited,CAPITAL GOODS & MACHINERY,Industrial Compressors & Pumps,CAPITAL GOODS & MACHINERY,Industrial Compressors & Pumps,retained,,https://stockanalysis.com/quote/nse/WPIL/company/
+XTRANET,Xtranet Technologies Limited,IT SERVICES,Mid-Tier IT & Digital Solutions,IT SERVICES,Mid-Tier IT & Digital Solutions,retained,,https://stockanalysis.com/quote/nse/XTRANET/company/
+YAAP,Yaap Digital Limited,SERVICES & MEDIA,Advertising & Digital Marketing,SERVICES & MEDIA,Advertising & Digital Marketing,retained,,https://stockanalysis.com/quote/nse/YAAP/company/
+YOGI,Yogi Limited,REAL ESTATE,Residential Townships & Commercial REITs,COMMERCIAL TRADING,Commodity & Wholesale Trading,closest peer,traded goods dominate FY26 sales,https://files.tijorifinance.com/insight/india/1337/Annual%20Report/AR-26.pdf#page=157
+YOGIRAJ,Yogiraj Powertech Limited,CONSTRUCTION & INFRASTRUCTURE,Power Transmission Line EPC,CONSTRUCTION & INFRASTRUCTURE,Power Transmission Line EPC,retained,,https://stockanalysis.com/quote/nse/YOGIRAJ/company/
+ZETWERK,Zetwerk Manufacturing Businesses Limited,METALS & FABRICATION,Precision Metal Fabrication,METALS & FABRICATION,Precision Metal Fabrication,retained,,https://stockanalysis.com/quote/nse/ZETWERK/company/
+ZFSTEERING,ZF Steering Gear (India) Limited,AUTO ANCILLARIES,Auto Transmission & Driveline,AUTO ANCILLARIES,Steering Systems & Drivetrains,corrected,steering systems,https://stockanalysis.com/quote/nse/ZFSTEERING/company/
+ZSARACOM,Saraswati Commercial India Limited,FINANCE & NBFC,Diversified Consumer & MSME NBFC,FINANCE & NBFC,Diversified Consumer & MSME NBFC,retained,,https://stockanalysis.com/quote/nse/ZSARACOM/company/

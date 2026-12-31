@@ -178,9 +178,9 @@ export function Builder({
     );
   }
   return (
-    <details className="builder" open>
+    <details className="builder">
       <summary>
-        <SlidersHorizontal size={15} /> Custom scan · multiple timeframes
+        <SlidersHorizontal size={15} /> Custom scan {message.startsWith("Applied") ? "· Active" : "· multiple timeframes"}
       </summary>
       <fieldset disabled={busy}>
         <div className="tools">
