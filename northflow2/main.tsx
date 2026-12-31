@@ -92,6 +92,7 @@ export type Stock = Partial<Record<Horizon, number>> & {
 };
 type Market = {
   sectorHistory?: History;
+  coverage?: "analysis";
   tracking?: Tracking;
   tomorrow?: Candidate[] | null;
   day: string;
@@ -587,6 +588,10 @@ function App({ market: m }: { market: Market }) {
           </div>
         </div>
         {Quant && !replay && <Freshness day={m.day} />}
+        {m.coverage === "analysis" && <p role="status" style={{fontSize:13,color:"var(--muted)"}}>
+          Analysis only · Unadjusted market data and technical scans. Issuer history and corporate actions unverified.
+          Recommendations and tracking paused.
+        </p>}
         {status === "Update available" && (
           <button onClick={() => location.reload()}>
             New session available · Refresh
@@ -621,7 +626,7 @@ function App({ market: m }: { market: Market }) {
           </Suspense>
         ) : page === 7 ? (
           <>
-            {Quant && <button className="on" onClick={()=>{reset();nav(9)}}><TrendingUp size={16}/>Explore opportunities →</button>}
+            {Quant && <button className="on" onClick={()=>{reset();nav(9)}}><TrendingUp size={16}/>{m.coverage === "analysis" ? "Sector participation" : "Explore opportunities"} →</button>}
             <div className="moodstats">
               <div>
                 <TrendingUp />
@@ -1141,7 +1146,7 @@ function App({ market: m }: { market: Market }) {
                 Last 365 calendar days by NSE listing date, including transfers.
               </small>
             )}
-            {page === 0 && (
+            {page === 0 && m.coverage !== "analysis" && (
               <Tomorrow
                 tracking={m.tracking} data={m.tomorrow}
                 rows={rows}

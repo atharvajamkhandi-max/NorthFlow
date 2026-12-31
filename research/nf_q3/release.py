@@ -23,6 +23,27 @@ def check(site):
         raise ValueError("A dedicated Access-protected hostname is required")
 
 
+def require_protection(site, opener=None):
+    # A public hostname with a functioning authenticated status endpoint is
+    # insufficient. Fail closed before uploading when Access is missing.
+    from urllib.error import HTTPError
+    check(site)
+    client = opener or build_opener(NoRedirect)
+    for path in ["/", "/api/close-status", "/data/market.json", "/data/q2.json"]:
+        try:
+            with client.open(Request(site+path), timeout=20):
+                raise ValueError("Anonymous access permitted")
+        except HTTPError as exc:
+            location = urlsplit(exc.headers.get("Location", ""))
+            if exc.code in (401,403):
+                continue
+            if (exc.code in (302,303,307) and location.scheme == "https"
+                    and (location.hostname or "").endswith(".cloudflareaccess.com")
+                    and location.path.startswith("/cdn-cgi/access/login")):
+                continue
+            raise ValueError("Cannot establish Access protection") from None
+
+
 def get(path):
     origin = os.environ["NF_SITE"].rstrip("/")
     check(origin)
@@ -115,6 +136,11 @@ def main():
             or doc["day"] != expected(now())
         ):
             raise ValueError("Release gate failed")
+        require_protection(os.environ["NF_SITE"].rstrip("/"))
+        status = json.loads(get("/api/close-status"))
+        previous = s.get("version") or os.environ["NF_BASELINE_VERSION"]
+        if status["version"] != previous and not verify(doc):
+            raise ValueError("Unexpected active version. Reconcile before deployment")
         publish(s, doc)
     except Exception as e:
         status_error(s, e)

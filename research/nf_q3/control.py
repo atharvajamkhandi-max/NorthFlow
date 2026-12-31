@@ -1,5 +1,6 @@
 """Cold path runs with Python standard library only. Keep status in private Git."""
 
+import re
 import json, os, sys, tempfile, subprocess, hashlib
 from pathlib import Path
 from datetime import date, datetime, time, timedelta
@@ -55,7 +56,9 @@ def expected(at):
 
 def plan(prev, at, seed):
     target = expected(at)
-    if prev.get("stage") == "complete" and not prev.get("version"):
+    if prev.get("stage") == "complete" and (
+        not prev.get("version") or prev.get("published") != prev.get("sealed")
+    ):
         raise ValueError("Publication receipt missing")
     if prev.get("published", "") > target:
         raise ValueError("Publication ahead of calendar")
@@ -204,13 +207,52 @@ def status_error(s, e):
     print("Failed stage", s["stage"], file=sys.stderr)
 
 
+PUBLIC = "https://raw.githubusercontent.com/atharvajamkhandi-max/NorthFlow"
+
+
+def revision(value):
+    if not isinstance(value, str) or not re.fullmatch("[a-f0-9]{40}", value):
+        raise ValueError("Invalid upstream revision")
+    return value
+
+
+def published_source(s, get=fetch):
+    if os.getenv("NF_REUSE_AUTHORIZED") != "yes":
+        raise ValueError("Snapshot reuse authorization required")
+    day = s["session"]
+    if s.get("snapshot") and s.get("sourceCommit"):
+        revision(s["snapshot"])
+        revision(s["sourceCommit"])
+        return
+    index = json.loads(get(PUBLIC, "nf2-data/sessions.json"))
+    if day not in index:
+        raise Waiting("upstream export " + day)
+    snap = revision(index[day])
+    base = PUBLIC + "/" + snap
+    if json.loads(get(base, "status.json"))["day"] != day:
+        raise ValueError("Snapshot date mismatch")
+    source = revision(get(base, "source").decode().strip())
+    checkpoint(s,"validation",snapshot=snap,sourceCommit=source,
+               preparedAt=now().isoformat(),latestAvailable=day,acquisition="pinned")
+
+
 def probe(at, seed):
-    s = plan(read(STATUS), at, seed)
+    previous = read(STATUS)
+    mode = os.getenv("NF_INPUT_MODE", "enhanced")
+    if mode not in ("analysis", "enhanced") or previous.get("mode", "enhanced") != mode and previous:
+        raise ValueError("Separate checkpoints required for each mode")
+    s = plan(previous, at, seed)
     if not s:
+        if previous.get("published"):
+            receipt = read(ROOT/"published"/(previous["published"]+".json"))
+            if not previous.get("version") or previous["version"] != receipt.get("version") or receipt.get("day") != previous["published"]:
+                raise ValueError("Missing or mismatched private publication receipt")
         return False
-    checkpoint(s, "acquisition")
+    checkpoint(s, "acquisition", mode=mode)
     try:
-        if s["session"] != s["sealed"]:
+        if mode == "analysis":
+            published_source(s)
+        elif s["session"] != s["sealed"]:
             receive(s["session"], s)
         return True
     except Waiting as e:
@@ -253,6 +295,9 @@ if __name__ == "__main__":
     if task == "probe":
         needed = probe(now(), os.environ["NF_SEED"])
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            if needed and read(STATUS).get("mode") == "analysis":
+                for key in ("sourceCommit", "snapshot"):
+                    print(key + "=" + revision(read(STATUS)[key]), file=out)
             print("work=" + ("yes" if needed else "no"), file=out)
     elif task == "flush" and STATUS.exists():
         s = read(STATUS)

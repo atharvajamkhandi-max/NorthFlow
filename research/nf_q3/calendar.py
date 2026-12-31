@@ -1,6 +1,7 @@
 """Shared cash market calendar, no heavy imports on availability checks."""
 
 from datetime import date, datetime, timedelta, timezone
+import os, json
 
 IST = timezone(timedelta(hours=5, minutes=30))
 CLOSED = {
@@ -13,6 +14,9 @@ SPECIAL = {"2026-02-01", "2026-11-08", "2027-10-29"}
 def trading(d):
     if d.year not in CLOSED:
         raise ValueError("Calendar needs review")
+    overrides = json.loads(os.getenv("NF_SPECIAL_CLOSES","{}"))
+    if str(d) in overrides:
+        return overrides[str(d)] is not None
     return str(d) in SPECIAL or (
         d.weekday() < 5 and d.strftime("%m%d") not in CLOSED[d.year].split()
     )

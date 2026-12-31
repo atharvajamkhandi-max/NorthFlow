@@ -5,6 +5,7 @@ Scheduled at 17:00, 18:00, 19:00, 20:00 IST.
 
 import sys
 import argparse
+from contextlib import closing
 import logging
 import datetime
 from pathlib import Path
@@ -35,6 +36,15 @@ def main():
 
     db = Database()
     runner = DailyPipelineRunner(db=db)
+    import os
+    if os.getenv("NF_DAILY_CHECKS") == "1":
+        if not args.date:
+            raise ValueError("Planned session required")
+        runner.provider.strict_daily = True
+        with closing(db.get_connection()) as con, con:
+            runner.provider.previous_count = con.execute(
+                "SELECT COUNT(*) FROM daily_prices WHERE date=(SELECT max(date) FROM daily_prices)"
+            ).fetchone()[0]
     result = runner.run_checkpoint(
         target_date=args.date,
         checkpoint_time_str=args.checkpoint,
@@ -63,7 +73,7 @@ def main():
     if result.get("status") == "SUCCESS" and new_data:
         # Vacuum database to keep file compact
         try:
-            with db.get_connection() as conn:
+            with closing(db.get_connection()) as conn, conn:
                 conn.execute("VACUUM;")
             logger.info("Database vacuum completed successfully.")
         except Exception as e:

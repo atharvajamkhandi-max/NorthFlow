@@ -10,6 +10,7 @@ Maintains and updates the 'stocks' master table in SQLite.
 """
 
 import json
+from contextlib import closing
 import logging
 import io
 import requests
@@ -224,7 +225,7 @@ class ClassificationUpdater:
         
         now_ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         updated_count = 0
-        with self.db.get_connection() as conn:
+        with closing(self.db.get_connection()) as conn, conn:
             for item in overrides:
                 sym = str(item.get('symbol', '')).strip().upper()
                 if not sym:

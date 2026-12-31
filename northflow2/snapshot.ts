@@ -1,7 +1,7 @@
 const base =
   "https://raw.githubusercontent.com/atharvajamkhandi-max/NorthFlow/";
 export let sessions: Record<string, string> = {};
-export const replay = new URLSearchParams(location.search).get("session");
+export const replay = import.meta.env.MODE === "quant" ? null : new URLSearchParams(location.search).get("session");
 export let revision = "";
 export function asset(name: string) {
   if (!revision) return "/data/" + name;

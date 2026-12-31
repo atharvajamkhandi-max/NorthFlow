@@ -11,6 +11,8 @@ export default {
       return Response.json({ day,model,calendar,built,deployed:env.CF_VERSION_METADATA.timestamp,version:env.CF_VERSION_METADATA.id },
         {headers:{"Cache-Control":"no-store"}});
     }
+    if (env.CF_VERSION_METADATA && url.pathname.startsWith("/lists/"))
+      return new Response("Private snapshot only", { status: 404 });
     const m = url.pathname.match(/^\/intra\/([A-Z0-9%&_-]{1,40})\/(15|60)$/);
     if (m) {
       const result = await fetch(

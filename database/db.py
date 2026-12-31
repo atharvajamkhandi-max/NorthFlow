@@ -6,6 +6,7 @@ Supports batch inserts, transactions, upserts, and safe concurrency.
 from contextvars import ContextVar
 
 import sqlite3
+from contextlib import closing
 import logging
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Union
@@ -47,7 +48,7 @@ class Database:
 
     def initialize_schema(self):
         """Creates all tables and indexes if they do not exist."""
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             cursor = conn.cursor()
             for ddl in ALL_TABLE_DDLS:
                 cursor.execute(ddl)
@@ -69,7 +70,7 @@ class Database:
         query = f"INSERT OR REPLACE INTO {table_name} ({col_names}) VALUES ({placeholders})"
 
         total_inserted = 0
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             cursor = conn.cursor()
             for start_idx in range(0, len(df), chunk_size):
                 chunk = df.iloc[start_idx : start_idx + chunk_size].replace({np.nan: None})
@@ -95,7 +96,7 @@ class Database:
 
         records = df.where(pd.notnull(df), None).to_records(index=False).tolist()
 
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             cursor = conn.cursor()
             cursor.executemany(query, records)
             conn.commit()
@@ -112,14 +113,14 @@ class Database:
         INSERT INTO pipeline_logs (timestamp, stage, trade_date, status, records_processed, message)
         VALUES (?, ?, ?, ?, ?, ?)
         """
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             conn.execute(query, (ts, stage, trade_date, status, records_processed, message))
             conn.commit()
 
     def get_existing_price_dates(self) -> List[str]:
         """Returns sorted list of distinct trading dates present in daily_prices."""
         query = "SELECT DISTINCT date FROM daily_prices ORDER BY date ASC;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             cursor = conn.cursor()
             rows = cursor.execute(query).fetchall()
         return [r['date'] for r in rows]
@@ -127,7 +128,7 @@ class Database:
     def get_existing_benchmark_dates(self) -> List[str]:
         """Returns sorted list of distinct trading dates in market_benchmark."""
         query = "SELECT DISTINCT date FROM market_benchmark ORDER BY date ASC;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             cursor = conn.cursor()
             rows = cursor.execute(query).fetchall()
         return [r['date'] for r in rows]
@@ -135,7 +136,7 @@ class Database:
     def get_active_stocks(self) -> pd.DataFrame:
         """Returns all active stocks in DataFrame."""
         query = "SELECT symbol, company_name, isin, series, industry, basic_industry, active FROM stocks WHERE active = 1;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             return pd.read_sql_query(query, conn)
 
     def get_daily_prices(self, start_date: Optional[str] = None, end_date: Optional[str] = None,
@@ -156,7 +157,7 @@ class Database:
 
         where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
         query = f"SELECT * FROM daily_prices {where_clause} ORDER BY date ASC, symbol ASC;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             return pd.read_sql_query(query, conn, params=params)
 
     def get_benchmark_prices(self, start_date: Optional[str] = None, end_date: Optional[str] = None) -> pd.DataFrame:
@@ -172,13 +173,13 @@ class Database:
 
         where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
         query = f"SELECT * FROM market_benchmark {where_clause} ORDER BY date ASC;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             return pd.read_sql_query(query, conn, params=params)
 
     def get_latest_trading_date(self) -> Optional[str]:
         """Returns the most recent date in daily_prices."""
         query = "SELECT MAX(date) AS max_date FROM daily_prices;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             row = conn.execute(query).fetchone()
             return row['max_date'] if row and row['max_date'] else None
 
@@ -190,7 +191,7 @@ class Database:
             return pd.DataFrame()
 
         query = "SELECT * FROM industry_metrics WHERE date = ? ORDER BY score_today DESC;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             return pd.read_sql_query(query, conn, params=[trade_date])
 
     def get_latest_stock_metrics(self, trade_date: Optional[str] = None) -> pd.DataFrame:
@@ -207,7 +208,7 @@ class Database:
         WHERE sm.date = ?
         ORDER BY sm.leadership_score DESC;
         """
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             return pd.read_sql_query(query, conn, params=[trade_date])
 
     
@@ -220,7 +221,7 @@ class Database:
         if trade_date is None:
             trade_date = self.get_latest_trading_date()
 
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             query = """
             SELECT 
                 s.symbol,
@@ -255,7 +256,7 @@ class Database:
 
     def get_company_multi_industry_records(self, symbol: Optional[str] = None) -> pd.DataFrame:
         """Retrieves multi-industry tags and business segments for a stock or all stocks."""
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             if symbol:
                 query = "SELECT * FROM company_multi_industry_classification WHERE symbol = ? ORDER BY id ASC;"
                 return pd.read_sql_query(query, conn, params=[symbol])
@@ -265,7 +266,7 @@ class Database:
 
     def get_conglomerate_companies(self) -> pd.DataFrame:
         """Retrieves diversified conglomerate companies operating across multiple sectors/subsectors."""
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             query = """
             SELECT symbol, company_name, COUNT(DISTINCT niche_subsector) as total_segments,
                    GROUP_CONCAT(DISTINCT niche_subsector) as segments_list,
@@ -280,7 +281,7 @@ class Database:
 
     def get_data_health_stats(self) -> Dict[str, Any]:
         """Calculates operational health and statistics for the database."""
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             total_stocks = conn.execute("SELECT COUNT(*) FROM stocks;").fetchone()[0]
             active_stocks = conn.execute("SELECT COUNT(*) FROM stocks WHERE active = 1;").fetchone()[0]
             unclassified_stocks = conn.execute("SELECT COUNT(*) FROM stocks WHERE basic_industry = 'UNKNOWN';").fetchone()[0]
@@ -312,7 +313,7 @@ class Database:
     def get_custom_industries(self) -> List[str]:
         """Returns sorted list of distinct custom trading industries."""
         query = "SELECT DISTINCT custom_industry FROM custom_industry_classification ORDER BY custom_industry ASC;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             rows = conn.execute(query).fetchall()
             return [r[0] for r in rows if r[0]]
 
@@ -325,7 +326,7 @@ class Database:
         GROUP BY COALESCE(custom_segment, 'Unsegmented')
         ORDER BY cnt DESC;
         """
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             rows = conn.execute(query, [custom_industry]).fetchall()
             return {r[0]: r[1] for r in rows}
 
@@ -365,7 +366,7 @@ class Database:
         WHERE cic.custom_industry = ? AND s.active = 1
         ORDER BY COALESCE(sm.leadership_score, 0) DESC, s.company_name ASC;
         """
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             return pd.read_sql_query(query, conn, params=[trade_date, custom_industry])
 
     def get_stocks_by_custom_segment(self, custom_industry: str, custom_segment: Optional[str] = None, trade_date: Optional[str] = None) -> pd.DataFrame:
@@ -378,7 +379,7 @@ class Database:
     def get_custom_classification_for_symbol(self, symbol: str) -> Optional[Dict[str, Any]]:
         """Returns custom classification dictionary for a specific symbol if configured."""
         query = "SELECT * FROM custom_industry_classification WHERE symbol = ?;"
-        with self.get_connection() as conn:
+        with closing(self.get_connection()) as conn, conn:
             row = conn.execute(query, [symbol.strip().upper()]).fetchone()
             if row:
                 cols = [c[0] for c in conn.execute("PRAGMA table_info(custom_industry_classification);").fetchall()]

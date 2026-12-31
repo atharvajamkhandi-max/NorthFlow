@@ -8,6 +8,7 @@ Features:
 """
 
 import sys
+from contextlib import closing
 import logging
 import datetime
 from typing import Dict, Any, Optional, Union
@@ -40,6 +41,9 @@ class DailyPipelineRunner:
         """
         if getattr(self.provider, "verified_close", False) is True:
             return check_date.isoformat() in self.provider.get_trading_days(check_date, check_date)
+        if getattr(self.provider, "strict_daily", False) is True:
+            from research.nf_q3.calendar import trading
+            return trading(check_date)
         if check_date.weekday() >= 5:  # Saturday (5) or Sunday (6)
             return False
 
@@ -53,7 +57,7 @@ class DailyPipelineRunner:
         """
         Checks whether trade_date has already been successfully ingested and processed.
         """
-        with self.db.get_connection() as conn:
+        with closing(self.db.get_connection()) as conn, conn:
             # Check price records existence
             price_count = conn.execute("SELECT COUNT(*) FROM daily_prices WHERE date = ?;", [trade_date]).fetchone()[0]
             if price_count == 0:
@@ -158,7 +162,7 @@ class DailyPipelineRunner:
             iso_target = target_date_obj.strftime("%Y-%m-%d")
 
             # Check if there are missing trading days between DB max date and target_date
-            with self.db.get_connection() as conn:
+            with closing(self.db.get_connection()) as conn, conn:
                 row = conn.execute("SELECT MAX(date) FROM daily_prices;").fetchone()
                 max_db_date_str = row[0] if row and row[0] else None
 
@@ -207,7 +211,7 @@ class DailyPipelineRunner:
             logger.info(f"Attempting NSE market data download for {d_str} at checkpoint {checkpoint_time_str} IST...")
             inserted_prices = market_updater.ingest_single_date(d_str, force=force)
 
-            with self.db.get_connection() as conn:
+            with closing(self.db.get_connection()) as conn, conn:
                 count_today = conn.execute("SELECT COUNT(*) FROM daily_prices WHERE date = ?;", [d_str]).fetchone()[0]
 
             if count_today > 0:
@@ -263,7 +267,10 @@ class DailyPipelineRunner:
         # A verified single-session provider keeps the rolling lookback but only
         # persists the new date. Preserve the legacy batch path for other callers.
         scope = {"target_date": successfully_ingested_dates[0]} if (
-            len(successfully_ingested_dates) == 1 and getattr(self.provider, "verified_close", False) is True
+            len(successfully_ingested_dates) == 1 and (
+                getattr(self.provider, "verified_close", False) is True
+                or getattr(self.provider, "strict_daily", False) is True
+            )
         ) else {}
         stock_calc = StockMetricsCalculator(db=self.db)
         stock_calc.calculate_all_stock_metrics(**scope)
@@ -284,7 +291,7 @@ class DailyPipelineRunner:
         # Auto-classify any new IPOs / newly listed symbols
         try:
             from pipeline.ipo_classifier import classify_new_ipos
-            with self.db.get_connection() as conn:
+            with closing(self.db.get_connection()) as conn, conn:
                 ipo_result = ({"classified": 0} if scope else classify_new_ipos(conn))
             if ipo_result["classified"] > 0:
                 logger.info(
@@ -296,7 +303,7 @@ class DailyPipelineRunner:
 
         # Log completion for each successfully ingested date
         for d_str in successfully_ingested_dates:
-            with self.db.get_connection() as conn:
+            with closing(self.db.get_connection()) as conn, conn:
                 count_d = conn.execute("SELECT COUNT(*) FROM daily_prices WHERE date = ?;", [d_str]).fetchone()[0]
             success_msg = f"Daily pipeline completed successfully at {checkpoint_time_str} IST for {d_str} ({count_d} equities processed)."
             self.db.log_pipeline_event(

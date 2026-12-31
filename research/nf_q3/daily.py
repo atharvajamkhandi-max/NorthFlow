@@ -206,7 +206,14 @@ def export(s, reuse):
     for row in feed["history"]:
         row["published"] = row["day"] in receipts
     feed["historyType"] = "Verified delivery records and labeled reconstructions"
-    checkpoint(s, "build", history="sealed")
+    assemble(s, feed)
+    return m
+
+
+def assemble(s, feed):
+    day = s["session"]
+    analysis = s.get("mode") == "analysis"
+    checkpoint(s, "build", history="withheld" if analysis else "sealed")
     # Stage only the existing approved public asset types. No provider evidence leaves the runner.
     with tempfile.TemporaryDirectory(dir=APP) as tmp:
         source = Path(tmp)
@@ -243,7 +250,7 @@ def export(s, reuse):
                 break
         write(
             OUTPUT / "freshness.json",
-            dict(day=day, built=feed["created"], model=VERSION, calendar=calendar),
+            dict(day=day, built=feed["created"], model=VERSION, calendar=calendar, mode="analysis" if analysis else "enhanced"),
         )
         launch("npm", "ci", "--ignore-scripts", cwd=APP)
         launch("npm", "run", "build", "--", "--mode", "quant", cwd=APP)
@@ -253,7 +260,6 @@ def export(s, reuse):
             raise ValueError("Release overtaken by another close")
         write(Path("candidate.json"), release)
         write(ROOT / "versions" / day / (release["release"] + ".json"), release)
-    return m
 
 
 def save(s):
@@ -301,7 +307,29 @@ def save(s):
     )
 
 
+def analysis_build(s):
+    from .bridge import prepare, receipt
+    src = Path("../snapshot")
+    db = Path("../upstream/data/market_flow.db")
+    day = s["session"]
+    checkpoint(s, "validation")
+    feed = prepare(src, db, OUTPUT, s)
+    payload = json.dumps(feed, allow_nan=False, sort_keys=True).encode()
+    proof = receipt(src, db, s, payload)
+    path = ROOT / "journal/receipts" / (day + ".json")
+    if path.exists() and read(path) != proof:
+        raise ValueError("Analysis snapshot changed on retry")
+    checkpoint(s, "analytics", validation="passed", database="verified upstream", analytics="aggregate")
+    assemble(s, feed)
+    write(path, proof)
+    checkpoint(s, "publication", sealed=day, build="passed",
+               publication="pending" if day == s["expected"] else "historical only")
+    persist(["journal"] + (["versions"] if day == s["expected"] else []))
+
+
 def build(s):
+    if s.get("mode") == "analysis":
+        return analysis_build(s)
     restore()
     while True:
         day = s["session"]
@@ -341,7 +369,8 @@ def record(s, doc, version):
     ):
         raise ValueError("Unverified deployment")
     receipt = ROOT / "published" / (doc["day"] + ".json")
-    if receipt.exists() and read(receipt)["release"] != doc["release"]:
+    if receipt.exists() and (read(receipt)["release"] != doc["release"]
+                              or read(receipt)["version"] != version):
         raise ValueError("Conflicting deployment")
     if not receipt.exists():
         write(receipt, dict(doc, version=version, published=now().isoformat()))
@@ -364,7 +393,7 @@ if __name__ == "__main__":
             if sys.argv[1] == "build":
                 build(s)
                 with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-                    print("deploy=yes", file=out)
+                    print("deploy=" + ("yes" if s["session"] == s["expected"] else "no"), file=out)
             elif sys.argv[1] == "record":
                 doc = read(Path("candidate.json"))
                 if doc != manifest(APP / "dist"):

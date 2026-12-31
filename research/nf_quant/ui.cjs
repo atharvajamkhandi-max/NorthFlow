@@ -1,7 +1,7 @@
 // Uses the workspace's existing Playwright Core installation and local Chromium.
 const {chromium}=require("playwright-core"),assert=require("node:assert/strict"),path=require("node:path");
 (async()=>{
-const q3=process.argv[3]==="q3",q2=q3||process.argv[3]==="q2";
+const analysis=process.argv[3]==="analysis",q3=analysis||process.argv[3]==="q3",q2=q3||process.argv[3]==="q2";
 const root=process.env.NORTHFLOW_REPLAY_DIR;
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
 try{
@@ -27,6 +27,27 @@ for(const width of [1440,390]){
  await p.locator('.moodstats').waitFor();
  const ready=Date.now();
  if(q3)await p.locator('.q3fresh').filter({hasText:'NF-Q2'}).waitFor();
+ if(analysis){
+   await p.getByText(/Analysis only · Unadjusted/).waitFor();
+   await click('Sector participation →');
+   await p.getByText(/Market coverage ·/).waitFor();
+   assert.equal(await p.locator('.qrow').count(),0);
+   assert.ok(await p.locator('.quant progress').count()>3);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);
+   const feed=await p.request.get(url+'data/q2.json').then(r=>r.json());
+   const market=await p.request.get(url+'data/market.json').then(r=>r.json());
+   assert.equal(feed.mode,'analysis');
+   assert.equal(feed.picks.length+feed.history.length,0);
+   assert.equal(market.tomorrow,null);
+   assert.deepEqual(market.tracking,{});
+   assert.ok(market.rows.every(r=>!r.final_action));
+   await p.screenshot({path:path.resolve(root,'bridge-'+width+'.png')});
+   await p.locator('.quant progress').first().locator('..').click();
+   assert.deepEqual(errors,[]);
+   await p.close();
+   console.log('Analysis only passed',width);
+   continue;
+ }
  await click('Explore opportunities →');
  await p.locator('.qrow').first().waitFor();
  const seen=Date.now();

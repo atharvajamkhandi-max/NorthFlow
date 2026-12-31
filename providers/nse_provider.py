@@ -156,6 +156,8 @@ class NSEProvider:
         try:
             r = requests.get(url, headers=headers, timeout=30)
             if r.status_code == 200 and len(r.content) > 1000:
+                if getattr(self, "strict_daily", False):
+                    self.close_bytes = r.content
                 content = r.content.decode('utf-8', errors='ignore')
                 df_raw = pd.read_csv(StringIO(content))
                 # Normalize column names (strip spaces)
@@ -188,7 +190,17 @@ class NSEProvider:
         logger.info(f"Fetching bhavcopy for trade date: {dmy_date} ({iso_date})")
 
         # ── Strategy 1: Direct CDN (works from any IP) ──────────────────────
+        self.close_bytes = None
         df_raw, iso_date = self._fetch_bhavcopy_direct_cdn(trade_date)
+        if getattr(self, "strict_daily", False):
+            if self.close_bytes is None:
+                return pd.DataFrame()
+            from research.nf_q3.intake import parse_prices
+            from hashlib import sha256
+            prices = parse_prices(self.close_bytes, iso_date, self.previous_count)
+            logger.info("Validated daily CSV %s rows=%d sha256=%s", iso_date,
+                        len(prices), sha256(self.close_bytes).hexdigest())
+            return prices
         if df_raw is not None and not df_raw.empty:
             return self._parse_delivery_bhavcopy(df_raw, iso_date)
 

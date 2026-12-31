@@ -5,10 +5,10 @@ on:
     branches: [main]
     paths: ['.github/workflows/bhavcopy_pipeline.yml']
   schedule:
-    # 16:43 to 23:23 IST, then 23:41 and 07:17 IST for late releases.
-    - cron: '13,33,53 11-17 * * 1-5'
-    - cron: '11 18 * * 1-5'
-    - cron: '47 1 * * 2-6'
+    # NSE close polls in UTC, including special trading days.
+    - cron: '30 10-14,15,17 * * *'
+    - cron: '0 11-14 * * *'
+    - cron: '47 1 * * *'
 
   workflow_dispatch:
     inputs:
@@ -31,11 +31,15 @@ permissions:
 env:
   TZ: "Asia/Kolkata"
   PYTHONUNBUFFERED: "1"
+  NF_SPECIAL_CLOSES: ${{ vars.NF_SPECIAL_CLOSES || '{}' }}
+  NF_DAILY_CHECKS: '1'
+  MANUAL_DATE: ${{ inputs.trade_date }}
+  MANUAL_FORCE: ${{ inputs.force }}
 
 
 jobs:
   bhavcopy-pipeline:
-    if: github.event.repository.private == false || vars.NF_Q3_MODE != 'authorized-private'
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main' && github.repository == 'atharvajamkhandi-max/NorthFlow'
     name: NSE Bhavcopy Ingestion & Analytics
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -48,20 +52,27 @@ jobs:
           fetch-depth: 2
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Plan oldest missing session before dependency installation
+        id: plan
+        run: python -m research.nf_q3.poll
+
       # ── 3. Python setup ───────────────────────────────────────────────────
       - name: Set up Python 3.10
+        if: steps.plan.outputs.day != ''
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
           cache: "pip"
 
       - name: Install Dependencies
+        if: steps.plan.outputs.day != ''
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       # ── 4. Show DB state before pipeline ─────────────────────────────────
       - name: Pre-run Database State
+        if: steps.plan.outputs.day != ''
         run: |
           if [ -f "data/market_flow.db" ]; then
             SIZE=$(du -sh data/market_flow.db | cut -f1)
@@ -79,21 +90,24 @@ jobs:
 
       # ── 5. Run the 4-Checkpoint Pipeline ─────────────────────────────────
       - name: Run NSE Bhavcopy Pipeline
+        if: steps.plan.outputs.day != ''
         id: pipeline
         run: |
-          python scripts/daily_update.py \
-            ${{ github.event.inputs.trade_date != '' && format('--date {0}', github.event.inputs.trade_date) || '' }} \
-            ${{ github.event.inputs.force == 'true' && '--force' || '' }}
+          args=(--date "$PLANNED_DAY")
+          if [ "$MANUAL_FORCE" = true ]; then args+=(--force); fi
+          python scripts/daily_update.py "${args[@]}"
+        env:
+          PLANNED_DAY: ${{ steps.plan.outputs.day }}
 
       - name: Retain daily closes for historical EMA screens
-        if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
+        if: steps.plan.outputs.day != '' && (steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true')
         run: python scripts/archive_technical_closes.py
 
       # ── 6. Auto-trim old data & Optimize database ────────────────────────
       # Keeps only the most recent 35 trading sessions (~7 weeks).
       # Only runs if new data was ingested to prevent unnecessary commit churn.
       - name: Trim Old Data & Vacuum Database
-        if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
+        if: steps.plan.outputs.day != '' && (steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true')
         run: |
           python - <<'PYEOF'
           import sqlite3, os
@@ -123,48 +137,54 @@ jobs:
           PYEOF
 
       - name: Refresh NSE listing dates
+        if: steps.plan.outputs.day != '' && steps.pipeline.outputs.PIPELINE_STATUS != 'RETRY_PENDING'
         continue-on-error: true
         run: python scripts/update_nse_listings.py
 
       - name: Refresh overview indices
+        if: steps.plan.outputs.day != '' && steps.pipeline.outputs.PIPELINE_STATUS != 'RETRY_PENDING'
         continue-on-error: true
         run: python scripts/update_overview_indices.py
 
       # ── 7. Run data integrity tests ───────────────────────────────────────
       - name: Run Integrity Tests on Updated Dataset
-        if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
+        if: steps.plan.outputs.day != '' && (steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true')
         run: |
           python -m pytest tests/test_canonical_v3_2_unification.py -q --tb=short
 
       # ── 8. Commit & Push validated DB back to repo ────────────────────────
       - name: Prepare Stock Desk setup results
-        if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
+        if: steps.plan.outputs.day != '' && (steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true')
         run: python -m dashboard.components.scan_cache
 
       - name: Freeze next-session lists and score mature outcomes
+        if: steps.plan.outputs.day != '' && steps.pipeline.outputs.PIPELINE_STATUS != 'RETRY_PENDING'
         id: watch
         continue-on-error: true
         run: python -m analytics.watch_performance
 
       - name: Replay market and sector behaviour
+        if: steps.plan.outputs.day != '' && steps.pipeline.outputs.PIPELINE_STATUS != 'RETRY_PENDING'
         id: behaviour
         continue-on-error: true
         timeout-minutes: 6
         run: python -m analytics.behaviour
 
       - name: Update research radar
-        if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
+        if: steps.plan.outputs.day != '' && (steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true')
         continue-on-error: true
         run: python -m analytics.radar
 
       - name: Freeze daily stock suggestions
-        if: steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true'
+        if: steps.plan.outputs.day != '' && (steps.pipeline.outputs.NEW_DATA == 'true' || github.event.inputs.force == 'true')
         run: python -m analytics.screen_shadow --record
 
       - name: Archive dated NSE market caps
+        if: steps.plan.outputs.day != '' && steps.pipeline.outputs.PIPELINE_STATUS != 'RETRY_PENDING'
         run: python -m scripts.archive_session_caps
 
       - name: Commit & Push Updated Database
+        if: steps.plan.outputs.day != '' && steps.pipeline.outputs.PIPELINE_STATUS != 'RETRY_PENDING'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"

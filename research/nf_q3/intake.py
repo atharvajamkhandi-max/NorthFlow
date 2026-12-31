@@ -30,7 +30,7 @@ def isin(value):
     )
 
 
-def bhav(raw, day, info, previous):
+def parse_prices(raw, day, last_count, expected_count=None):
     df = pd.read_csv(
         io.BytesIO(raw), dtype=str, keep_default_na=False, skipinitialspace=True
     )
@@ -59,7 +59,7 @@ def bhav(raw, day, info, previous):
     if df.duplicated(["SYMBOL", "SERIES"]).any() or df.SERIES.eq("").any():
         raise ValueError("Duplicate or missing series")
     x = df[df.SERIES.isin(VALID_SERIES)].copy()
-    if len(x) < max(2000, 0.95 * len(previous)) or len(x) != info["rows"]:
+    if len(x) < max(2000, 0.95 * last_count) or (expected_count is not None and len(x) != expected_count):
         raise ValueError("Incomplete equity count")
     if (
         x.SYMBOL.duplicated().any()
@@ -102,6 +102,13 @@ def bhav(raw, day, info, previous):
         )
     ).all():
         raise ValueError("Invalid or missing delivery")
+    return q.reset_index()
+
+
+def bhav(raw, day, info, previous):
+    if not isinstance(info["rows"], int):
+        raise ValueError("Missing verified count")
+    q = parse_prices(raw, day, len(previous), info["rows"]).set_index("symbol")
     for symbol, r in q.iterrows():
         identity = info["ids"][symbol]
         if not isin(identity) or info["master"][symbol]["series"] != r.series:

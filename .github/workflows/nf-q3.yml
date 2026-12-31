@@ -21,6 +21,8 @@ jobs:
       contents: write
     env:
       TZ: Asia/Kolkata
+      NF_INPUT_MODE: ${{ vars.NF_INPUT_MODE || 'analysis' }}
+      NF_REUSE_AUTHORIZED: ${{ vars.NF_REUSE_AUTHORIZED }}
       NF_SEED: ${{ vars.NF_SEED }}
       NF_SPECIAL_CLOSES: ${{ vars.NF_SPECIAL_CLOSES || '{}' }}
       NF_FEED_BASE: ${{ vars.NF_FEED_BASE }}
@@ -40,16 +42,38 @@ jobs:
           sparse-checkout: |
             journal
             resolution
+            published
       - name: Check session and availability without installing dependencies
         id: check
         env:
-          NF_FEED_TOKEN: ${{ secrets.NF_FEED_TOKEN }}
+          NF_FEED_TOKEN: ${{ vars.NF_INPUT_MODE == 'enhanced' && secrets.NF_FEED_TOKEN || '' }}
         run: python -m research.nf_q3.control probe
       - name: Load working set only when due
         if: steps.check.outputs.work == 'yes'
         run: |
           python -m research.nf_q3.control flush
-          git -C private sparse-checkout add rolling NF-Q2 published versions
+          git -C private sparse-checkout add published versions
+          if [ "$NF_INPUT_MODE" = enhanced ]; then
+            git -C private sparse-checkout add rolling NF-Q2
+          fi
+      - name: Read the existing exporter snapshot at its immutable release
+        if: steps.check.outputs.snapshot != ''
+        uses: actions/checkout@v4
+        with:
+          repository: atharvajamkhandi-max/NorthFlow
+          ref: ${{ steps.check.outputs.snapshot }}
+          path: snapshot
+          persist-credentials: false
+      - name: Read only the matching rolling database
+        if: steps.check.outputs.sourceCommit != ''
+        uses: actions/checkout@v4
+        with:
+          repository: atharvajamkhandi-max/NorthFlow
+          ref: ${{ steps.check.outputs.sourceCommit }}
+          path: upstream
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/market_flow.db
+          persist-credentials: false
       - uses: actions/checkout@v4
         if: steps.check.outputs.work == 'yes'
         with:
@@ -59,9 +83,9 @@ jobs:
             analytics
             config
             dashboard
+            ${{ vars.NF_INPUT_MODE == 'enhanced' && 'data/chart_history' || 'research/nf_q3' }}
+            ${{ vars.NF_INPUT_MODE == 'enhanced' && 'data/watch_history' || 'research/nf_q3' }}
             database
-            data/chart_history
-            data/watch_history
             pipeline
             providers
             scripts
@@ -98,8 +122,10 @@ jobs:
         id: process
         working-directory: engine
         env:
-          NF_FEED_TOKEN: ${{ secrets.NF_FEED_TOKEN }}
-        run: python -m research.nf_q3.daily build
+          NF_FEED_TOKEN: ${{ vars.NF_INPUT_MODE == 'enhanced' && secrets.NF_FEED_TOKEN || '' }}
+        run: |
+          if [ "$NF_INPUT_MODE" = analysis ]; then unset NF_FEED_TOKEN; fi
+          python -m research.nf_q3.daily build
       - name: Publish a complete version and verify the protected hostname
         if: steps.process.outputs.deploy == 'yes'
         working-directory: engine

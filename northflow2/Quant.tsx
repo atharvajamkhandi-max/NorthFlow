@@ -63,6 +63,8 @@ type Sector = {
   move: number;
 };
 type Feed = {
+  mode?: "analysis";
+  analysis?: { priced:number; total:number; eligible:number; candidates:number; breadth:number };
   model: string;
   day: string;
   created: string;
@@ -260,6 +262,30 @@ export default function Quant({ day, rows, selected, open, sector }: Props) {
       </p>
     );
   if (!f) return <p role="status">Checking the session…</p>;
+  if (f.mode === "analysis") {
+    if (selected) return null;
+    if (!f.analysis || f.picks.length || f.history.length)
+      return <p role="alert">Analysis coverage unavailable.</p>;
+    const a = f.analysis;
+    return <section className="quant">
+      <h2>Market coverage · {day}</h2>
+      <p>Analysis only · {a.priced.toLocaleString()} priced of {a.total.toLocaleString()} stocks.
+        {" "}{a.eligible.toLocaleString()} pass the history and liquidity checks.
+        {" "}{a.candidates.toLocaleString()} meet the shared momentum criteria.</p>
+      <p>Issuer history and corporate actions are unverified. Momentum, New Discovery and Combined Opportunities
+        are withheld. No recommendations or adjusted outcomes are recorded.</p>
+      <h3>Sector participation · {Object.keys(f.sectors).length} groups</h3>
+      <p>Ranked by average 20-session change. Breadth measures eligible stocks above their 20-session mean. At least five stocks per group.</p>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 245px),1fr))",gap:8}}>
+        {Object.entries(f.sectors).sort(([,a],[,b])=>a.rank-b.rank).map(([key,s])=>
+          <button key={key} onClick={()=>sector(key)} style={{display:"grid",gap:6,textAlign:"left",padding:12,whiteSpace:"normal"}}>
+            <b>#{s.rank} · {key}</b>
+            <span>{pc(s.move)} · {s.n} stocks · {(s.breadth*100).toFixed(0)}% breadth</span>
+            <progress value={s.breadth} max={1} style={{width:"100%",accentColor:"var(--accent)"}}/>
+          </button>)}
+      </div>
+    </section>;
+  }
   const name = (s: string) => rows.find((r) => r.symbol === s);
   const old =
     new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(
