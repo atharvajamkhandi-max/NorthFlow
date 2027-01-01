@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as charts from "lightweight-charts";
 import { rsi } from "./studies";
 type Candle = { t: string; c: number; h: number; l: number };
 function parse(text: string) {
@@ -142,6 +143,16 @@ export function Intra({ initial = "" }: { initial?: string }) {
       }
     load(csv, "Recent requests · " + missing + " unavailable");
   }
+  function inspect(k:string){
+    const minutes=k.split(' ').at(-1)!;
+    const list=Object.entries(data).filter(([name])=>name.endsWith(' '+minutes)).map(([name,values])=>({symbol:name.slice(0,-minutes.length-1),values}));
+    window.NorthFlowFocus.open(charts,list,k.slice(0,-minutes.length-1),async item=>{
+      const bars=item.values.filter(b=>!end||b.t.slice(0,10)<=end).map(b=>({
+        label:b.t+' IST',close:b.c,time:Date.parse(b.t.replace(' ','T')+'Z')/1000
+      })).sort((a,b)=>a.time-b.time);
+      return new Set(bars.map(b=>b.time)).size===bars.length?bars:[];
+    },{fixed:minutes+' min · IST',rsi:9,intra:true})
+  }
   const rows = Object.entries(data).flatMap(([k, values]) => {
     if (tf !== "Both" && !k.endsWith(" " + tf)) return [];
     const b = values
@@ -266,7 +277,7 @@ export function Intra({ initial = "" }: { initial?: string }) {
           return (
             <article className="gridcard" key={k}>
               <b>
-                {k} min · ₹{c.at(-1)}
+                <button onClick={()=>inspect(k)}>{k} min · ₹{c.at(-1)} ⛶</button>
               </b>
               <svg width="100%" viewBox="0 0 260 70">
                 <polyline
@@ -333,7 +344,7 @@ export function Intra({ initial = "" }: { initial?: string }) {
                     r.buying ? "Yes" : "No",
                     r.labels.join(", ") || "—",
                   ].map((v, i) => (
-                    <td key={i}>{v}</td>
+                    <td key={i}>{i===0?<button onClick={()=>inspect(r.k)}>{v} ⛶</button>:v}</td>
                   ))}
                 </tr>
               ))}

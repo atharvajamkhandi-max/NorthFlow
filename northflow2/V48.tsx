@@ -3,7 +3,7 @@ import type {Stock} from "./main";
 type Row={symbol:string;sector:string|null;reason:string;close:number;RSI:number|null;[key:string]:unknown};
 export type Feed48={day:string;models:string[];days:number[];sessions:number;rows:Row[];stats:Record<string,Record<string,{days:number;ranks:Record<string,number[]>}>>};
 const targets=[3,5,10,15,20,30,40];
-export function V48({data,day,stocks,open}:{data?:Feed48|null;day:string;stocks:Stock[];open:(s:Stock)=>void}){
+export function V48({data,day,stocks,open}:{data?:Feed48|null;day:string;stocks:Stock[];open:(s:Stock,list:Stock[])=>void}){
  const [mode,M]=useState('Balanced'),[size,N]=useState(15),[h,H]=useState(10),[target,T]=useState(10),[sector,S]=useState(''),[reason,R]=useState('');
  const ok=data?.day===day?data:null;
  const rows=ok?.rows||[], n=Math.min(size,rows.length);
@@ -23,7 +23,7 @@ export function V48({data,day,stocks,open}:{data?:Feed48|null;day:string;stocks:
  </div>
  <p>Balanced combines momentum and retention. Pulse favours early moves, Sustain favours moves that hold, and Quality favours return estimates. Compare with Hybrid and V4.7.</p>
  <div style={{overflow:'auto',maxHeight:430}}><table><thead><tr>{['Rank','Stock','Sector','Setup','Close','RSI'].map(x=><th key={x}>{x}</th>)}</tr></thead>
- <tbody>{picks.map(x=>{const s=stocks.find(v=>v.symbol===x.symbol);return <tr key={x.symbol}><td>{Number(x[mode])}</td><td>{s?<button onClick={()=>open(s)}>{x.symbol}</button>:x.symbol}</td><td>{x.sector||'Unclassified'}</td><td>{x.reason}</td><td>{x.close.toFixed(2)}</td><td>{x.RSI?.toFixed(1)??'—'}</td></tr>})}</tbody></table></div>
+ <tbody>{picks.map(x=>{const s=stocks.find(v=>v.symbol===x.symbol);return <tr key={x.symbol}><td>{Number(x[mode])}</td><td>{s?<button onClick={()=>open(s,picks.flatMap(p=>stocks.filter(v=>v.symbol===p.symbol)))}>{x.symbol}</button>:x.symbol}</td><td>{x.sector||'Unclassified'}</td><td>{x.reason}</td><td>{x.close.toFixed(2)}</td><td>{x.RSI?.toFixed(1)??'—'}</td></tr>})}</tbody></table></div>
  {!picks.length&&<p>No matching setups.</p>}
  <h3>Forward comparison</h3><div style={{display:'flex',gap:12}}>{select('Review after sessions',h,ok.days,x=>H(+x))}{select('Upside touched (%)',target,targets,x=>T(+x))}</div>
  <p>Unfiltered top {n} per model · next open to session {h} close · 0.60% cost · gross high touches. Targets are historical checks. Changing the horizon does not rerank stocks.</p>

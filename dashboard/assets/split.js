@@ -28,6 +28,7 @@ function draw(row){
   const up=colour("up"),down=colour("down");
   const price=chart.addSeries(lw.CandlestickSeries,{upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false});
   price.setData(bars);
+  NorthFlowFocus.attach(plot,row.symbol,screenData.rows,item=>screenData.bars[item.symbol]);
   const vol=chart.addSeries(lw.HistogramSeries,{priceScaleId:"vol",lastValueVisible:false,priceLineVisible:false});
   vol.setData(bars.map(b=>({time:b.time,value:b.volume,color:(b.close>=b.open?up:down)+"66"})));
   chart.priceScale("vol").applyOptions({scaleMargins:{top:.83,bottom:0}});

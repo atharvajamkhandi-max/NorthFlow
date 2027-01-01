@@ -22,6 +22,9 @@ def render(day):
     if reasons:frame=frame[frame.reason.isin(reasons)]
     view=frame.nsmallest(n,model)[[model,'symbol','sector','reason','close','RSI']].round(2)
     st.dataframe(view,hide_index=True,use_container_width=True)
+    if not view.empty and st.toggle("Review shortlist charts",key="v48_charts"):
+        from dashboard.components.signal_desk import inline_results
+        inline_results(view,end=day,key="v48_review")
     st.download_button('Download shortlist',view.to_csv(index=False),'northflow-v48.csv',key='v48_csv')
     st.subheader('Forward comparison')
     target=st.selectbox('Upside touched (%)',[3,5,10,15,20,30,40],index=2,key='v48_target')

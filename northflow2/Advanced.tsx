@@ -5,6 +5,7 @@ import template from "../dashboard/assets/signal_desk.html?raw";
 import js from "../dashboard/assets/signal_desk.js?raw";
 import mark from "../dashboard/assets/company_mark.js?raw";
 import store from "../dashboard/assets/watch_store.js?raw";
+import focusJS from "../dashboard/assets/chart_focus.js?raw";
 import engine from "../dashboard/assets/lightweight-charts.standalone.production.js?raw";
 type Stock = {
   symbol: string;
@@ -64,7 +65,7 @@ export function Advanced({
       if (
         e.source !==
           document.querySelector<HTMLIFrameElement>(
-            'iframe[title="Advanced chart terminal"]',
+            'iframe[allowFullScreen title="Advanced chart terminal"]',
           )?.contentWindow ||
         e.data?.type !== "nf-batch"
       )
@@ -105,7 +106,7 @@ export function Advanced({
             .replace(
               "</body>",
               `<script>document.addEventListener("keydown",e=>{
-            if(e.target.closest("input,select,textarea,[contenteditable=true]")||!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))return
+            if(e.composedPath().some(x=>x.tagName==="DIALOG")||e.target.closest("input,select,textarea,[contenteditable=true]")||!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))return
             const all=Array.from(document.querySelectorAll("button.stock")),i=all.findIndex(x=>x.getAttribute("aria-pressed")==="true")
             if(i<0)return
             e.preventDefault();e.stopImmediatePropagation()
@@ -116,7 +117,7 @@ export function Advanced({
             )
             .replace(
               "<!-- CHART_ENGINE -->",
-              () => "<script>" + engine + "</script>",
+              () => "<script>" + engine + "\n;" + focusJS + "</script>",
             )
             .replace("/* DESK_SCRIPT */", () => [mark, store, js].join("\n"))
             .replace("/* DESK_DATA */", () =>

@@ -40,10 +40,11 @@ _TIMEFRAME_DAYS = {
 @st.cache_resource
 def _load_lwc_script_tag() -> str:
     """Loads vendored Lightweight Charts standalone JS once; falls back to CDN tag if missing."""
+    focus = "<script>" + (_ASSETS_DIR / "chart_focus.js").read_text(encoding="utf-8") + "</script>"
     if _LWC_BUNDLE_PATH.exists():
         js_code = _LWC_BUNDLE_PATH.read_text(encoding="utf-8")
-        return f"<script>{js_code}</script>"
-    return f'<script src="{_CDN_FALLBACK_URL}"></script>'
+        return f"<script>{js_code}</script>" + focus
+    return f'<script src="{_CDN_FALLBACK_URL}"></script>' + focus
 
 
 @st.cache_data(max_entries=6, ttl=300, show_spinner=False)
@@ -626,6 +627,7 @@ def render_tv_candlestick_chart(
   }}
 
   const allCandles = cfg.payload.candles;
+  NorthFlowFocus.attach(mainEl,cfg.symbol,[{{symbol:cfg.symbol}}],()=>allCandles.map((b,i)=>({{...b,volume:cfg.payload.volumes?.[i]?.value}})),{{fixed:'As displayed'}});
   const lastDate = allCandles.length ? allCandles[allCandles.length - 1].time : null;
 
   function updateHud(dateStr) {{

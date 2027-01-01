@@ -35,7 +35,15 @@ function render(){
  const price=q[item.symbol]||{}, has=Number.isFinite(price.close), hit=has&&item.direction&&(item.direction==="above"?price.close>=item.level:price.close<=item.level);
  const tr=table.insertRow();for(const value of [item.symbol,fmt(price.close),fmt(price.return_1d),fmt(price.delivery_percentage),fmt(price.volume_ratio),item.direction?(item.direction==="above"?"≥ ₹":"≤ ₹")+fmt(item.level):"—",!has?"No session close":hit?"Level met":item.direction?"Watching":"Tracked"]){tr.insertCell().textContent=value}
  if(hit)tr.cells[6].className="hit";
- tr.cells[0].prepend(companyMark(item.symbol));
+ const chartButton=document.createElement('button');
+ chartButton.textContent=item.symbol;
+ chartButton.title="Open chart";
+ chartButton.onclick=()=>{
+   const symbols=active.items.map(i=>i.symbol);
+   if(window.openWatchChart)window.openWatchChart(symbols,item.symbol);
+   else parent.postMessage({kind:'nf-watch-chart',symbols,symbol:item.symbol},location.origin);
+ };
+ tr.cells[0].replaceChildren(companyMark(item.symbol),chartButton);
  const cell=tr.insertCell();for(const label of ["Edit","Remove"]){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-label",label+" "+item.symbol);b.onclick=()=>{
  if(label==="Remove"){transact(all=>{const l=all.find(l=>l.name===selected);l.items=l.items.filter(x=>x.symbol!==item.symbol)});return}
  $("ticker").value=item.symbol;$("direction").value=item.direction||"";updateLevel();$("level").value=item.level||"";$("ticker").focus()};cell.append(b)}}

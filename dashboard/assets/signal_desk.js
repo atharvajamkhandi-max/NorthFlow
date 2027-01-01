@@ -175,6 +175,7 @@
       grid:{vertLines:{color:css("rule")},horzLines:{color:css("rule")}},
       crosshair:{mode:lw.CrosshairMode.Normal},rightPriceScale:{borderColor:css("rule")},
       timeScale:{borderColor:css("rule"),rightOffset:3,minBarSpacing:.3}});
+    NorthFlowFocus.attach(box,symbol,data.lists[list].map(symbol=>({symbol})),item=>data.bars[item.symbol],{tf:interval});
     const close=bars.map(b=>b.close);
     const up=upColor(),down=downColor();
     const candles=el("style").value==="Candles";

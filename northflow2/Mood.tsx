@@ -20,6 +20,18 @@ export function Mood({
       .catch(() => set(null));
   }, []);
   const frame = useRef<HTMLIFrameElement>(null);
+  const [expanded, expand] = useState(false);
+  const surface = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const change = () => expand(document.fullscreenElement === surface.current && !!surface.current);
+    const esc = (e:KeyboardEvent) => { if(e.key==="Escape") expand(false) };
+    document.addEventListener("fullscreenchange",change);
+    document.addEventListener("keydown",esc);
+    return () => {
+      document.removeEventListener("fullscreenchange",change);
+      document.removeEventListener("keydown",esc);
+    };
+  },[]);
   const [height, resize] = useState(680);
   const leaders = sectors.filter((s) => s.rank != null).slice(0, 4);
   useEffect(() => {
@@ -66,7 +78,7 @@ export function Mood({
         JSON.stringify(payload).replaceAll("<", "\\u003c"),
       );
   return (
-    <div className="moodSurface">
+    <div ref={surface} className="moodSurface" style={expanded?{position:"fixed",inset:0,zIndex:9999,background:"#000",overflow:"auto",height:"100dvh"}:undefined}>
       <div className="tools">
         <input
           placeholder="Sector, industry or symbol"
@@ -77,12 +89,16 @@ export function Mood({
         <a href={asset("market.pdf")} target="_blank" rel="noopener">
           Market report PDF
         </a>
-        <button
-          onClick={(e) =>
-            e.currentTarget.parentElement?.parentElement?.requestFullscreen()
+        <button onClick={async()=>{
+          if(expanded){
+            if(document.fullscreenElement===surface.current && surface.current) await document.exitFullscreen();
+            expand(false);
+          } else {
+            expand(true);
+            try {await surface.current?.requestFullscreen()} catch { /* use viewport mode */ }
           }
-        >
-          Full screen
+        }}>
+          {expanded?"Restore":"Full screen"}
         </button>
       </div>
       <iframe

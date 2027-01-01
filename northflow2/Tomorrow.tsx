@@ -16,7 +16,7 @@ const labels={priority:"Priority",prime:"Prime",early:"Early development",quiet:
 const qty=(n:number)=>n.toLocaleString("en-IN",{maximumFractionDigits:1});
 const pct=(n:number)=>(n>0?"+":"")+n.toFixed(1)+"%";
 export function Tomorrow<T extends {symbol:string;industry:string;close:number|null}>(
- {tracking,data,rows,day,open,pin}:{tracking?:Tracking;data?:Candidate[]|null;rows:T[];day:string;open:(s:T)=>void;pin:(s:T)=>ReactNode}){
+ {tracking,data,rows,day,open,pin}:{tracking?:Tracking;data?:Candidate[]|null;rows:T[];day:string;open:(s:T,list:T[])=>void;pin:(s:T)=>ReactNode}){
  const [votes,update]=useState(readVotes);
  const [sort,order]=useState("Default");
  const [stage,filter]=useState("All stages");
@@ -46,7 +46,7 @@ export function Tomorrow<T extends {symbol:string;industry:string;close:number|n
  {list.slice(0,limit).map(x=>{
  const s=bySymbol.get(x.symbol)!;
  return <article key={x.symbol}>
- <div><button onClick={e=>{e.currentTarget.closest("details")?.removeAttribute("open");open(s)}}>{s.symbol}</button> ₹{qty(s.close!)} {pin(s)} <small>{s.industry}</small></div>
+ <div><button onClick={()=>open(s,list.map(x=>bySymbol.get(x.symbol)!))}>{s.symbol}</button> ₹{qty(s.close!)} {pin(s)} <small>{s.industry}</small></div>
  <div><b>{x.gap<0?(-x.gap).toFixed(2)+"% above":x.gap.toFixed(2)+"% below"} prior 20D high</b>
  {x.qualified?" · Setup qualified":""}{x.tight?" · Range tightening":""}{!x.firm?" · Weak close":""}
  <small>5D {pct(x.move)}{x.peer!=null?" · "+x.peers+" peers "+pct(x.peer)+" · "+Math.round(x.breadth!)+"% rising":" · Too few peers"}{x.lag?" · "+x.leaders:""}</small></div>

@@ -119,6 +119,7 @@ function draw(){
  if(!b.length){el.textContent="No chart history";return}
  const lw=LightweightCharts,up=color("up"),down=color("down"),on=id=>$(id).checked;
  chart=lw.createChart(el,{autoSize:true,layout:{background:{type:"solid",color:color("bg")},textColor:color("soft"),fontSize:10,attributionLogo:false},grid:{vertLines:{color:color("line")},horzLines:{color:color("line")}}});
+ NorthFlowFocus.attach(el,rows[pos].symbol,rows,item=>data.bars[item.symbol]);
  chart.addSeries(lw.CandlestickSeries,{upColor:up,downColor:down,wickUpColor:up,wickDownColor:down,borderVisible:false}).setData(b.map(([time,open,high,low,close])=>({time,open,high,low,close})));
  const close=b.map(x=>x[4]),ema=(a,n)=>{let z=a[0];return a.map(v=>z+=(v-z)*2/(n+1))};
  function line(values,c,pane=0){

@@ -13,10 +13,12 @@ import {
 } from "lightweight-charts";
 type Bar = [string, number, number, number, number, number];
 export function Chart({
+  focus,
   file,
   day,
   settings,
 }: {
+  focus:(value:Settings,end:string)=>void;
   settings?: Settings;
   file: string | null;
   day: string;
@@ -186,6 +188,7 @@ export function Chart({
   }, [range, file, day, config, end]);
   return (
     <>
+      <button className="focusTrigger" onClick={e=>{e.stopPropagation();focus(config,end)}}>⛶ Chart &amp; studies</button>
       {!settings && (
         <>
           <div className="chartOptions">

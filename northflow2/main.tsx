@@ -1,3 +1,4 @@
+import { explore } from "./focus";
 import { CapRange, type Bounds } from "./CapRange";
 import { type Plan } from "./signals";
 import { Controls, defaults, Mark } from "./Display";
@@ -258,6 +259,17 @@ function App({ market: m }: { market: Market }) {
   const [stars, save] = useState<string[]>(saved);
   const [manage, editor] = useState(false),
     [more, expand] = useState(false);
+  useEffect(()=>{
+    if(!m || page!==3 || !manage)return;
+    function receive(e:MessageEvent){
+      if(e.origin!==location.origin || e.source!==document.querySelector<HTMLIFrameElement>('iframe[title="Lists and alerts"]')?.contentWindow || e.data?.kind!=='nf-watch-chart'||!Array.isArray(e.data.symbols))return;
+      const bySymbol=new Map(m!.rows.map(s=>[s.symbol,s]));
+      const s=bySymbol.get(e.data.symbol);
+      if(s)explore(s,e.data.symbols.map((id:string)=>bySymbol.get(id)).filter(Boolean));
+    }
+    window.addEventListener('message',receive);
+    return ()=>window.removeEventListener('message',receive);
+  },[m,page,manage]);
   useEffect(() => {
     const refresh = () => save(saved());
     window.addEventListener("storage", refresh);
@@ -510,6 +522,7 @@ function App({ market: m }: { market: Market }) {
     scan("All");
   }
   function open(s: Stock, advancedMode = false) {
+    if (!advancedMode) return explore(s,rows,settings);
     if (page !== 0) {
       reset();
       focusList(rows);
@@ -718,6 +731,29 @@ function App({ market: m }: { market: Market }) {
         ) : page === 3 && manage ? (
           <iframe
             title="Lists and alerts"
+            onLoad={e=>{
+              // Older published snapshots predate the symbol buttons.
+              const doc=e.currentTarget.contentDocument;
+              if(!doc || doc.querySelector("#results td:first-child button"))return;
+              const patch=()=>{
+                for(const cell of doc.querySelectorAll<HTMLTableCellElement>("#results td:first-child")){
+                  if(cell.querySelector('button'))continue;
+                  const name=cell.lastChild?.textContent?.trim();
+                  if(!name)continue;
+                  const button=doc.createElement("button");
+                  button.textContent=name;
+                  button.onclick=()=>{
+                    const bySymbol=new Map(m.rows.map(s=>[s.symbol,s]));
+                    const stock=bySymbol.get(name);
+                    const group=Array.from(doc.querySelectorAll("#results td:first-child button")).flatMap(b=>bySymbol.get(b.textContent||"")??[]);
+                    if(stock)explore(stock,group);
+                  };
+                  cell.lastChild?.replaceWith(button)
+                }
+              };
+              const results=doc.getElementById("results");
+              if(results){patch();new MutationObserver(patch).observe(results,{childList:true})}
+            }}
             src={asset("lists.html")}
             style={{ width: "100%", height: 760, border: 0 }}
           />
@@ -854,7 +890,7 @@ function App({ market: m }: { market: Market }) {
                 </Builder>
               </Suspense>
             )}
-            {page === 0 && <V48 data={m.v48} day={m.day} stocks={m.rows} open={open}/>}
+            {page === 0 && <V48 data={m.v48} day={m.day} stocks={m.rows} open={explore}/>}
             {page === 0 && deskList && (
               <button onClick={reset}>
                 Filtered list · {deskList.length} ×
@@ -1164,7 +1200,7 @@ function App({ market: m }: { market: Market }) {
                 tracking={m.tracking} data={m.tomorrow}
                 rows={rows}
                 day={m.day}
-                open={open}
+                open={explore}
                 pin={pin}
               />
             )}
@@ -1230,7 +1266,7 @@ function App({ market: m }: { market: Market }) {
                           <Move v={active.change} />
                         </div>
                       </div>
-                      <Chart day={m.day} file={active.file} />
+                      <Chart focus={(settings,end)=>explore(active,rows,settings,end)} day={m.day} file={active.file} />
                       <div className="metrics">
                         {[
                           ["RSI 14", fmt(active.rsi14)],
@@ -1340,7 +1376,7 @@ function App({ market: m }: { market: Market }) {
                         {s.close == null && " · Historical only"}
                       </small>
                       {s.file ? (
-                        <Chart settings={settings} file={s.file} day={m.day} />
+                        <Chart focus={()=>explore(s,rows,settings)} settings={settings} file={s.file} day={m.day} />
                       ) : (
                         <p>No chart available</p>
                       )}

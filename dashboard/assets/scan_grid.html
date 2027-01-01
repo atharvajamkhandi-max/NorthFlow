@@ -41,6 +41,7 @@ for(const {symbol,company,metrics,bars,lines} of items){
    if(!panes.includes(pane))panes.push(pane)
    chart.addSeries(lw.LineSeries,{color,lineWidth:1,priceLineVisible:false,lastValueVisible:false},panes.indexOf(pane)).setData(bars.filter(b=>Number.isFinite(b[key])).map(b=>({time:b.date,value:b[key]})))
  })
+ NorthFlowFocus.attach(target,symbol,items,item=>item.bars,{fixed:tf})
  chart.timeScale().fitContent()
 }
 </script></html>
