@@ -137,6 +137,9 @@ def main():
             .st-key-stock_workspace iframe {display:block;width:100%;height:max(608px,calc(100dvh - 300px))!important}
             @media(max-width:680px){.st-key-desk_heading {gap:.25rem .8rem!important}.st-key-stock_workspace iframe{height:720px!important}}
         """ + focus_style + "</style>")
+        with st.expander("V4.8 · Setup shortlist & forward performance"):
+            from dashboard.components.v48 import render as render_v48
+            render_v48(selected_date)
         render_signal_desk(selected_date)
     elif page == "Watchlists":
         from dashboard.components.watchlists import render_watchlists

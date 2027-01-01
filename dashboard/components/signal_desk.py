@@ -164,9 +164,6 @@ def render_signal_desk(end):
         choice = shortcuts.segmented_control("Quick scans", list(presets),
             format_func=lambda label: f"{label} ({int(presets[label].sum())})",
             label_visibility="collapsed", key="desk_scan")
-    with st.expander("V4.8 · Setup shortlist & forward performance"):
-        from dashboard.components.v48 import render as render_v48
-        render_v48(end)
     if st.toggle("Tomorrow’s watchlist", key="desk_next"):
         show_next_session(ranked, end, query, presets.get(choice))
         return
