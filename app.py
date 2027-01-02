@@ -137,7 +137,7 @@ def main():
             .st-key-stock_workspace iframe {display:block;width:100%;height:max(608px,calc(100dvh - 300px))!important}
             @media(max-width:680px){.st-key-desk_heading {gap:.25rem .8rem!important}.st-key-stock_workspace iframe{height:720px!important}}
         """ + focus_style + "</style>")
-        with st.expander("North Flow Experimental"):
+        with st.expander("North Flow Experimental", help="Open V4.6 experts to compare Adaptive Experts, Sector Experts, Original Hybrid and Adaptive Switch."):
             from dashboard.components.experimental import render as render_experimental
             render_experimental(selected_date)
         with st.expander("V4.8 · Setup shortlist & forward performance"):
