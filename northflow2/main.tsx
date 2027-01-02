@@ -12,6 +12,7 @@ import {
   Radio,
 } from "lucide-react";
 import type { Tracking } from "./WatchStats";
+import {Experimental,type Experiment} from "./Experimental";
 import {V48, type Feed48} from "./V48";
 import { Tomorrow, type Candidate } from "./Tomorrow";
 import { lazy, Suspense } from "react";
@@ -91,6 +92,7 @@ export type Stock = Partial<Record<Horizon, number>> & {
 };
 type Market = {
   sectorHistory?: History;
+  experimental?: Experiment|null;
   v48?: Feed48|null;
   tracking?: Tracking;
   tomorrow?: Candidate[] | null;
@@ -890,6 +892,7 @@ function App({ market: m }: { market: Market }) {
                 </Builder>
               </Suspense>
             )}
+            {page === 0 && <Experimental data={m.experimental} day={m.day} stocks={m.rows} open={explore}/>}
             {page === 0 && <V48 data={m.v48} day={m.day} stocks={m.rows} open={explore}/>}
             {page === 0 && deskList && (
               <button onClick={reset}>
