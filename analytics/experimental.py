@@ -10,7 +10,12 @@ def load(day):
  p=BOOK/'latest.json'
  if p.exists():
   data=json.loads(p.read_text(encoding='utf8'))
-  if data['day']==str(day)[:10]:return data
+  if data['day']==str(day)[:10]:
+   feed=DATA/'experts/latest.json'
+   if feed.exists():
+    experts=json.loads(feed.read_text(encoding='utf8'))
+    if experts['day']==data['day']:data['experts']=experts
+   return data
 
 def inputs(df):
  from analytics.v48_engine import score,features

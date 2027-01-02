@@ -1,9 +1,10 @@
+import {Experts,type Books} from "./Experts"
 import {useState} from "react"
 import type {Stock} from "./main"
 
 type Row={symbol:string;sector:string|null;close:number;r14:number|null;tags:string[];phase:string;entry:string;warning:boolean;reason:string;"V4.8":number;"V5.3":number}
 type Stat={h:number;model:string;setup:string;market:string;slots:number;filled:number;net:number;used:number;win:number|null}
-export type Experiment={day:string;rows:Row[];sessions:number;market:string;exposure:number;history:number;days:number[];stats:Stat[];forward:boolean}
+export type Experiment={experts?:Books;day:string;rows:Row[];sessions:number;market:string;exposure:number;history:number;days:number[];stats:Stat[];forward:boolean}
 export function Experimental({data:d,day,stocks,open}:{data?:Experiment|null;day:string;stocks:Stock[];open:(s:Stock,list:Stock[])=>void}){
  const [view,V]=useState("Shortlist"),[rank,R]=useState("V5.3"),[tag,T]=useState("All"),[count,N]=useState("15"),[market,M]=useState("All"),[h,H]=useState("10")
  const rows=d?.rows||[], stats=d?.stats||[]
@@ -16,7 +17,10 @@ export function Experimental({data:d,day,stocks,open}:{data?:Experiment|null;day
  {!d||d.day!==day?<p>No experimental snapshot for this date.</p>:<>
  <p>{day} · {d.forward?"Frozen":"Launch / retrospective"} · {d.sessions} forward sessions · V5.5 basket size {d.exposure*100}% · History {d.history}/63</p>
  <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
- {filter("View",view,["Shortlist","Performance"],V)}
+ {filter("View",view,["Shortlist","V4.6 experts","Performance"],V)}
+ </div>
+ {view==="V4.6 experts"?(d.experts?<Experts data={d.experts} stocks={stocks} open={open}/>:<p>No expert snapshot for this session.</p>):<>
+ <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:10}}>
  {filter("Setup",tag,["All",...rows.flatMap(r=>r.tags),...stats.map(s=>s.setup)],T)}
  {view==="Shortlist"?<>{filter("Rank by",rank,["V5.3","V4.8"],R)}{filter("Show",count,["5","10","15","20","30","60"],N)}</>:<>{filter("Market",market,["All",...stats.map(r=>r.market)],M)}{filter("Sessions",h,d.days.map(String),H)}</>}
  </div>
@@ -27,6 +31,6 @@ export function Experimental({data:d,day,stocks,open}:{data?:Experiment|null;day
  </div>
  <details><summary>How to read this experiment</summary>
  <p>V5.3 ranks the original pool. V4.8 is the momentum comparison. Other uses the original reason. Review flags the bottom quarter of V5.4 scores. V5.5 waits up to three closes for a green pullback near signal close, reclaim above signal high or a failed and recovered five-day pivot (Strike). Enter next open after confirmation. Open uses the first open.</p>
- <p>Fixed top 15 per ranking before filters. Warning halves flagged slots. Timing tests entries alone. Exposure sizes immediate entries. V5.5 combines timing and size. Weak falling breadth and negative 63-basket history each cut 25 points. Net per selected slot after 0.60% cost, unfilled cash at zero. Win uses priced fills. Overlapping starts and setups. Frozen research uses current classifications, listing dates and unadjusted bars. Publication timing and actual fills require verification.</p></details></>}
+ <p>Fixed top 15 per ranking before filters. Warning halves flagged slots. Timing tests entries alone. Exposure sizes immediate entries. V5.5 combines timing and size. Weak falling breadth and negative 63-basket history each cut 25 points. Net per selected slot after 0.60% cost, unfilled cash at zero. Win uses priced fills. Overlapping starts and setups. Frozen research uses current classifications, listing dates and unadjusted bars. Publication timing and actual fills require verification.</p></details></>}</>}
  </details>
 }

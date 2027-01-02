@@ -13,7 +13,14 @@ def render(day):
     st.caption(f"{data['day']} · {status} · {data['market']} · {data['sessions']} forward sessions · V5.5 basket size {data['exposure']:.0%} · History {data['history']}/63")
     tags=sorted({tag for row in rows for tag in row['tags']}|{r['setup'] for r in data['stats']} - {'All'})
     left,right=st.columns(2)
-    mode=left.radio('View',['Shortlist','Performance'],horizontal=True,key='expMode')
+    mode=left.radio('View',['Shortlist','V4.6 experts','Performance'],horizontal=True,key='expMode')
+    if mode=='V4.6 experts':
+        if data.get('experts'):
+            from dashboard.components.experts import render as experts
+            experts(data['experts'])
+        else:
+            st.info('No expert snapshot for this session.')
+        return
     tag=right.selectbox('Setup',['All',*tags],key='expTag')
     left,right=st.columns(2)
     if mode=='Shortlist':

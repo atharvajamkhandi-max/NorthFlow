@@ -158,6 +158,11 @@ jobs:
         continue-on-error: true
         run: python -m analytics.experimental
 
+      - name: Freeze V4.6 experts and settle the five-slot comparisons
+        id: experts
+        continue-on-error: true
+        run: python -m analytics.experts
+
       - name: Replay market and sector behaviour
         id: behaviour
         continue-on-error: true
@@ -200,6 +205,11 @@ jobs:
             git add -f data/experimental/*.json
           else
             echo "::warning::Experimental refresh failed. Existing rankings are unaffected."
+          fi
+          if [ "${{ steps.experts.outcome }}" = "success" ]; then
+            git add -f data/experts/*.json
+          else
+            echo "::warning::Expert refresh failed. Other rankings continue."
           fi
           git add data/overview_indices.csv data/mcap????????.csv
           if [ "${{ steps.pipeline.outputs.NEW_DATA }}" = "true" ] || [ "${{ github.event.inputs.force }}" = "true" ]; then
