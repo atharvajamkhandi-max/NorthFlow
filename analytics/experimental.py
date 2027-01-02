@@ -6,16 +6,7 @@ from analytics.v48 import DATA,history
 BOOK=DATA/'experimental'
 DAYS=[1,3,5,10,15,20,30,40,60,120]
 MODELS=['V4.8','V5.3','Warning','Timing','Exposure','V5.5']
-def load(day):
- p=BOOK/'latest.json'
- if p.exists():
-  data=json.loads(p.read_text(encoding='utf8'))
-  if data['day']==str(day)[:10]:
-   feed=DATA/'experts/latest.json'
-   if feed.exists():
-    experts=json.loads(feed.read_text(encoding='utf8'))
-    if experts['day']==data['day']:data['experts']=experts
-   return data
+from analytics.experimental_feed import load
 
 def inputs(df):
  from analytics.v48_engine import score,features

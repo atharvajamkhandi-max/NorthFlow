@@ -1,7 +1,7 @@
 """Stock desk forward comparison, served from the shared dated snapshot."""
 import pandas as pd
 import streamlit as st
-from analytics.experimental import load
+from analytics.experimental_feed import load
 
 def render(day):
     data=load(day)

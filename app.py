@@ -139,7 +139,7 @@ def main():
         """ + focus_style + "</style>")
         with st.expander("North Flow Experimental"):
             st.caption("Open V4.6 experts to compare Adaptive Experts, Sector Experts, Original Hybrid and Adaptive Switch.")
-            from dashboard.components.experimental import render as render_experimental
+            from dashboard.components.experimental_desk import render as render_experimental
             render_experimental(selected_date)
         with st.expander("V4.8 · Setup shortlist & forward performance"):
             from dashboard.components.v48 import render as render_v48
